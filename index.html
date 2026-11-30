@@ -706,7 +706,7 @@ async function ai(action, payload={}){
     catch(e){ if(tr<lim){ await sleep(5000); continue; } logErr("ai",AI_ST[action]||action,"تعذّر الاتصال بالخادم",String(e?.message||e),{action,page:location.hash,online:navigator.onLine}); throw new Error("تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة."); }
     if ([429,500,502,503,504,546].includes(r.status) && tr<lim){ toast(`الخدمة مشغولة (رمز ${r.status})، إعادة المحاولة تلقائياً ${tr+1} من 3…`); await sleep(r.status===429?30000:8000); continue; }
     if (action === "tts" && r.ok) return await r.blob();
-    let d; try{ d = await r.json(); }catch{ throw new Error("تعذّر الاتصال بخادم الذكاء الاصطناعي (رمز "+r.status+")"); }
+    let d; try{ d = await r.json(); }catch{ if(tr<lim){ await sleep(5000); continue; } throw new Error("تعذّر الاتصال بخادم الذكاء الاصطناعي (رمز "+r.status+")"); }
     if (r.status===546) throw new Error("تجاوز الخادم حدّ الموارد المجانية لهذا الطلب (رمز 546). أعد المحاولة بمدة محاضرة أقصر.");
     if (!r.ok || d.error){ const m=d.error || d.message || ("خطأ "+r.status); if(r.status>=500||r.status===429) logErr("ai",AI_ST[action]||action,m,`HTTP ${r.status}: ${m}`,{action,page:location.hash}); throw new Error(m); }
     return d;
@@ -827,7 +827,7 @@ async function retrieve(query, docIds, k=6){
 }
 function ctxText(chunks, docs){ const t = Object.fromEntries((docs||[]).map(d=>[d.id,d.title])); return chunks.map((c,i)=>`[${i+1}] (${t[c.doc_id]||"مرجع"}، ص ${c.page??"؟"})\n${c.content}`).join("\n\n"); }
 let kbCache=null;
-async function kbDocs(force=false){ if(kbCache && !force) return kbCache; const { data } = await sb.from("kb_docs").select("*").order("created_at",{ascending:false}); kbCache=data||[]; return kbCache; }
+async function kbDocs(force=false){ if(kbCache && !force) return kbCache; let { data, error } = await sb.from("kb_docs").select("*, kb_chunks(count)").order("created_at",{ascending:false}); if(error) ({ data } = await sb.from("kb_docs").select("*").order("created_at",{ascending:false})); kbCache=data||[]; return kbCache; }
 function kbPicker(id){ return `<div class="stack" id="${id}"><span class="small muted">جاري تحميل الملفات…</span></div>`; }
 async function fillKbPicker(id){
   const docs = await kbDocs(); const el = document.getElementById(id); if(!el) return;
@@ -2902,7 +2902,7 @@ async function vKb(){
    <div class="card stack"><h2>ابحث في مراجعك</h2><div class="row"><input id="kbQ" placeholder="مثال: آلية السعال مع مثبطات ACE" style="flex:1"><button class="btn" id="kbS" type="button">ابحث</button></div><div id="kbRes" class="stack"></div></div></div>
    <div class="card stack"><h2>الملفات</h2><div class="list" id="kbList"></div></div>`;
   async function list(){ const docs=await kbDocs(true); $("#kbFolders").innerHTML=[...new Set(docs.map(d=>d.folder))].map(f=>`<option value="${esc(f)}">`).join("");
-    $("#kbList").innerHTML = docs.length ? docs.map(d=>`<div class="item"><div><h3>${esc(d.title)}</h3><span class="small muted">${esc(d.folder)} · ${d.pages?num(d.pages)+" صفحة · ":""}${num(d.chars)} حرف · ${fmtDate(d.created_at)}</span></div><button class="btn sm danger" data-del="${d.id}">حذف</button></div>`).join("") : `<div class="empty">لا توجد ملفات بعد.</div>`; }
+    $("#kbList").innerHTML = docs.length ? docs.map(d=>`<div class="item"><div><h3>${esc(d.title)}</h3><span class="small muted">${esc(d.folder)} · ${d.pages?num(d.pages)+" صفحة · ":""}${num(d.chars)} حرف · ${fmtDate(d.created_at)}</span>${d.kb_chunks?.[0]?.count===0?`<span class="small" style="color:#b45309;display:block">⚠ لم يُفهرس هذا الملف (انقطع الرفع)، فلن يُستخدم في البحث أو بناء المحاضرات. احذفه وأعد رفعه.</span>`:""}</div><button class="btn sm danger" data-del="${d.id}">حذف</button></div>`).join("") : `<div class="empty">لا توجد ملفات بعد.</div>`; }
   list();
   $("#kbList").onclick=async e=>{ const b=e.target.closest("[data-del]"); if(!b) return; if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textContent="تأكيد الحذف"; return; } await sb.from("kb_docs").delete().eq("id",b.dataset.del); toast("حُذف الملف"); list(); };
   // يبدأ الرفع تلقائياً بمجرد اختيار الملف من الهاتف
@@ -2921,10 +2921,20 @@ async function vKb(){
       const title=$("#kbTitle").value.trim()||file?.name.replace(/\.[^.]+$/,"")||"ملاحظات";
       const { data: doc, error } = await sb.from("kb_docs").insert({ title, folder:$("#kbFolder").value.trim()||"عام", pages: pages.length>1&&pages[0].page?pages.length:null, chars: total }).select().single(); if(error) throw error;
       const chunks=[]; for(const p of pages){ const t=p.text.replace(/\s+/g," ").trim(); for(let k=0;k<t.length;k+=1100){ const c=t.slice(Math.max(0,k-150),k+1100); if(c.trim().length>40) chunks.push({page:p.page, content:c}); } }
+      const netE=m=>/Failed to fetch|Load failed|NetworkError|network|تعذّر الاتصال|رمز 200|انقطع/i.test(String(m));
+      let saved=0;
+      try{
       for(let k=0;k<chunks.length;k+=40){ setP(60+Math.round(k/chunks.length*38), `فهرسة المقاطع ${k+1}–${Math.min(k+40,chunks.length)} من ${chunks.length}`);
         const part=chunks.slice(k,k+40); let vectors;
-        for(let tr=0;;tr++){ try{ ({ vectors } = await ai("embed",{ texts: part.map(c=>c.content) })); break; }catch(err){ if(tr<4 && /الحد|429/.test(err.message)){ for(let w=60;w>0;w--){ setP(60+Math.round(k/chunks.length*38), `الحد المجاني للدقيقة: استئناف بعد ${w} ث`); await sleep(1000); } } else throw err; } }
-        const { error: e2 } = await sb.from("kb_chunks").insert(part.map((c,j)=>({ doc_id:doc.id, page:c.page, content:c.content, embedding:vectors[j] }))); if(e2) throw e2; }
+        for(let tr=0;;tr++){ try{ ({ vectors } = await ai("embed",{ texts: part.map(c=>c.content) })); break; }catch(err){ if(tr<4 && /الحد|429/.test(err.message)){ for(let w=60;w>0;w--){ setP(60+Math.round(k/chunks.length*38), `الحد المجاني للدقيقة: استئناف بعد ${w} ث`); await sleep(1000); } } else if(tr<4 && netE(err.message)){ setP(60+Math.round(k/chunks.length*38), `انقطع الاتصال، إعادة المحاولة ${tr+1} من 4…`); await sleep(6000*(tr+1)); } else throw err; } }
+        for(let h=0;h<part.length;h+=20){ const rows=part.slice(h,h+20).map((c,j)=>({ doc_id:doc.id, page:c.page, content:c.content, embedding:vectors[h+j] }));
+          for(let tr=0;;tr++){ let e2; try{ ({ error: e2 } = await sb.from("kb_chunks").insert(rows)); }catch(x){ e2=x; } if(!e2) break; if(tr<4 && netE(e2.message)){ setP(60+Math.round(k/chunks.length*38), `انقطع الاتصال أثناء الحفظ، إعادة المحاولة ${tr+1} من 4…`); await sleep(6000*(tr+1)); } else throw e2; }
+          saved+=rows.length; } }
+      }catch(err){
+        if(!saved){ await sb.from("kb_docs").delete().eq("id",doc.id); list(); throw new Error("لم تكتمل فهرسة الملف بسبب انقطاع الاتصال، فلم يُحفظ. أعد الرفع على شبكة ثابتة وأبقِ الصفحة مفتوحة. ("+err.message+")"); }
+        await sb.from("kb_docs").update({ title: title+" (مفهرس جزئياً)" }).eq("id",doc.id); list();
+        throw new Error(`انقطع الاتصال بعد فهرسة ${num(saved)} من ${num(chunks.length)} مقطع؛ حُفظ الجزء المفهرس فقط باسم «${title} (مفهرس جزئياً)». لملف بهذا الحجم قسّمه إلى أجزاء أصغر وأعد رفعها على شبكة ثابتة.`);
+      }
       setP(100,"تمت الإضافة"); toast("أُضيف المرجع إلى قاعدة المعرفة"); $("#kbForm").reset(); $("#kbFolder").value="عام"; list();
     }catch(err){ toast(err.message,true); } finally{ busy(btn,false); setTimeout(()=>$("#kbProg")?.classList.add("hidden"),1500); }
   });
