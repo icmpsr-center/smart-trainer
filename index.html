@@ -2912,11 +2912,15 @@ async function vPlay0(id){
   if($("#mkExam")) $("#mkExam").onclick=()=>{ examPrefill={ topic:l.title, source:(l.slides||[]).map(s=>`${s.title}: ${(s.bullets||[]).join("، ")}. ${s.narration||""}`).join("\n") }; location.hash="exams"; };
   $("#fillA")?.addEventListener("click", async e=>{ const b=e.currentTarget; busy(b,true,"جارٍ التسجيل…"); try{ const r=await fillAudio(l,(k,n)=>b.textContent=`الشريحة ${k+1} من ${n}…`); toast(r.missing?"سُجّل جزء، والباقي بعد تجدد الحد اليومي":"اكتمل الصوت", !!r.missing); vPlay(l.id); }catch(err){ toast(err.message,true); busy(b,false); } });
   const runExport=async (b,vopts={})=>{ if(curAudio) curAudio.pause(); busy(b,true,"جارٍ إنشاء الفيديو…"); $("#vidBox").classList.remove("hidden");
-    try{ if((l.slides||[]).some(s=>!s.audio)){ $("#vidStep").textContent="تسجيل الصوت الناقص أولاً…";
-        const r=await fillAudio(l,(k,n)=>{ $("#vidStep").textContent=`تسجيل الصوت الناقص: الشريحة ${k+1} من ${n}`; $("#vidBar").style.width=(k/n*100)+"%"; });
+    const vSt=t=>{ const e=$("#vidStep"); if(e) e.textContent=t; }, vBr=p=>{ const e=$("#vidBar"); if(e) e.style.width=(p*100)+"%"; };
+    try{ if((l.slides||[]).some(s=>!s.audio)){ vSt("تسجيل الصوت الناقص أولاً…");
+        const r=await fillAudio(l,(k,n)=>{ vSt(`تسجيل الصوت الناقص: الشريحة ${k+1} من ${n}`); vBr(k/n); });
         if(r.missing || (l.slides||[]).some(s=>!s.audio)) throw new Error("لم يكتمل صوت المحاضرة بعد (بلغت خدمة الصوت حدها المؤقت). لن يُصدَّر فيديو بلا صوت؛ أعد المحاولة بعد قليل."); }
-      const vcb=(t,p)=>{ $("#vidStep").textContent=t; $("#vidBar").style.width=(p*100)+"%"; };
-      const {ext,drive,blob:vb,name:vn,type:vt,ratio}= vopts.file ? await exportPresenter(l, vopts.file, vopts, vcb) : await exportVideo(l, vcb, vopts); $("#vidBar").style.width="100%";
+      const vcb=(t,p)=>{ vSt(t); vBr(p); };
+      const {ext,drive,blob:vb,name:vn,type:vt,ratio}= vopts.file ? await exportPresenter(l, vopts.file, vopts, vcb) : await exportVideo(l, vcb, vopts); vBr(1);
+      if(!$("#vidBox")){ if(drive?.id){ l.video_url=drive.webViewLink; sb.from("lessons").update({video_url:drive.webViewLink}).eq("id",l.id).then(()=>{}); }
+        try{ const a=document.createElement("a"); a.href=URL.createObjectURL(vb); a.download=vn; document.body.appendChild(a); a.click(); a.remove(); }catch(_){}
+        toast(`اكتمل فيديو «${l.title}» وبدأ تنزيله${drive?.id?"، وحُفظ في Google Drive":""}`); return; }
       if(ratio && Math.abs(ratio-1)>0.08) toast("مدة فيديو المحاضر تختلف عن مدة الصوت، فضُبط توقيت الشرائح تلقائياً. للتطابق التام استخدم ملف الصوت نفسه دون قص.",true);
       const vurl=URL.createObjectURL(vb); const vf=new File([vb],vn,{type:vt}); const canShare=!!(navigator.canShare&&navigator.canShare({files:[vf]}));
       $("#vidBox").insertAdjacentHTML("beforeend",`<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn gold" href="${vurl}" download="${esc(vn)}">حفظ الفيديو على الجهاز</a>${canShare?`<button class="btn" type="button" id="vShare">مشاركة / حفظ في المعرض</button>`:""}</div>`);
@@ -2930,7 +2934,7 @@ async function vPlay0(id){
       if(drive?.id){ l.video_url=drive.webViewLink; sb.from("lessons").update({video_url:drive.webViewLink}).eq("id",l.id).then(()=>{});
         $("#dRow").innerHTML=`<input id="vLinkTxt" dir="ltr" readonly value="${esc(drive.webViewLink)}" style="flex:1;min-width:0" onclick="this.select()"><button class="btn sm" type="button" id="vCopy">نسخ</button><a class="btn sm ghost" href="${esc(drive.webViewLink)}" target="_blank" rel="noopener">فتح</a>`;
         $("#vCopy").addEventListener("click",()=>copy($("#vLinkTxt").value)); } }
-    catch(err){ toast(err.message,true); logErr(vopts.file?"presenter-video":"video-export", $("#vidStep")?.textContent||"", err.message, err.stack||String(err), { lesson:l.id, title:l.title }); $("#vidBox").classList.add("hidden"); } finally{ busy(b,false); } };
+    catch(err){ toast(err.message,true); logErr(vopts.file?"presenter-video":"video-export", $("#vidStep")?.textContent||"", err.message, err.stack||String(err), { lesson:l.id, title:l.title }); $("#vidBox")?.classList.add("hidden"); } finally{ busy(b,false); } };
   if($("#mp4")) $("#mp4").onclick=e=>{ if(l.settings?.autoExport && !l.video_url) return runExport(e.currentTarget,{subs:!!l.settings?.video?.subs});
     const box=$("#vmBox"); box.classList.toggle("hidden"); if(!box.classList.contains("hidden")) box.scrollIntoView({behavior:"smooth",block:"start"}); };
   let vmFile=null;
