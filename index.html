@@ -498,6 +498,7 @@ pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:
 .fx-cn{font-size:1px;line-height:0;color:transparent;opacity:.01;letter-spacing:-1px;white-space:nowrap;display:inline-block;width:1px;height:1px;overflow:hidden;vertical-align:top}
 .fx-paper .fx-qt{user-select:text}.fx-tbl{display:grid;gap:2px;font-size:13px}.fx-tr{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:6px;padding:5px 8px;background:#fff;border-radius:8px}.fx-th{background:#0b2a5b;color:#fff;font-weight:700}
 .sx-s-high{background:#fdecec!important;color:#b42318!important}.sx-s-medium{background:#fff7e6!important;color:#8a6a1e!important}.sx-s-low{background:#e7f6ee!important;color:#17663f!important}
+.trlp{border-color:#c9a13b;gap:6px;margin:0 auto 14px;max-width:1100px}.trlp-r{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;font-size:14px;color:#8a6a1e}.trlp-r.ok{color:#17663f}.trlp-r small{font-weight:700}
 #publicView.tremb .public-head{display:none}#publicView.tremb .main{padding-top:6px}
 #liveOv .lv-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#liveOv .lv-chk{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;width:auto!important}#liveOv .lv-chk input{width:auto}
 #liveOv .lv-pens{display:flex;gap:6px;align-items:center}#liveOv .lv-pens [data-pc]{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;padding:0}#liveOv .lv-pens [data-pc].on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
@@ -4388,9 +4389,9 @@ async function showPublic(id, opt={}){
     const mv=()=>{ if(!d.isConnected) return; d.style.left=Math.round(5+Math.random()*60)+"%"; d.style.top=Math.round(8+Math.random()*78)+"%"; setTimeout(mv,6000+Math.random()*3000); }; mv(); };
   body.innerHTML=`<div class="head" style="margin-bottom:14px"><div><h1>${esc(g.title||"")}</h1></div></div><div id="pubMain"></div>`;
   const render=async l=>{
-    CERT_TPL=l.cert_tpl||null; const LG=viewLogger(l, code, ()=>viewer);
+    CERT_TPL=l.cert_tpl||null; const LG=viewLogger(l, code, ()=>viewer); const TP=l.tr?trProgress(l, LG):null;
     const vqFor=lang=>{ const V=l.vq; if(!V) return null; const it=lang==="en"?(V.items_en||(lessonLang(l)==="en"?V.items:null)):V.items; return it?.length?{items:it, tl:lang==="en"&&l.video_en?V.tl_en:V.tl}:null; };
-    const hooks=lang=>{ const q=vqFor(lang); return {__vq:q?.items||[], __vqLang:lang, __onSlide:k=>LG.slide(k), __onVq:ok=>LG.ans(ok)}; };
+    const hooks=lang=>{ const q=vqFor(lang); return {__vq:q?.items||[], __vqLang:lang, __onSlide:k=>{ LG.slide(k); TP?.slide(k); }, __onVq:ok=>{ LG.ans(ok); TP?.push(); }}; };
     if(l.cpage){ // صفحة الدورة التفاعلية بنموذج حقيبة المركز (عربي / إنجليزي)
       const did=(String(l.video_url||"").match(/\/file\/d\/([\w-]{10,})/)||String(l.video_url||"").match(/[?&]id=([\w-]{10,})/)||[])[1];
       const { data:ex }=await sb.rpc("lesson_exam",{p_lesson:l.id, p_code:code||null}); const hasEx=!!(ex&&(ex.fair||(ex.questions||[]).length)); let lastRes=null; const driveSrc={}; CERT_TPL=l.cert_tpl||null;
@@ -4414,7 +4415,7 @@ async function showPublic(id, opt={}){
         sb.rpc("lesson_trainer",{p_lesson:l.id}).then(({data})=>{ const t=data?.[0]; if(!t?.data?.name||!root.isConnected) return; const X=cpTx(lang);
           root.querySelector(".cp-foot")?.insertAdjacentHTML("beforebegin",`<section class="cp-sec"><div class="cp-c"><div class="cp-st"><span class="cp-tag">${X.lect}</span><h3>${X.lectH}</h3></div><div class="stack" dir="rtl" style="background:#fff;border-radius:18px;border:1px solid var(--s2);box-shadow:var(--sh);padding:20px">${cvHTML(t.data,t.photo_url,false)}<details><summary style="cursor:pointer;font-weight:700;color:var(--n8)">${X.cv}</summary><div style="margin-top:10px">${cvHTML(t.data,t.photo_url,true)}</div></details></div></div></section>`); }).catch(()=>{});
       };
-      draw(UILANG==="en"&&l.cpage.en?"en":"ar"); return; }
+      draw(UILANG==="en"&&l.cpage.en?"en":"ar"); TP?.redraw(); return; }
     body.querySelector(".head").innerHTML=`<div><h1>${esc(l.title)}</h1><p class="muted">${esc([l.subject,l.level,(l.duration_min||"")+" دقيقة"].filter(Boolean).join(" · "))}</p></div>`;
     const did=(String(l.video_url||"").match(/\/file\/d\/([\w-]{10,})/)||String(l.video_url||"").match(/[?&]id=([\w-]{10,})/)||[])[1];
     $("#pubMain").innerHTML=`${did?`<div class="card pv-prot" style="padding:0;overflow:hidden;margin-bottom:14px"><div class="pv-v" style="position:relative;aspect-ratio:16/9;background:#0b2a5b"><div id="pvMsg" class="small" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px">جارٍ تجهيز الفيديو…</div></div><div class="row" style="justify-content:flex-end;padding:6px 10px"><button class="btn sm ghost" type="button" id="pvFs">⛶ ملء الشاشة</button></div></div><details class="card" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700">العرض التفاعلي بالشرائح</summary><div id="ppl" class="pv-prot" style="margin-top:10px"></div></details>`:`<div id="ppl" class="pv-prot"></div>`}<div id="pubExam"></div>`;
@@ -5319,6 +5320,21 @@ async function fairExam(box, l, ex, viewer="", code="", o={}){
     box.querySelector("#fxBack").onclick=start; o.onResult?.(r); };
   start(); }
 
+// متطلبات إكمال المحاضرة لمتدرّب البوابة: القراءة، الفيديو، التدريبات، أسئلة المشاهدة، الامتحان 75٪ — تُحفظ على جلسات متفرقة
+function trProgress(l, LG){ let maxS=0, sent=0, vid=0, last=Date.now(); const drills=new Set(); let box=null;
+  const LBL={slides:["القراءة: الوصول إلى آخر شريحة في العرض التفاعلي","Reading: reach the last slide in the interactive view"],video:["الفيديو: المشاهدة حتى النهاية","Video: watch to the end"],drills:["التدريبات: فتح كل بطاقات التدريب","Drills: open every drill card"],vq:["أسئلة أثناء المشاهدة: الإجابة عنها كلها","Watching questions: answer them all"],exam:["الامتحان: النجاح بنسبة 75٪ على الأقل","Exam: pass with at least 75%"]};
+  const draw=st=>{ if(!st) return; const EN=UILANG==="en"; if(!box||!box.isConnected){ box=document.createElement("div"); box.className="card stack trlp"; ($("#cpRoot")||$("#pubMain"))?.insertAdjacentElement("afterbegin",box); }
+    const miss=new Set((st.missing||[]).map(x=>x.k)), rq=st.req||{}, hv=st.have||{};
+    const rows=[["slides",rq.slides>0],["video",rq.video_s>0],["drills",rq.drills>0],["vq",rq.vq>0],["exam",!!rq.exam]].filter(x=>x[1]).map(([k])=>{ const m=(st.missing||[]).find(x=>x.k===k); const pr=k==="video"?`${Math.round(100*Math.min(1,(hv.video_s||0)/(rq.video_s||1)))}٪`:k==="exam"?(hv.exam!=null?`${num(hv.exam)}٪`:""):m?`${num(m.have)} / ${num(m.need)}`:"";
+      return `<div class="trlp-r ${miss.has(k)?"":"ok"}"><span>${miss.has(k)?"○":"✔"}</span><b>${LBL[k][EN?1:0]}</b><small>${pr}</small></div>`; }).join("");
+    box.innerHTML=`<b>${st.done?(EN?"✔ Lecture completed":"✔ أكملت هذه المحاضرة"):(EN?"To complete this lecture":"لإكمال هذه المحاضرة")}</b>${rows}<span class="small muted">${EN?"Your progress is saved; you can continue another time.":"يُحفظ تقدّمك، ويمكنك المتابعة في وقت آخر."}</span>`; };
+  const vis=()=>{ if(document.visibilityState!=="visible") return false; const v=$("#cpStage")||$("#pubMain .pv-v"); if(!v||!v.querySelector("iframe")) return false; const r=v.getBoundingClientRect(); const h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); return h>r.height*0.5; };
+  setInterval(()=>{ const now=Date.now(); if(vis()) vid+=Math.min(2,(now-last)/1000); last=now; },1000);
+  const push=async()=>{ const add=Math.floor(vid-sent); const { data }=await sb.rpc("tr_lp_report",{p_lesson:l.id, p_slide:maxS, p_add_secs:Math.max(0,add), p_drills:drills.size, p_vq:LG?.V?.n||0}).then(r=>r,()=>({data:null})); if(add>0) sent+=add; draw(data); };
+  document.addEventListener("click",e=>{ const c=e.target.closest?.("#cp-drills .cp-fc"); if(c){ drills.add([...c.parentElement.children].indexOf(c)); } });
+  setInterval(push,20000); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") push(); });
+  sb.rpc("tr_lp_status",{p_lesson:l.id}).then(({data})=>draw(data),()=>{});
+  return { slide:k=>{ maxS=Math.max(maxS,k+1); }, push, redraw:()=>{ box=null; push(); } }; }
 /* ================= الملف المهني للمحاضر (سيرة ذاتية) ================= */
 const PF=[
   ["h","البيانات الأساسية"],
