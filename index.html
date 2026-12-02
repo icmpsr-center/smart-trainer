@@ -1760,7 +1760,8 @@ function renderTabs(cur){
 function route(){
   const h = location.hash.replace("#","");
   if (h.startsWith("tr-lesson-")) return showPublic(h.slice(10), {tr:true});
-  if (h.startsWith("lesson-")) return showPublic(h.slice(7));
+  // صفحة المحاضرة المعروضة داخل بوابة المتدرّب (إطار من نفس النطاق) تعمل بوضع المتدرّب: دون اسم أو كود، مع قائمة الإكمال
+  if (h.startsWith("lesson-")) return showPublic(h.slice(7), (()=>{ try{ return window.top!==window && /\/trainee\//.test(window.top.location.pathname); }catch(_){ return false; } })()?{tr:true}:{});
   if (h.startsWith("cert-")) return showCert(decodeURIComponent(h.slice(5)));
   if (h==="verify") return showVerify();
   if (h.startsWith("live-")) return showLiveGate(h.slice(5));
