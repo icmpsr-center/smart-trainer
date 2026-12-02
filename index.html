@@ -4546,8 +4546,18 @@ async function cpGen(part, src, hint="", field="med"){
   return {[part]:cpArr(o[part])};
 }
 // النسخة الإنجليزية: ترجمة المحتوى بنفس البنية (والرموز الرياضية كما هي)
-const CP_TR=`Translate the Arabic values in this JSON into clear, professional academic English. Keep the JSON structure and keys exactly the same, keep numbers, units and drug/scientific names, keep every LaTeX formula between $...$ exactly as is (only translate Arabic words inside \\text{} or replace Arabic variable letters with their usual Latin equivalents, e.g. أ→a, م→m, ن→n, س→x, ص→y). Do not add or remove items. Return valid JSON only.`;
-async function cpTrans(obj){ const o=await chat("You are a precise academic translator (Arabic → English) for medical, pharmaceutical and school science content.", `${CP_TR}\n\n${JSON.stringify(obj)}`, {json:true, maxTokens:9000, temperature:0.2}); if(!o||typeof o!=="object") throw new Error("تعذّرت الترجمة، أعد المحاولة"); return o; }
+const CP_TR=`Translate the Arabic values in this JSON into clear, professional academic English. STRICT RULES: (1) The output must contain NO Arabic letters at all — every word, heading, label, tag, example and name must be in English. (2) When Arabic text already gives an English term next to its Arabic equivalent, e.g. «مرض الكبد الدهني (Steatotic liver disease)», write the English term only once, without brackets or duplication: "Steatotic liver disease". (3) Write medical, pharmaceutical and drug terms with their standard English names (e.g. الإنالابريل → Enalapril, مثبطات الإنزيم المحوّل للأنجيوتنسين → ACE inhibitors). (4) Transliterate people's and places' names into English letters (e.g. حسين عمر قاضي → Hussein Omar Kadi). (5) Keep the JSON structure and keys exactly the same, keep numbers and units, and keep every LaTeX formula between $...$ exactly as is (only translate Arabic words inside \\text{} or replace Arabic variable letters with their usual Latin equivalents, e.g. أ→a, م→m, ن→n, س→x, ص→y). (6) Do not add or remove items. Return valid JSON only.`;
+const HAS_AR=/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+async function noArabic(o){ const refs=[]; const walk=(v,set)=>{ if(typeof v==="string"){ if(HAS_AR.test(v)) refs.push({v,set}); return; } if(Array.isArray(v)) v.forEach((x,i)=>walk(x,nv=>v[i]=nv)); else if(v&&typeof v==="object") Object.keys(v).forEach(k=>walk(v[k],nv=>v[k]=nv)); };
+  walk(o,()=>{}); if(!refs.length) return o;
+  for(let pass=0; pass<2&&refs.length; pass++){ for(let i=0;i<refs.length;i+=40){ const part=refs.slice(i,i+40);
+      const r=await chat("You are a precise academic translator (Arabic → English) for medical and pharmaceutical content.", `Each item below still contains Arabic. Rewrite each item fully in English with NO Arabic letters at all: translate the Arabic words, keep any English term already present once (remove the duplicate Arabic equivalent and its brackets), use standard English drug and medical names, transliterate personal names, keep LaTeX between $...$ unchanged. Return JSON {"t":["…", …]} with the same number of items in the same order.\n\n${JSON.stringify(part.map(x=>x.v))}`, {json:true, maxTokens:6000, temperature:0.1}).catch(()=>null);
+      const t=Array.isArray(r?.t)?r.t:[]; part.forEach((x,k)=>{ if(typeof t[k]==="string"&&t[k].trim()){ x.set(t[k]); x.v=t[k]; } }); }
+    refs.splice(0, refs.length, ...refs.filter(x=>HAS_AR.test(x.v))); }
+  // آخر حل: حذف أي حروف عربية متبقية حتى لا تظهر في النسخة الإنجليزية
+  refs.forEach(x=>x.set(x.v.replace(/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+/g,"").replace(/\(\s*\)/g,"").replace(/\s{2,}/g," ").trim()));
+  return o; }
+async function cpTrans(obj){ const o=await chat("You are a precise academic translator (Arabic → English) for medical, pharmaceutical and school science content.", `${CP_TR}\n\n${JSON.stringify(obj)}`, {json:true, maxTokens:9000, temperature:0.2}); if(!o||typeof o!=="object") throw new Error("تعذّرت الترجمة، أعد المحاولة"); return await noArabic(o); }
 async function cpTranslate(c, prog=()=>{}){
   const en={}; prog("الترجمة (1 من 3)…");
   Object.assign(en, await cpTrans({pill:c.pill,title:c.title,subtitle:c.subtitle,metrics:c.metrics,objectives:c.objectives,map:{center:c.map?.center,branches:c.map?.branches},cards:c.cards}));
@@ -4814,7 +4824,7 @@ function vlReview(slides, f32, C, segs, camBlob=null){
   draw(); }
 
 // ===== النسخة الإنجليزية من فيديو المحاضرة: ترجمة الشرائح، ثم صوت إنجليزي، ثم فيديو يُحفظ في Drive ويظهر للمتدرّب عند اختيار English =====
-const EN_KEEP=new Set(["audio","a0","a1","image","visual_url","diagram","icon","layout","sec","iw","ih","t0","sub","_t0","_t1","pageImg"]);
+const EN_KEEP=new Set(["audio","a0","a1","image","visual_url","icon","layout","sec","iw","ih","t0","sub","_t0","_t1","pageImg"]);
 async function slidesToEn(slides, onP=()=>{}){ const out=[];
   for(let i=0;i<slides.length;i+=6){ onP(`ترجمة الشرائح ${Math.min(i+6,slides.length)} من ${slides.length}…`);
     const part=slides.slice(i,i+6).map(s=>Object.fromEntries(Object.entries(s).filter(([k,v])=>!EN_KEEP.has(k)&&v!=null&&v!=="")));
