@@ -4426,7 +4426,7 @@ async function showPublic(id, opt={}){
         const root=$("#cpRoot"); cpBind(root,l.cpage,nl=>{ UILANG=nl; try{ localStorage.setItem("st_ui",nl); }catch(_){} applyUiLang(); draw(nl); }); const st=$("#cpStage");
         const vEn=lang==="en"&&!!didEn, vid=vEn?didEn:did; LG.V.lang=lang;
         if(st){ if(vid){ wm(st); const put=f=>{ if(!st.isConnected) return; st.insertAdjacentHTML("afterbegin",`<iframe src="https://drive.google.com/file/d/${esc(f)}/preview" allow="autoplay" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="${esc(l.title)}"></iframe><div class="pv-block" style="position:absolute;top:0;right:0;left:auto;width:84px;height:72px;z-index:7"></div>`); st.querySelector("#pvMsg")?.remove(); };
-            if(l.tr) ctlVideo(st,l,lang,TP); else if(driveSrc[lang]) put(driveSrc[lang]); else fetch(`${SB_URL}/functions/v1/stream?l=${l.id}&mode=token&p=drive&c=${encodeURIComponent(code)}${vEn?"&v=en":""}`).then(r=>r.json()).then(d=>{ driveSrc[lang]=d?.drive||vid; put(driveSrc[lang]); })
+            if(l.tr&&l.cme) ctlVideo(st,l,lang,TP); else if(driveSrc[lang]) put(driveSrc[lang]); else fetch(`${SB_URL}/functions/v1/stream?l=${l.id}&mode=token&p=drive&c=${encodeURIComponent(code)}${vEn?"&v=en":""}`).then(r=>r.json()).then(d=>{ driveSrc[lang]=d?.drive||vid; put(driveSrc[lang]); })
               .catch(()=>{ const m=st.querySelector("#pvMsg"); if(m) m.textContent=lang==="en"?"The video isn't available right now. Watch the interactive slide view below.":"الفيديو غير متاح حالياً. شاهد العرض التفاعلي بالشرائح أدناه."; });
             $("#pvFs").onclick=()=>(st.requestFullscreen||st.webkitRequestFullscreen)?.call(st);
             const q=vqFor(lang); if(q) (st.closest(".cp-vcard")||st).after(vqPanel(q.items, q.tl, lang, ok=>LG.ans(ok))); }
@@ -4445,7 +4445,7 @@ async function showPublic(id, opt={}){
     mountPlayer($("#ppl"), {...l, ...hooks("ar")}, {publicMode:true}); wm($("#pubMain").querySelector(".pv-v")); wm($("#ppl"));
     if(did){ const q=vqFor("ar"); if(q) $("#pubMain").querySelector(".pv-prot")?.after(vqPanel(q.items, q.tl, "ar", ok=>LG.ans(ok))); }
     // مشغّل Google Drive (سريع ومجاني): الملف «للمشاهدة فقط» مع منع التنزيل، وزر الفتح في Drive مغطّى، وملء الشاشة من المنصة حتى تبقى العلامة المائية
-    if(did&&l.tr) ctlVideo($("#pubMain").querySelector(".pv-v"),l,"ar",TP); else if(did){ fetch(`${SB_URL}/functions/v1/stream?l=${l.id}&mode=token&p=drive&c=${encodeURIComponent(code)}`).then(r=>r.json()).then(d=>{ const f=d?.drive||did; const box=$("#pubMain").querySelector(".pv-v"); if(!box) return;
+    if(did&&l.tr&&l.cme) ctlVideo($("#pubMain").querySelector(".pv-v"),l,"ar",TP); else if(did){ fetch(`${SB_URL}/functions/v1/stream?l=${l.id}&mode=token&p=drive&c=${encodeURIComponent(code)}`).then(r=>r.json()).then(d=>{ const f=d?.drive||did; const box=$("#pubMain").querySelector(".pv-v"); if(!box) return;
         box.insertAdjacentHTML("afterbegin",`<iframe src="https://drive.google.com/file/d/${esc(f)}/preview" allow="autoplay" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="${esc(l.title)}"></iframe><div class="pv-block" style="position:absolute;top:0;right:0;left:auto;width:84px;height:72px;z-index:7"></div>`); $("#pvMsg")?.remove(); })
       .catch(()=>{ const m=$("#pvMsg"); if(m) m.textContent="الفيديو غير متاح حالياً. شاهد العرض التفاعلي بالشرائح أدناه."; }); }
     $("#pvFs")?.addEventListener("click",()=>{ const v=$("#pubMain").querySelector(".pv-v"); (v.requestFullscreen||v.webkitRequestFullscreen)?.call(v); });
@@ -5344,8 +5344,8 @@ async function fairExam(box, l, ex, viewer="", code="", o={}){
   start(); }
 
 // متطلبات إكمال المحاضرة لمتدرّب البوابة: القراءة، الفيديو، التدريبات، أسئلة المشاهدة، الامتحان 75٪ — تُحفظ على جلسات متفرقة
-function trProgress(l, LG){ let maxS=0, sent=0, vid=0, vlen=0; const drills=new Set(); let box=null;
-  const LBL={slides:["القراءة: الوصول إلى آخر شريحة في العرض التفاعلي","Reading: reach the last slide in the interactive view"],video:["الفيديو: المشاهدة كاملة 100٪ دون تقديم والصفحة نشطة","Video: watch 100% with no skipping while this page is active"],drills:["التدريبات: فتح كل بطاقات التدريب","Drills: open every drill card"],vq:["أسئلة أثناء المشاهدة: الإجابة عنها كلها","Watching questions: answer them all"],exam:["الامتحان: النجاح بنسبة 75٪ على الأقل","Exam: pass with at least 75%"]};
+function trProgress(l, LG){ let maxS=0, sent=0, vid=0, vlen=0, last=Date.now(); const drills=new Set(); let box=null;
+  const LBL={slides:["القراءة: الوصول إلى آخر شريحة في العرض التفاعلي","Reading: reach the last slide in the interactive view"],video:l.cme?["الفيديو: المشاهدة كاملة 100٪ دون تقديم والصفحة نشطة","Video: watch 100% with no skipping while this page is active"]:["الفيديو: المشاهدة كاملة حتى النهاية","Video: watch it fully to the end"],drills:["التدريبات: فتح كل بطاقات التدريب","Drills: open every drill card"],vq:["أسئلة أثناء المشاهدة: الإجابة عنها كلها","Watching questions: answer them all"],exam:["الامتحان: النجاح بنسبة 75٪ على الأقل","Exam: pass with at least 75%"]};
   const draw=st=>{ if(!st) return; const EN=UILANG==="en"; if(!box||!box.isConnected){ box=document.createElement("div"); box.className="card stack trlp"; ($("#cpRoot")||$("#pubMain"))?.insertAdjacentElement("afterbegin",box); }
     const miss=new Set((st.missing||[]).map(x=>x.k)), rq=st.req||{}, hv=st.have||{};
     const rows=[["slides",rq.slides>0],["video",rq.video_s>0],["drills",rq.drills>0],["vq",rq.vq>0],["exam",!!rq.exam]].filter(x=>x[1]).map(([k])=>{ const m=(st.missing||[]).find(x=>x.k===k); const pr=k==="video"?`${Math.round(100*Math.min(1,(hv.video_s||0)/(rq.video_s||1)))}٪`:k==="exam"?(hv.exam!=null?`${num(hv.exam)}٪`:""):m?`${num(m.have)} / ${num(m.need)}`:"";
@@ -5353,6 +5353,8 @@ function trProgress(l, LG){ let maxS=0, sent=0, vid=0, vlen=0; const drills=new 
     box.innerHTML=`<b>${st.done?(EN?"✔ Lecture completed":"✔ أكملت هذه المحاضرة"):(EN?"To complete this lecture":"لإكمال هذه المحاضرة")}</b>${rows}<span class="small muted">${EN?"Your progress is saved; you can continue another time.":"يُحفظ تقدّمك، ويمكنك المتابعة في وقت آخر."}</span>`; };
   const vis=()=>{ if(document.visibilityState!=="visible") return false; const v=$("#cpStage")||$("#pubMain .pv-v"); if(!v||!v.querySelector("iframe")) return false; const r=v.getBoundingClientRect(); const h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); return h>r.height*0.5; };
   const push=async()=>{ const add=Math.floor(vid-sent); const { data }=await sb.rpc("tr_lp_report",{p_lesson:l.id, p_slide:maxS, p_add_secs:Math.max(0,add), p_drills:drills.size, p_vq:LG?.V?.n||0, p_dur:vlen||null}).then(r=>r,()=>({data:null})); if(add>0) sent+=add; draw(data); };
+  // الدورات الاعتيادية (مشغّل Drive): يُحتسب الوقت والفيديو ظاهر والصفحة نشطة؛ المعتمدة يحسبها المشغّل المحكوم
+  setInterval(()=>{ const now=Date.now(); if(!l.cme&&vis()) vid+=Math.min(2,(now-last)/1000); last=now; },1000);
   document.addEventListener("click",e=>{ const c=e.target.closest?.("#cp-drills .cp-fc"); if(c){ drills.add([...c.parentElement.children].indexOf(c)); } });
   setInterval(push,20000); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") push(); });
   sb.rpc("tr_lp_status",{p_lesson:l.id}).then(({data})=>draw(data),()=>{});
