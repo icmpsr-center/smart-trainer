@@ -498,7 +498,8 @@ pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:
 .fx-cn{font-size:1px;line-height:0;color:transparent;opacity:.01;letter-spacing:-1px;white-space:nowrap;display:inline-block;width:1px;height:1px;overflow:hidden;vertical-align:top}
 .fx-paper .fx-qt{user-select:text}.fx-tbl{display:grid;gap:2px;font-size:13px}.fx-tr{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:6px;padding:5px 8px;background:#fff;border-radius:8px}.fx-th{background:#0b2a5b;color:#fff;font-weight:700}
 .sx-s-high{background:#fdecec!important;color:#b42318!important}.sx-s-medium{background:#fff7e6!important;color:#8a6a1e!important}.sx-s-low{background:#e7f6ee!important;color:#17663f!important}
-.trlp{border-color:#c9a13b;gap:6px;margin:0 auto 14px;max-width:1100px}.trlp-r{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;font-size:14px;color:#8a6a1e}.trlp-r.ok{color:#17663f}.trlp-r small{font-weight:700}
+.cv-emb>h1,.cv-emb>span,.cv-emb>#cvForm{display:none!important}.cv-emb #cvRes>.card:first-child{padding:8px 12px}.cv-emb #cvRes>.card:first-child .stack{display:none}
+.cme-pl{background:#fff8e6;border:1px solid #c9a13b;border-radius:10px;padding:6px 10px;margin-top:6px;color:#7a5b12}.trlp{border-color:#c9a13b;gap:6px;margin:0 auto 14px;max-width:1100px}.trlp-r{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;font-size:14px;color:#8a6a1e}.trlp-r.ok{color:#17663f}.trlp-r small{font-weight:700}
 #publicView.tremb .public-head{display:none}#publicView.tremb .main{padding-top:6px}
 #liveOv .lv-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#liveOv .lv-chk{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;width:auto!important}#liveOv .lv-chk input{width:auto}
 #liveOv .lv-pens{display:flex;gap:6px;align-items:center}#liveOv .lv-pens [data-pc]{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;padding:0}#liveOv .lv-pens [data-pc].on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
@@ -3136,11 +3137,12 @@ function browserSay(text, onend){
 }
 function applyFxPlayer(el, l){ const p=el?.querySelector(".player"); if(!p) return; const o=fxOf(l); p.classList.toggle("fx-nohl",!o.hl); p.classList.toggle("fx-nozoom",!o.zoom); p.classList.toggle("fx-nodraw",!o.draw); p.classList.toggle("fx-notr",o.tr==="none"); }
 function mountPlayer(el, lesson, {publicMode=false}={}){ setNotation(lesson);
-  const slides = lesson.slides||[]; let i=0, audio=null, playing=false, timers=[], tts=false;
+  const slides = lesson.slides||[]; let i=0, audio=null, playing=false, timers=[], tts=false; const CME=!!lesson.__cme; let reach=0; const maxT={};
   el.innerHTML = `<div class="player"><div class="board" id="pBoard"></div><div class="controls"><button class="btn sm" id="pPrev" aria-label="السابقة">السابقة</button><button class="btn sm gold" id="pPlay" aria-label="تشغيل">${ico("play")}</button><button class="btn sm" id="pNext" aria-label="التالية">التالية</button><div class="track" id="pTrack"><i></i></div><span id="pTime" class="small">0:00</span></div></div>
    <div class="dots" id="pDots">${slides.map((_,k)=>`<button type="button" data-k="${k}" aria-label="الشريحة ${k+1}">${k+1}</button>`).join("")}</div>
    <div class="card ask"><h3>اسأل عن هذه الشريحة</h3><div class="row"><input id="askTxt" placeholder="اكتب سؤالك أو اضغط الميكروفون" style="flex:1"><button class="btn" id="askBtn" type="button">اسأل</button><span id="askMic"></span></div><div id="askOut" class="stack"></div></div>`;
   applyFxPlayer(el, lesson);
+  if(CME){ el.querySelector(".controls")?.insertAdjacentHTML("afterend",`<div class="small cme-pl">🔒 ${UILANG==="en"?"Accredited CME course: skipping ahead is disabled, and only actual playback time with this window active counts (90% required).":"دورة معتمدة CME: التقديم إلى ما لم تشاهده معطّل، ويُحتسب وقت التشغيل الفعلي فقط والنافذة نشطة أمامك (المطلوب 90٪)."}</div>`); const wt=setInterval(()=>{ if(!el.isConnected){ clearInterval(wt); return; } if(playing&&document.visibilityState==="visible"&&document.hasFocus()) lesson.__onWatch?.(1); },1000); }
   const board=el.querySelector("#pBoard"), playB=el.querySelector("#pPlay"), bar=el.querySelector("#pTrack i"), time=el.querySelector("#pTime");
   const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
   const span = s => { const d=audio?.duration||0; return [ (s.a0??0)*d, (s.a1??1)*d ]; };
@@ -3158,14 +3160,15 @@ function mountPlayer(el, lesson, {publicMode=false}={}){ setNotation(lesson);
     el.querySelector(".player").append(o); vqBind(o,[q],L,ok=>{ lesson.__onVq?.(ok); o.querySelector("[data-go]").classList.remove("hidden"); o.querySelector("[data-skip]").remove(); });
     o.addEventListener("click",e=>{ if(e.target.closest("[data-go],[data-skip]")){ o.remove(); cont(); } }); return true; }
   function show(k, autoplay){
+    if(CME&&k>reach){ toast(UILANG==="en"?"Finish the current part first: skipping ahead is disabled in accredited courses":"أكمل مشاهدة الجزء الحالي أولاً: التقديم معطّل في الدورات المعتمدة",true); return; }
     if(vqGate(k,()=>show(k,true))) return;
     draw(k); const s=slides[i]; window.speechSynthesis?.cancel(); tts=false;
-    if(!s.audio){ if(audio){ audio.pause(); } setPlay(!!autoplay); reveal(autoplay?8:0); if(autoplay){ tts=true; if(!browserSay(s.narration||s.title, ()=>{ if(playing&&tts) next(); })) setPlay(false); } return; }
-    if(!audio || audio.dataset.src!==s.audio){ if(audio){ audio.pause(); audio.ontimeupdate=null; } audio=new Audio(s.audio); audio.dataset.src=s.audio; audio.preservesPitch=true; audio.defaultPlaybackRate=audio.playbackRate=+vset().rate||1; audio.preload="auto"; curAudio=audio; audio.ontimeupdate=tick; audio.onended=()=>{ if(i<slides.length-1) show(i+1,true); else setPlay(false); }; }
+    if(!s.audio){ if(audio){ audio.pause(); } setPlay(!!autoplay); reveal(autoplay?8:0); if(autoplay){ tts=true; if(!browserSay(s.narration||s.title, ()=>{ if(playing&&tts){ if(CME) reach=Math.max(reach,i+1); next(); } })) setPlay(false); } return; }
+    if(!audio || audio.dataset.src!==s.audio){ if(audio){ audio.pause(); audio.ontimeupdate=null; } audio=new Audio(s.audio); audio.dataset.src=s.audio; audio.preservesPitch=true; audio.defaultPlaybackRate=audio.playbackRate=CME?Math.min(1,+vset().rate||1):(+vset().rate||1); audio.preload="auto"; curAudio=audio; audio.ontimeupdate=tick; audio.onended=()=>{ if(CME) reach=Math.max(reach,i+1); if(i<slides.length-1) show(i+1,true); else setPlay(false); }; }
     const go=()=>{ const [a]=span(s); if(Math.abs(audio.currentTime-a)>0.4) audio.currentTime=a; if(autoplay){ setPlay(true); audio.play().catch(()=>{ setPlay(false); reveal(0); }); const [x,y]=span(s); reveal(y-x); } else { setPlay(false); reveal(0); } };
     if(audio.readyState>=1) go(); else audio.onloadedmetadata=go;
   }
-  function tick(){ const s=slides[i]; if(!audio?.duration) return; const [a,b]=span(s); const t=audio.currentTime;
+  function tick(){ const s=slides[i]; if(!audio?.duration) return; const [a,b]=span(s); const t=audio.currentTime; if(CME){ if(t<=(maxT[i]??a)+2) maxT[i]=Math.max(maxT[i]??a,t); if(t>=b-0.3) reach=Math.max(reach,i+1); }
     bar.style.width=Math.min(100,(t-a)/Math.max(0.1,b-a)*100)+"%"; time.textContent=fmt(Math.max(0,t-a));
     if(playing && t>=b-0.05 && i<slides.length-1 && slides[i+1].audio===s.audio){ if(vqGate(i+1,()=>show(i+1,true))) return; draw(i+1); const [x,y]=span(slides[i]); reveal(y-x); } }
   function next(){ if(i<slides.length-1) show(i+1,true); else setPlay(false); }
@@ -3177,7 +3180,7 @@ function mountPlayer(el, lesson, {publicMode=false}={}){ setNotation(lesson);
   el.querySelector("#pPrev").onclick=()=>show(i-1,playing);
   el.querySelector("#pNext").onclick=()=>show(i+1,playing);
   el.querySelector("#pDots").onclick=e=>{ const b=e.target.closest("[data-k]"); if(b) show(+b.dataset.k,playing); };
-  el.querySelector("#pTrack").onclick=e=>{ if(!audio?.duration||!slides[i].audio) return; const r=e.currentTarget.getBoundingClientRect(); const [a,b]=span(slides[i]); audio.currentTime=a+((r.right-e.clientX)/r.width)*(b-a); };
+  el.querySelector("#pTrack").onclick=e=>{ if(!audio?.duration||!slides[i].audio) return; const r=e.currentTarget.getBoundingClientRect(); const [a,b]=span(slides[i]); const nt=a+((r.right-e.clientX)/r.width)*(b-a); if(CME&&i>=reach&&nt>(maxT[i]??a)+1){ toast(UILANG==="en"?"Skipping ahead is disabled in accredited courses":"التقديم معطّل في الدورات المعتمدة",true); return; } audio.currentTime=nt; };
   const out=el.querySelector("#askOut");
   async function ask(question, file){
     if(playing){ audio?.pause(); window.speechSynthesis?.cancel(); setPlay(false); }
@@ -4394,7 +4397,8 @@ async function showPublic(id, opt={}){
     if(!session){ body.innerHTML=`<div class="card stack" style="max-width:560px;margin:auto;text-align:center"><b>سجّل دخولك في بوابة المتدرّب أولاً</b><span class="muted small">هذه المحاضرة متاحة للمتدرّبين المسجّلين في الدورة من خلال بوابة المتدرّب.</span><a class="btn gold" href="${PORTAL}" target="_top">فتح بوابة المتدرّب</a></div>`; return; }
     const { data:me }=await sb.rpc("tr_me").then(r=>r,()=>({data:null}));
     if(!me?.link){ body.innerHTML=`<div class="card stack" style="max-width:560px;margin:auto;text-align:center"><b>عرض المحاضرات داخل بوابة المتدرّب غير مفعّل حالياً</b><span class="muted small">يفعّله مدير المنصة من «إدارة المنصة».</span></div>`; return; }
-    opt.name=String(me?.name||profile?.full_name||"").trim(); }
+    opt.name=String(me?.name||profile?.full_name||"").trim();
+    const { data:lps }=await sb.rpc("tr_lp_status",{p_lesson:id}).then(r=>r,()=>({data:null})); opt.cme=!!lps?.cme; }
   const { data: g } = await sb.rpc("lesson_gate",{p_lesson:id});
   if(!g){ body.innerHTML=`<div class="empty">${TRM?"هذه المحاضرة غير متاحة لك. تأكد أنك مسجّل في الدورة التي تحتويها.":"هذه المحاضرة غير متاحة. تأكد من الرابط أو اطلبه من المدرّب."}</div>`; return; }
   // حماية صفحة المتدرّب: اسم المشاهد علامة مائية متحركة فوق الفيديو والشرائح، ومنع القائمة والتحديد والطباعة
@@ -4407,11 +4411,11 @@ async function showPublic(id, opt={}){
     const mv=()=>{ if(!d.isConnected) return; d.style.left=Math.round(5+Math.random()*60)+"%"; d.style.top=Math.round(8+Math.random()*78)+"%"; setTimeout(mv,6000+Math.random()*3000); }; mv(); };
   body.innerHTML=`<div class="head" style="margin-bottom:14px"><div><h1>${esc(g.title||"")}</h1></div></div><div id="pubMain"></div>`;
   const render=async l=>{
-    CERT_TPL=l.cert_tpl||null; const LG=viewLogger(l, code, ()=>viewer); const TP=l.tr?trProgress(l, LG):null;
+    if(opt.cme) l.cme=true; CERT_TPL=l.cert_tpl||null; const LG=viewLogger(l, code, ()=>viewer); const TP=l.tr?trProgress(l, LG):null;
     const vqFor=lang=>{ const V=l.vq; if(!V) return null; const it=lang==="en"?(V.items_en||(lessonLang(l)==="en"?V.items:null)):V.items; return it?.length?{items:it, tl:lang==="en"&&l.video_en?V.tl_en:V.tl}:null; };
-    const hooks=lang=>{ const q=vqFor(lang); return {__vq:q?.items||[], __vqLang:lang, __onSlide:k=>{ LG.slide(k); TP?.slide(k); }, __onVq:ok=>{ LG.ans(ok); TP?.push(); }}; };
+    const hooks=lang=>{ const q=vqFor(lang); return {__vq:q?.items||[], __vqLang:lang, __onSlide:k=>{ LG.slide(k); TP?.slide(k); }, __onVq:ok=>{ LG.ans(ok); TP?.push(); }, __cme:!!l.cme, __onWatch:s=>TP?.watch(s)}; };
     if(l.cpage){ // صفحة الدورة التفاعلية بنموذج حقيبة المركز (عربي / إنجليزي)
-      const did=(String(l.video_url||"").match(/\/file\/d\/([\w-]{10,})/)||String(l.video_url||"").match(/[?&]id=([\w-]{10,})/)||[])[1];
+      const did=l.cme?null:(String(l.video_url||"").match(/\/file\/d\/([\w-]{10,})/)||String(l.video_url||"").match(/[?&]id=([\w-]{10,})/)||[])[1];
       const { data:ex }=await sb.rpc("lesson_exam",{p_lesson:l.id, p_code:code||null}); const hasEx=!!(ex&&(ex.fair||(ex.questions||[]).length)); let lastRes=null; const driveSrc={}; CERT_TPL=l.cert_tpl||null;
       const didEn=(String(l.video_en||"").match(/\/file\/d\/([\w-]{10,})/)||String(l.video_en||"").match(/[?&]id=([\w-]{10,})/)||[])[1];
       const certOf=(c,lang)=>lang==="en"?{...c, course_en:(l.cpage.en?.title||""), lesson_en:""}:c;
@@ -4425,7 +4429,7 @@ async function showPublic(id, opt={}){
               .catch(()=>{ const m=st.querySelector("#pvMsg"); if(m) m.textContent=lang==="en"?"The video isn't available right now. Watch the interactive slide view below.":"الفيديو غير متاح حالياً. شاهد العرض التفاعلي بالشرائح أدناه."; });
             $("#pvFs").onclick=()=>(st.requestFullscreen||st.webkitRequestFullscreen)?.call(st);
             const q=vqFor(lang); if(q) (st.closest(".cp-vcard")||st).after(vqPanel(q.items, q.tl, lang, ok=>LG.ans(ok))); }
-          else { st.remove(); $("#pvFs")?.remove(); const dt=root.querySelector(".cp-tr details"); if(dt) dt.open=true; }
+          else { st.remove(); $("#pvFs")?.remove(); const dt=root.querySelector(".cp-tr details"); if(dt){ dt.open=true; if(l.cme) dt.insertAdjacentHTML("beforebegin",`<div class="small cme-pl" style="margin-bottom:8px">${lang==="en"?"In accredited (CME) courses the lecture is watched in the interactive view below, so your actual viewing time can be counted.":"في الدورات المعتمدة (CME) تُشاهَد المحاضرة من العرض التفاعلي أدناه ليُحتسب وقت مشاهدتك الفعلي."}</div>`); } }
           if($("#ppl")){ mountPlayer($("#ppl"), {...(lang==="en"&&(l.slides_en||[]).length?{...l, slides:l.slides_en}:l), ...hooks(lang)}, {publicMode:true}); wm($("#ppl")); } }
         if(hasEx){ const t=lang==="en"?(ex.title_en||""):(ex.title||""); const h=root.querySelector("#cp-exam h3"); if(h&&t) h.textContent=t;
           pubExam($("#cpExam"), l, ex, viewer, code, {cp:true, lang, tr:!!l.tr, onResult:r=>{ lastRes=r; if(r.cert){ cpCert($("#cpCert"), certOf(r.cert,lang), lang); setTimeout(()=>$("#cp-cert")?.scrollIntoView({behavior:"smooth",block:"start"}),900); } }});
@@ -4435,7 +4439,7 @@ async function showPublic(id, opt={}){
       };
       draw(UILANG==="en"&&l.cpage.en?"en":"ar"); TP?.redraw(); return; }
     body.querySelector(".head").innerHTML=`<div><h1>${esc(l.title)}</h1><p class="muted">${esc([l.subject,l.level,(l.duration_min||"")+" دقيقة"].filter(Boolean).join(" · "))}</p></div>`;
-    const did=(String(l.video_url||"").match(/\/file\/d\/([\w-]{10,})/)||String(l.video_url||"").match(/[?&]id=([\w-]{10,})/)||[])[1];
+    const did=l.cme?null:(String(l.video_url||"").match(/\/file\/d\/([\w-]{10,})/)||String(l.video_url||"").match(/[?&]id=([\w-]{10,})/)||[])[1];
     $("#pubMain").innerHTML=`${did?`<div class="card pv-prot" style="padding:0;overflow:hidden;margin-bottom:14px"><div class="pv-v" style="position:relative;aspect-ratio:16/9;background:#0b2a5b"><div id="pvMsg" class="small" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px">جارٍ تجهيز الفيديو…</div></div><div class="row" style="justify-content:flex-end;padding:6px 10px"><button class="btn sm ghost" type="button" id="pvFs">⛶ ملء الشاشة</button></div></div><details class="card" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700">العرض التفاعلي بالشرائح</summary><div id="ppl" class="pv-prot" style="margin-top:10px"></div></details>`:`<div id="ppl" class="pv-prot"></div>`}<div id="pubExam"></div>`;
     mountPlayer($("#ppl"), {...l, ...hooks("ar")}, {publicMode:true}); wm($("#pubMain").querySelector(".pv-v")); wm($("#ppl"));
     if(did){ const q=vqFor("ar"); if(q) $("#pubMain").querySelector(".pv-prot")?.after(vqPanel(q.items, q.tl, "ar", ok=>LG.ans(ok))); }
@@ -5011,8 +5015,8 @@ const certLink=no=>`${location.origin}${location.pathname}#cert-${encodeURICompo
 async function showCert(no){ return showVerify(no); }
 async function showVerify(no=""){
   $("#appView").classList.add("hidden"); $("#authView").classList.add("hidden"); $("#publicView").classList.remove("hidden","cpmode");
-  const en=UILANG==="en"; const body=$("#pubBody");
-  body.innerHTML=`<div class="card stack" style="max-width:760px;margin:auto"><h1 style="margin:0">${en?"Certificate verification":"التحقق من الشهادة"}</h1>
+  const en=UILANG==="en"; const body=$("#pubBody"); const EMB=window.top!==window&&!!no; $("#publicView").classList.toggle("tremb",EMB);
+  body.innerHTML=`<div class="card stack${EMB?" cv-emb":""}" style="max-width:${EMB?"1100px":"760px"};margin:auto"><h1 style="margin:0">${en?"Certificate verification":"التحقق من الشهادة"}</h1>
     <span class="small muted">${en?"Enter the certificate number printed on it, or scan its QR code.":"اكتب رقم الشهادة المطبوع عليها، أو امسح رمز QR الموجود في الشهادة."}</span>
     <form class="row" id="cvForm" style="gap:8px"><input id="cvNo" dir="ltr" placeholder="ICMPSR-2612-XXXXXX" value="${esc(no)}" style="flex:1;min-width:200px;text-transform:uppercase;letter-spacing:1px" autocomplete="off"><button class="btn gold" type="submit">${en?"Verify":"تحقّق"}</button></form>
     <div id="cvRes" class="stack"></div></div>`;
@@ -5340,19 +5344,19 @@ async function fairExam(box, l, ex, viewer="", code="", o={}){
 
 // متطلبات إكمال المحاضرة لمتدرّب البوابة: القراءة، الفيديو، التدريبات، أسئلة المشاهدة، الامتحان 75٪ — تُحفظ على جلسات متفرقة
 function trProgress(l, LG){ let maxS=0, sent=0, vid=0, last=Date.now(); const drills=new Set(); let box=null;
-  const LBL={slides:["القراءة: الوصول إلى آخر شريحة في العرض التفاعلي","Reading: reach the last slide in the interactive view"],video:["الفيديو: المشاهدة حتى النهاية","Video: watch to the end"],drills:["التدريبات: فتح كل بطاقات التدريب","Drills: open every drill card"],vq:["أسئلة أثناء المشاهدة: الإجابة عنها كلها","Watching questions: answer them all"],exam:["الامتحان: النجاح بنسبة 75٪ على الأقل","Exam: pass with at least 75%"]};
+  const LBL={slides:["القراءة: الوصول إلى آخر شريحة في العرض التفاعلي","Reading: reach the last slide in the interactive view"],video:l.cme?["المشاهدة الفعلية: 90٪ من العرض التفاعلي دون تقديم","Actual viewing: 90% of the interactive view, no skipping"]:["الفيديو: المشاهدة حتى النهاية","Video: watch to the end"],drills:["التدريبات: فتح كل بطاقات التدريب","Drills: open every drill card"],vq:["أسئلة أثناء المشاهدة: الإجابة عنها كلها","Watching questions: answer them all"],exam:["الامتحان: النجاح بنسبة 75٪ على الأقل","Exam: pass with at least 75%"]};
   const draw=st=>{ if(!st) return; const EN=UILANG==="en"; if(!box||!box.isConnected){ box=document.createElement("div"); box.className="card stack trlp"; ($("#cpRoot")||$("#pubMain"))?.insertAdjacentElement("afterbegin",box); }
     const miss=new Set((st.missing||[]).map(x=>x.k)), rq=st.req||{}, hv=st.have||{};
     const rows=[["slides",rq.slides>0],["video",rq.video_s>0],["drills",rq.drills>0],["vq",rq.vq>0],["exam",!!rq.exam]].filter(x=>x[1]).map(([k])=>{ const m=(st.missing||[]).find(x=>x.k===k); const pr=k==="video"?`${Math.round(100*Math.min(1,(hv.video_s||0)/(rq.video_s||1)))}٪`:k==="exam"?(hv.exam!=null?`${num(hv.exam)}٪`:""):m?`${num(m.have)} / ${num(m.need)}`:"";
       return `<div class="trlp-r ${miss.has(k)?"":"ok"}"><span>${miss.has(k)?"○":"✔"}</span><b>${LBL[k][EN?1:0]}</b><small>${pr}</small></div>`; }).join("");
     box.innerHTML=`<b>${st.done?(EN?"✔ Lecture completed":"✔ أكملت هذه المحاضرة"):(EN?"To complete this lecture":"لإكمال هذه المحاضرة")}</b>${rows}<span class="small muted">${EN?"Your progress is saved; you can continue another time.":"يُحفظ تقدّمك، ويمكنك المتابعة في وقت آخر."}</span>`; };
   const vis=()=>{ if(document.visibilityState!=="visible") return false; const v=$("#cpStage")||$("#pubMain .pv-v"); if(!v||!v.querySelector("iframe")) return false; const r=v.getBoundingClientRect(); const h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); return h>r.height*0.5; };
-  setInterval(()=>{ const now=Date.now(); if(vis()) vid+=Math.min(2,(now-last)/1000); last=now; },1000);
+  setInterval(()=>{ const now=Date.now(); if(!l.cme&&vis()) vid+=Math.min(2,(now-last)/1000); last=now; },1000);
   const push=async()=>{ const add=Math.floor(vid-sent); const { data }=await sb.rpc("tr_lp_report",{p_lesson:l.id, p_slide:maxS, p_add_secs:Math.max(0,add), p_drills:drills.size, p_vq:LG?.V?.n||0}).then(r=>r,()=>({data:null})); if(add>0) sent+=add; draw(data); };
   document.addEventListener("click",e=>{ const c=e.target.closest?.("#cp-drills .cp-fc"); if(c){ drills.add([...c.parentElement.children].indexOf(c)); } });
   setInterval(push,20000); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") push(); });
   sb.rpc("tr_lp_status",{p_lesson:l.id}).then(({data})=>draw(data),()=>{});
-  return { slide:k=>{ maxS=Math.max(maxS,k+1); }, push, redraw:()=>{ box=null; push(); } }; }
+  return { slide:k=>{ maxS=Math.max(maxS,k+1); }, watch:s=>{ vid+=s; }, push, redraw:()=>{ box=null; push(); } }; }
 // المدربون المخوّلون بإصدار الشهادات: المدير يختارهم، وكل مدرب مخوّل يكتب اسمه وصفته ويرفع توقيعه، والختم يبقى ختم الإدارة
 async function certTplBase(){ const { data } = await sb.from("app_settings").select("value").eq("key","cert_template").maybeSingle(); return data?.value||{}; }
 function signerTpl(t, sg){ return {...t, on:false, signer:{ar_n:sg.ar_n||"",ar_t:sg.ar_t||"",en_n:sg.en_n||"",en_t:sg.en_t||""}, sig:sg.sig_url?{...CERT_MARKS.sig,...(t.sig||{}),url:sg.sig_url,on:true}:{...(t.sig||{}),on:false}}; }
