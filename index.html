@@ -4700,6 +4700,7 @@ async function trChunk(blob, lang, name="c.wav"){
     try{ r=await fetch(TR_URL,{method:"POST",headers:{Authorization:"Bearer "+await token(),apikey:SB_KEY},body:fd}); d=await r.json().catch(()=>({})); }
     catch(e){ if(tr<3){ await sleep(5000); continue; } throw new Error("تعذّر الاتصال بخادم التفريغ. تحقق من الإنترنت"); }
     if(r.ok&&!d.error) return d.seg||[];
+    if(r.status===401&&tr<1){ try{ await sb.auth.refreshSession(); }catch(_){} continue; }
     if([429,500,502,503,504,546].includes(r.status)&&tr<3){ await sleep(r.status===429?20000:6000); continue; }
     throw new Error(d.error||("خطأ في التفريغ "+r.status)); } }
 // فك ترميز ملف صوتي أو فيديو إلى عينات أحادية 24 كيلوهرتز
@@ -4788,7 +4789,7 @@ async function vVoiceLesson(mode="file"){
       finally{ busy(b,false); } };
     return; }
   // ===== التسجيل المباشر =====
-  let vlNS=null, vlBgSel="none", stream=null, aStream=null, recVid=null, vChunks=[], vmime="", recAll=null, allChunks=[], t0=0, timer=null, cur=null, slides=[], segs=[], q=Promise.resolve(), stopping=false, mime="";
+  let vlNS=null, vlTrErr="", vlBgSel="none", stream=null, aStream=null, recVid=null, vChunks=[], vmime="", recAll=null, allChunks=[], t0=0, timer=null, cur=null, slides=[], segs=[], q=Promise.resolve(), stopping=false, mime="";
   const now=()=>(performance.now()-t0)/1000;
   const newSlide=at=>{ cur={t0:at, raw:[], title:"", bullets:[], narration:""}; slides.push(cur); drawLive(); };
   const drawLive=()=>{ const box=$("#vlLive"); if(!box) return; box.innerHTML=slides.map((s,k)=>`<div class="card stack" style="gap:6px;padding:12px;${s===cur?"border-color:#c9a13b;background:#fffaf0":""}"><div class="row" style="justify-content:space-between"><b>${k+1}. ${esc(s.title||(s===cur?"الشريحة الحالية…":"شريحة"))}</b><span class="small muted" dir="ltr">${vlFmt(s.t0)}</span></div>${s.bullets.length?`<ul style="margin:0;padding-inline-start:18px">${s.bullets.map(x=>`<li>${mt(x)}</li>`).join("")}</ul>`:""}${s===cur&&s.raw.length?`<span class="small muted">${esc(s.raw.map(x=>x.t).join(" ").slice(-220))}</span>`:""}</div>`).join(""); box.lastElementChild?.scrollIntoView({block:"nearest"}); };
@@ -4804,7 +4805,7 @@ async function vVoiceLesson(mode="file"){
           if(tgt===cur){ touched.add(cur); newSlide(a); } const rest=parts.slice(1).join(" ").trim(); if(rest){ cur.raw.push({a,t:rest}); touched.add(cur); } continue; }
         tgt.raw.push({a,t:x.t}); touched.add(tgt); }
       drawLive(); for(const sl of touched) await polish(sl); }
-    catch(e){ toast(e.message,true); } };
+    catch(e){ vlTrErr=e.message; toast(e.message,true); } };
   // مسجّل مقاطع قصيرة (كل 25 ثانية) للتفريغ أولاً بأول، ومسجّل كامل يحفظ صوتك للفيديو
   const segRec=()=>{ if(stopping||!stream) return; const st=now(); const ch=[]; const r=new MediaRecorder(aStream, mime?{mimeType:mime}:undefined); r.ondataavailable=e=>e.data.size&&ch.push(e.data);
     r.onstop=()=>{ const blob=new Blob(ch,{type:r.mimeType||mime||"audio/webm"}); if(blob.size>2000) q=q.then(()=>onChunk(blob, st)); if(!stopping) segRec(); };
@@ -4821,9 +4822,18 @@ async function vVoiceLesson(mode="file"){
       t0=performance.now(); slides=[]; segs=[]; newSlide(0); segRec(); $("#vlNext").disabled=false; b.textContent="■ إيقاف وإنهاء"; $("#vlState").textContent="جارٍ التسجيل… تحدّث بوضوح";
       timer=setInterval(()=>{ $("#vlClock").textContent=vlFmt(now()); },500); return; }
     if(stopping) return; stopping=true; busy(b,true,"جارٍ الإنهاء…"); $("#vlNext").disabled=true; clearInterval(timer);
-    try{ const fin=new Promise(r=>recAll.onstop=r), finV=recVid?new Promise(r=>recVid.onstop=r):null; try{ segRec.cur?.stop(); }catch(_){} recAll.stop(); try{ recVid?.stop(); }catch(_){} await fin; if(finV) await finV; stream.getTracks().forEach(t=>t.stop()); vlNS?.stop(); $("#vlCamV")?.classList.add("hidden");
-      P("تفريغ آخر جزء وصياغة الشرائح…",0.4); await q; for(const s of slides) if(!s.title&&s.raw.length) await polish(s);
-      const kept=slides.filter(s=>s.raw.length||s.title); if(!kept.length) throw new Error("لم يُلتقط كلام في التسجيل");
+    try{ const fin=new Promise(r=>recAll.onstop=r), finV=recVid?new Promise(r=>recVid.onstop=r):null; const segDone=new Promise(r=>{ const c=segRec.cur; if(!c||c.state==="inactive") return r(); c.addEventListener("stop",()=>setTimeout(r,0),{once:true}); setTimeout(r,8000); }); try{ segRec.cur?.stop(); }catch(_){} recAll.stop(); try{ recVid?.stop(); }catch(_){} await fin; if(finV) await finV; stream.getTracks().forEach(t=>t.stop()); vlNS?.stop(); $("#vlCamV")?.classList.add("hidden");
+      P("تفريغ آخر جزء وصياغة الشرائح…",0.4); await segDone; await q; for(const s of slides) if(!s.title&&s.raw.length) await polish(s);
+      const kept=slides.filter(s=>s.raw.length||s.title);
+      if(!kept.length){ // محاولة أخيرة: تفريغ التسجيل الكامل دفعة واحدة بدل المقاطع
+        const fa=allChunks.length?await vlDecode(new Blob(allChunks,{type:recAll.mimeType||mime})).catch(()=>null):null;
+        if(fa&&fa.length/VL_RATE>=2){ const C=cfg(), tl=C.out==="en"?"en":"ar", cuts=vlCuts(fa), sg=[];
+          for(let k=0;k<cuts.length-1;k++){ P(`تفريغ التسجيل كاملاً: الجزء ${k+1} من ${cuts.length-1}…`,0.45+0.25*k/(cuts.length-1));
+            const s=await trChunk(vlWav(fa.subarray(cuts[k],cuts[k+1])), tl).catch(e=>{ vlTrErr=e.message; return []; }); const off=cuts[k]/VL_RATE; s.forEach(x=>sg.push({a:off+x.a, b:off+(x.b||x.a), t:x.t})); }
+          if(sg.length){ sg.sort((a,b)=>a.a-b.a); const sl=await vlSlides(sg, C, t=>P(t,0.8)); P("اكتمل",1);
+            const camB=vChunks.length?new Blob(vChunks,{type:(recVid?.mimeType||vmime||"video/webm").split(";")[0]}):null;
+            return vlReview(sl, fa, C, sg, camB, vlBgSel); } }
+        throw new Error(vlTrErr?("تعذّر تفريغ التسجيل: "+vlTrErr):(fa&&fa.length/VL_RATE<2?"التسجيل قصير جداً، تحدّث عدة ثوانٍ على الأقل ثم أوقف التسجيل":"لم يُلتقط كلام في التسجيل؛ تأكد أن الميكروفون يعمل وغير مكتوم، وجرّب إلغاء «تنقية الصوت من الضوضاء» إن تكرر ذلك")); }
       P("تجهيز صوتك للمراجعة…",0.8); const f32=await vlDecode(new Blob(allChunks,{type:recAll.mimeType||mime})).catch(()=>null);
       kept[0].t0=0; P("اكتمل",1);
       const camBlob=vChunks.length?new Blob(vChunks,{type:(recVid?.mimeType||vmime||"video/webm").split(";")[0]}):null;
