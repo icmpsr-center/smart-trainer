@@ -4986,7 +4986,7 @@ function mountEnVideo(l){ if(!$("#linkBox")||$("#enBox")) return;
   const box=$("#enBox"); let edOpen=false, pvEn=false;
   const saveS=async en=>{ l.settings={...(l.settings||{}), en_video:en}; const { error } = await sb.from("lessons").update({settings:l.settings}).eq("id",l.id); if(error) throw error; };
   const drvPrev=u=>{ const m=/\/d\/([^/?#]+)/.exec(u||"")||/[?&]id=([^&#]+)/.exec(u||""); return m?`https://drive.google.com/file/d/${m[1]}/preview`:""; };
-  const P=(t,p)=>{ $("#enProg").classList.remove("hidden"); $("#enStep").textContent=t; if(p!=null) $("#enBar").style.width=Math.round(p*100)+"%"; };
+  const P=(t,p)=>{ const g=box.querySelector("#enProg"), st=box.querySelector("#enStep"), bar=box.querySelector("#enBar"); g?.classList.remove("hidden"); if(st) st.textContent=t; if(p!=null&&bar) bar.style.width=Math.round(p*100)+"%"; };
   const preview=on=>{ const pl=$("#pl"); if(!pl) return; try{ curAudio?.pause(); }catch(_){} const E=l.settings?.en_video; pvEn=on&&!!E?.slides?.length; mountPlayer(pl, pvEn?{...l, voice:E.voice||l.voice, slides:E.slides}:l);
     $("#enPv").textContent=pvEn?"رجوع لمعاينة العربية":"👁 معاينة الشرائح الإنجليزية في المشغّل"; if(pvEn){ pl.scrollIntoView({behavior:"smooth",block:"center"}); toast("المشغّل أعلى الصفحة يعرض الآن النسخة الإنجليزية"); } };
   const draw=()=>{ const E=l.settings?.en_video||null, vid=l.settings?.video_en||"", n=E?.slides?.length||0, stale=vid&&E?.edited, dp=drvPrev(vid);
@@ -5018,9 +5018,9 @@ function mountEnVideo(l){ if(!$("#linkBox")||$("#enBox")) return;
     $("#enTr")?.addEventListener("click",async e=>{ const b=e.currentTarget; busy(b,true,"جارٍ الترجمة…"); try{ const en={slides:await slidesToEn(l.slides||[], t=>P(t,0.3)), voice:$("#enVoice").value}; await saveS(en); edOpen=true; draw(); toast("تُرجمت الشرائح؛ راجعها وعدّلها ثم أنشئ الفيديو"); }
       catch(err){ toast(err.message,true); busy(b,false); } });
     $("#enGo").onclick=async e=>{ const b=e.currentTarget; if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)) return toast("إنشاء الفيديو يحتاج Chrome أو Edge على الكمبيوتر",true);
-      busy(b,true,"جارٍ العمل…"); const voice=$("#enVoice").value; let en=structuredClone(l.settings?.en_video||{});
+      busy(b,true,"جارٍ العمل…"); const voice=box.querySelector("#enVoice")?.value||l.settings?.en_video?.voice||"nova"; let en=structuredClone(l.settings?.en_video||{});
       try{
-        if(!en.slides?.length||$("#enRetr")?.checked){ en={slides:await slidesToEn(l.slides||[], t=>P(t,0.1)), voice}; await saveS(en); }
+        if(!en.slides?.length||box.querySelector("#enRetr")?.checked){ en={slides:await slidesToEn(l.slides||[], t=>P(t,0.1)), voice}; await saveS(en); }
         if(en.voice!==voice){ en.slides.forEach(s=>{ delete s.audio; }); en.voice=voice; }
         const lEn={...l, voice, slides:en.slides};
         P("تسجيل الصوت الإنجليزي…",0.2); const r=await fillAudio(lEn,(k,n)=>P(`تسجيل الصوت الإنجليزي: الشريحة ${k+1} من ${n}`,0.2+0.3*k/Math.max(1,n)),()=>{},null,async sl=>{ en.slides=sl; await saveS(en); });
