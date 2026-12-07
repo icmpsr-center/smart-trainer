@@ -2978,16 +2978,16 @@ function visualsCard(l){
   </div></details>`;
 }
 function bindVisuals(l){
-  const box=$("#vizBox"); if(!box) return; const step=t=>{ $("#vzStep").textContent=t; };
+  const box=$("#vizBox"); if(!box) return; const step=t=>{ const el=$("#vzStep"); if(el) el.textContent=t; };
   const save=async(msg)=>{ const { error } = await sb.from("lessons").update({ slides:l.slides }).eq("id",l.id); if(error) throw error; toast(msg); };
   $("#vzAI").onchange=()=>{ $("#vzNarW").style.display=$("#vzAI").checked?"none":""; };
-  $("#vzAdd").onclick=async e=>{ const files=[...($("#vzFiles").files||[])]; if(!files.length) return toast("اختر صورة واحدة على الأقل",true); const b=e.currentTarget; busy(b,true,"جارٍ الإضافة…");
+  $("#vzAdd").onclick=async e=>{ const files=[...($("#vzFiles").files||[])]; if(!files.length) return toast("اختر صورة واحدة على الأقل",true); const b=e.currentTarget; const vNar=$("#vzNar").value.trim(), vAI=$("#vzAI").checked, vHint=$("#vzHint").value.trim(), pos=$("#vzPos").value; busy(b,true,"جارٍ الإضافة…");
     try{ const lang=/[؀-ۿ]/.test(l.title)?"ar":"en"; let added=0;
       for(const [fi,f] of files.entries()){ step(`الصورة ${fi+1} من ${files.length}: تجهيز ورفع…`);
         const p=await prepImage(f); const url=await uploadLessonImage(l.id,p.blob);
-        let d={ title:f.name.replace(/\.[^.]+$/,""), caption:"", bullets:[], narration:$("#vzNar").value.trim() };
-        if($("#vzAI").checked){ step(`الصورة ${fi+1}: يقرأها الذكاء الاصطناعي ويكتب شرحها…`); d=await describeImage(p.b64,l,$("#vzHint").value.trim(),lang); }
-        const pos=$("#vzPos").value; let at = pos==="end" ? l.slides.length : pos==="auto" ? Math.min(l.slides.length, Math.max(0, (+d.after||l.slides.length))) : (+pos+1+added);
+        let d={ title:f.name.replace(/\.[^.]+$/,""), caption:"", bullets:[], narration:vNar };
+        if(vAI){ step(`الصورة ${fi+1}: يقرأها الذكاء الاصطناعي ويكتب شرحها…`); d=await describeImage(p.b64,l,vHint,lang); }
+        let at = pos==="end" ? l.slides.length : pos==="auto" ? Math.min(l.slides.length, Math.max(0, (+d.after||l.slides.length))) : (+pos+1+added);
         const near=l.slides[Math.max(0,at-1)]||{};
         l.slides.splice(at,0,{ layout:"image", image:url, iw:p.w, ih:p.h, title:d.title||"صورة توضيحية", caption:d.caption||"", bullets:(d.bullets||[]).slice(0,3), narration:d.narration||d.caption||d.title||"", section:near.section||"", sec:1000+Math.floor(Math.random()*1e6) });
         added++; }
