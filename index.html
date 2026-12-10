@@ -544,9 +544,11 @@ pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-width:
 #liveOv.lv-compact:not(.lv-more) .lv-tools>label,#liveOv.lv-compact:not(.lv-more) .lv-bar>label,#liveOv.lv-compact:not(.lv-more) .lv-bar>.muted,#liveOv.lv-compact:not(.lv-more) .tp-bar select:not(#lvTpA),#liveOv.lv-compact:not(.lv-more) #lvTpM,#liveOv.lv-compact:not(.lv-more) #lvTpP{display:none!important}
 #liveOv .tp-l{display:block}
 .prog-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.prog-card{background:#fff;color:#0f172a;border-radius:18px;padding:22px;width:min(92vw,400px);display:grid;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.prog-card{background:#fff;color:#0f172a;border-radius:18px;padding:22px;border-top:5px solid #c9a13b;font-family:Cairo,sans-serif;width:min(92vw,400px);display:grid;gap:10px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .prog-card .pbar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden}.prog-card .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a13b,#2563eb);transition:width .4s}
 .prog-card [data-p]{font-weight:800;font-size:16px}.prog-spin{width:36px;height:36px;margin:0 auto;border:4px solid #e2e8f0;border-top-color:#c9a13b;border-radius:50%;animation:pspin 1s linear infinite}@keyframes pspin{to{transform:rotate(360deg)}}
+.prog-brand{display:flex;align-items:center;gap:8px;justify-content:center;color:#0f172a;font-weight:800;font-size:14px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}.prog-brand img{border-radius:50%}
+.upd-bar{position:fixed;inset-inline:12px;bottom:14px;z-index:2147483001;margin:auto;max-width:520px;background:#0f172a;color:#fff;border:1px solid #c9a13b;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:Cairo,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}.upd-bar img{border-radius:50%}
 #liveOv .lv-seg{display:inline-flex;border-radius:999px;overflow:hidden;border:1px solid rgba(148,163,184,.6);flex:none}
 #liveOv .lv-seg .btn,#liveOv.lv-compact .lv-seg .btn{border-radius:0!important;margin:0;width:auto!important;min-width:0!important;height:auto!important;padding:6px 12px!important;font-size:14px!important;box-shadow:none}
 .imp-way{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.imp-way .btn{flex-direction:column;align-items:flex-start;text-align:start;white-space:normal;height:auto;padding:10px 12px;gap:2px;font-weight:700}.imp-way .btn small{font-weight:400;opacity:.75}
@@ -2695,7 +2697,7 @@ const OWN_WAYS=()=>[can("fx_ownlive")&&["live","📽️ أعرض شرائحي ك
 // نافذة اختيار بعد اختيار الملف (زر «تسجيل بشرائحك» وغيره)
 function ownChoose(f, title){ const W=OWN_WAYS(); if(!W.length) return toast("عرض الشرائح الخاصة غير مفعّل لحسابك",true); if(W.length===1) return ownRun(f,W[0][0],title);
   const o=document.createElement("div"); o.className="prog-ov"; o.setAttribute("role","dialog"); o.setAttribute("aria-label","ماذا تريد بملفك؟");
-  o.innerHTML=`<div class="prog-card" style="width:min(94vw,520px);text-align:start"><b>ماذا تريد بملفك؟</b><div class="small muted">${esc(f.name||"")}</div><div class="imp-way" style="grid-template-columns:1fr">${W.map(([k,n,d])=>`<button type="button" class="btn ghost" data-way="${k}">${n}<small>${d}</small></button>`).join("")}</div>${/\.pptx$/i.test(f.name||"")?`<p class="small muted" style="margin:0">ملاحظاتك تحت كل شريحة في PowerPoint («ملاحظات المتحدث») تظهر لك في الملقّن كما هي.</p>`:""}<button type="button" class="btn sm ghost" data-x>إلغاء</button></div>`;
+  o.innerHTML=`<div class="prog-card" style="width:min(94vw,520px);text-align:start"><div class="prog-brand"><img src="./icon-192.png" alt="" width="30" height="30"><span>منصة المحاضر الذكية</span></div><b style="font-size:17px">ماذا تريد بملفك؟</b><div class="small muted">${esc(f.name||"")}</div><div class="imp-way" style="grid-template-columns:1fr">${W.map(([k,n,d])=>`<button type="button" class="btn ghost" data-way="${k}">${n}<small>${d}</small></button>`).join("")}</div>${/\.pptx$/i.test(f.name||"")?`<p class="small muted" style="margin:0">ملاحظاتك تحت كل شريحة في PowerPoint («ملاحظات المتحدث») تظهر لك في الملقّن كما هي.</p>`:""}<button type="button" class="btn sm ghost" data-x>إلغاء</button></div>`;
   document.body.append(o); try{ trNode(o); }catch(_){}
   o.onclick=e=>{ if(e.target===o||e.target.closest("[data-x]")) return o.remove(); const b=e.target.closest("[data-way]"); if(!b) return; o.remove(); ownRun(f,b.dataset.way,title); }; }
 const IMP_MODES=[["design","نصّك يُقرأ كما هو بالضبط، وشرائح احترافية تُصمَّم من كلماته (الذكاء الاصطناعي للتصميم فقط)"],["asis","كما هي: صورة الصفحة شريحة، والشرح قراءة نصها حرفياً (بلا ذكاء اصطناعي)"],["text","نص حرفي في شرائح منسّقة، ويُقرأ كما هو (بلا ذكاء اصطناعي)"],["summary","تلخيص ذكي لهذه الصفحات (ذكاء اصطناعي، تكلفة قليلة)"],["explain","شرح كامل مفصّل لهذه الصفحات بحسب الجمهور (ذكاء اصطناعي)"],["examples","أمثلة وحالات تطبيقية من هذه الصفحات (ذكاء اصطناعي)"]];
@@ -4864,7 +4866,7 @@ function pickDeck(done, st=()=>{}){ const i=document.createElement("input"); i.t
   i.onchange=async()=>{ const f=i.files[0]; if(!f) return; const P=progOv("جارٍ تجهيز شرائحك"); try{ const d=await ownDeck(f,(t,pc)=>P.st(t,pc)); P.done(); if(!d.length) throw new Error("لم أجد شرائح في الملف"); done(d, f.name.replace(/\.[^.]+$/,"")); }catch(err){ P.done(); toast(err.message,true); st(""); } }; i.click(); }
 // نافذة تقدّم واضحة: نسبة مئوية وشريط ووقت منقضٍ، حتى لا يبدو أن التجهيز توقف
 function progOv(title){ const o=document.createElement("div"); o.className="prog-ov"; o.setAttribute("role","status"); o.setAttribute("aria-live","polite");
-  o.innerHTML=`<div class="prog-card"><div class="prog-spin" aria-hidden="true"></div><b>${esc(title)}</b><div class="small" data-t>جارٍ البدء…</div><div class="pbar"><i data-b></i></div><div class="row small" style="justify-content:space-between"><span data-p>0%</span><span>⏱ <span data-e dir="ltr">0:00</span></span></div></div>`;
+  o.innerHTML=`<div class="prog-card"><div class="prog-brand"><img src="./icon-192.png" alt="" width="30" height="30"><span>منصة المحاضر الذكية</span></div><div class="prog-spin" aria-hidden="true"></div><b>${esc(title)}</b><div class="small" data-t>جارٍ البدء…</div><div class="pbar"><i data-b></i></div><div class="row small" style="justify-content:space-between"><span data-p>0%</span><span>⏱ <span data-e dir="ltr">0:00</span></span></div></div>`;
   document.body.append(o); try{ trNode(o); }catch(_){} let base=0, cur=0, creep=null; const t0=Date.now(), B=o.querySelector("[data-b]"), P=o.querySelector("[data-p]"), T=o.querySelector("[data-t]");
   const show=v=>{ cur=Math.max(cur,Math.min(99,v)); B.style.width=cur+"%"; P.textContent=Math.round(cur)+"%"; };
   const tick=setInterval(()=>{ const sec=Math.floor((Date.now()-t0)/1000); o.querySelector("[data-e]").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); if(creep!=null) show(cur+(creep-cur)*0.035); },500);
@@ -8064,6 +8066,13 @@ async function vAdmin0(){
 }
 </script>
 <script>applyUiLang();</script>
+<script>
+// إشعار بنسخة جديدة من المنصة بهوية المنصة: يُحدَّث بضغطة بدل تحديث الصفحة مرتين
+if("serviceWorker" in navigator){ let had=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!had){ had=true; return; } if(document.querySelector(".upd-bar")) return;
+  const en=(localStorage.getItem("st_ui")==="en"), b=document.createElement("div"); b.className="upd-bar"; b.setAttribute("role","status");
+  b.innerHTML='<img src="./icon-192.png" alt="" width="28" height="28"><span style="flex:1">'+(en?"A new update of the platform is ready":"تحديث جديد للمنصة جاهز")+'</span><button type="button" class="btn sm gold">'+(en?"Update now":"حدّث الآن")+'</button>';
+  b.querySelector("button").onclick=e=>{ const x=e.target; if(document.querySelector("#liveOv")&&!x.dataset.ok){ x.dataset.ok=1; x.textContent=en?"Recording screen will close — press again":"ستُغلق شاشة التسجيل — اضغط مرة أخرى"; return; } location.reload(); }; document.body.append(b); }); }
+</script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
