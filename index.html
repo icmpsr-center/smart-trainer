@@ -4880,9 +4880,28 @@ async function liveStudio(l, pv={}){
   catch(err){ close(); return toast("تعذّر تشغيل الكاميرا أو الميكروفون: اسمح للمتصفح باستخدامهما ثم أعد المحاولة. ("+err.message+")",true); }
   cam.srcObject=stream; await cam.play().catch(()=>{});
   // اختيار الكاميرا والميكروفون: كاميرا USB أو كاميرا أفضل بدل كاميرا اللابتوب، وتُحفظ للمرات القادمة
-  const devFill=async()=>{ try{ const ds=await navigator.mediaDevices.enumerateDevices(); const cv0=stream.getVideoTracks()[0]?.getSettings?.().deviceId||"", mc0=stream.getAudioTracks()[0]?.getSettings?.().deviceId||"";
-      const opt=(list,cur,pre)=>list.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId===cur?" selected":""}>${esc(d.label||pre+" "+(i+1))}</option>`).join("");
-      const vids=ds.filter(d=>d.kind==="videoinput"); $("#lvCamSel").innerHTML=opt(vids,cv0,"كاميرا"); if(vids.length>1&&!LS("st_camid","")&&!devFill.hinted){ devFill.hinted=1; toast("عندك أكثر من كاميرا: اختر الأفضل من قائمة «📹 الكاميرا»"); } $("#lvMicSel").innerHTML=opt(ds.filter(d=>d.kind==="audioinput"&&d.deviceId!=="communications"),mc0,"ميكروفون"); $("#lvMicSel").disabled=false; }catch(_){} };
+  // أسماء بسيطة مفهومة للأجهزة بدل أسماء الشركات المعقّدة (الاسم الأصلي يظهر عند الوقوف على الخيار)
+  const devName=(d,k,i,all)=>{ const E=UILANG==="en", raw=(d.label||"").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/ig,"").replace(/^(Default|Communications)\s*-\s*/i,"").trim(), l=raw.toLowerCase();
+    const T=(a,e)=>E?e:a, short=raw.replace(/microphone|camera|webcam|headset|hands-free|\(|\)|-/ig," ").replace(/\s+/g," ").trim().slice(0,22);
+    if(!raw) return T((k==="v"?"كاميرا ":"ميكروفون ")+(i+1),(k==="v"?"Camera ":"Microphone ")+(i+1));
+    if(k==="v"){
+      if(/obs|virtual|snap ?camera|manycam|xsplit|nvidia broadcast/.test(l)) return T("🎭 كاميرا من برنامج (افتراضية)","🎭 Software (virtual) camera");
+      if(/iphone|droidcam|iriun|camo|continuity|epoccam|phone/.test(l)) return T("📱 الهاتف ككاميرا","📱 Phone as camera");
+      if(/front|user facing|facing front/.test(l)) return T("🤳 الكاميرا الأمامية","🤳 Front camera");
+      if(/back|rear|environment|facing back/.test(l)) return T("📷 الكاميرا الخلفية","📷 Back camera");
+      if(/integrated|built-?in|facetime|internal|laptop|hp hd|hd webcam|truevision|easycamera|ir camera/.test(l)) return T("💻 كاميرا اللابتوب (المدمجة)","💻 Laptop camera (built-in)");
+      return T("🔌 كاميرا خارجية USB","🔌 External USB camera")+(short?" · "+short:""); }
+    if(/stereo mix|what u hear|cable output|virtual|voicemeeter|blackhole|loopback/.test(l)) return T("🔁 صوت الجهاز (ليس ميكروفوناً)","🔁 Computer sound (not a mic)");
+    const camNames=all.filter(x=>x.kind==="videoinput"&&x.label).map(x=>x.label.toLowerCase().replace(/\s*\(.*$/,"").trim()).filter(x=>x.length>3);
+    if(/bluetooth|hands-?free|airpods|buds|\bbt\b|jabra|bose|sony wh|wf-/.test(l)) return T("🎧 سماعة بلوتوث (لاسلكية)","🎧 Bluetooth headset (wireless)");
+    if(/webcam|camera|c9\d\d|brio/.test(l)||camNames.some(c=>l.includes(c))) return T("📹 ميكروفون الكاميرا الخارجية","📹 External camera's mic");
+    if(/headset|headphone|earphone|ear ?pods|jack|line in/.test(l)) return T("🎧 سماعة رأس بسلك","🎧 Wired headset");
+    if(/usb|blue yeti|rode|fifine|boya|maono|audio-technica|shure/.test(l)) return T("🎙️ ميكروفون خارجي USB","🎙️ External USB mic")+(short?" · "+short:"");
+    if(/array|internal|built-?in|realtek|intel|smart sound|macbook|conexant|synaptics|default/.test(l)) return T("💻 ميكروفون اللابتوب (المدمج)","💻 Laptop mic (built-in)");
+    return T("🎤 ميكروفون","🎤 Microphone")+(short?" · "+short:""); };
+  const devFill=async()=>{ try{ const ds=await navigator.mediaDevices.enumerateDevices(); const cv0=stream.getVideoTracks()[0]?.getSettings?.().deviceId||""; let mc0=stream.getAudioTracks()[0]?.getSettings?.().deviceId||""; if(mc0==="default"){ const g=ds.find(x=>x.kind==="audioinput"&&x.deviceId==="default")?.groupId; const r=g&&ds.find(x=>x.kind==="audioinput"&&x.deviceId!=="default"&&x.deviceId!=="communications"&&x.groupId===g); if(r) mc0=r.deviceId; }
+      const opt=(list,cur,pre)=>{ const seen={}; return list.map((d,i)=>{ let n=devName(d,pre==="كاميرا"?"v":"a",i,ds); seen[n]=(seen[n]||0)+1; if(seen[n]>1) n+=" "+seen[n]; return `<option value="${esc(d.deviceId)}" title="${esc(d.label||"")}"${d.deviceId===cur?" selected":""}>${esc(n)}</option>`; }).join(""); };
+      const vids=ds.filter(d=>d.kind==="videoinput"); $("#lvCamSel").innerHTML=opt(vids,cv0,"كاميرا"); if(vids.length>1&&!LS("st_camid","")&&!devFill.hinted){ devFill.hinted=1; toast("عندك أكثر من كاميرا: اختر الأفضل من قائمة «📹 الكاميرا»"); } $("#lvMicSel").innerHTML=opt(ds.filter(d=>d.kind==="audioinput"&&d.deviceId!=="communications"&&!(d.deviceId==="default"&&ds.some(x=>x.kind==="audioinput"&&x.deviceId!=="default"&&x.groupId===d.groupId))),mc0,"ميكروفون"); $("#lvMicSel").disabled=false; }catch(_){} };
   devFill(); navigator.mediaDevices.addEventListener?.("devicechange",()=>{ if(!closed){ devFill(); toast("تغيّرت الأجهزة الموصولة: اختر الكاميرا أو الميكروفون من القائمة"); } });
   // ويندوز لا يشغّل كاميرتين معاً غالباً (خاصة كاميرا USB مع كاميرا اللابتوب): نُغلق الحالية أولاً ثم نفتح المختارة، ونعيد القديمة إن فشلت
   const openCam=id=>navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720}},audio:false});
