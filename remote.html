@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a"><title>جهاز التحكم</title>
+<style>
+body{font-family:system-ui,Tahoma,sans-serif;background:#0f172a;color:#fff;margin:0;padding:16px;text-align:center}
+h2{margin:8px 0}.st{opacity:.9;margin:10px 0;min-height:1.4em}
+.b{display:block;width:100%;padding:22px 10px;margin:8px 0;border-radius:16px;border:0;font-size:20px;color:#fff;background:#1e3a8a;touch-action:manipulation}
+.b:active{transform:scale(.98)}.rec{background:#b91c1c}.stop{background:#374151}
+</style></head>
+<body>
+<h2>📱 جهاز التحكم</h2>
+<div id="st" class="st">جارٍ الاتصال…</div>
+<div id="ui" hidden>
+  <button class="b" data-c="prev">◀ السابقة</button>
+  <button class="b" data-c="next">التالية ▶</button>
+  <button class="b rec" data-c="rec">● تسجيل</button>
+  <button class="b" data-c="pause">⏸ إيقاف مؤقت / متابعة</button>
+  <button class="b stop" data-c="stop">⏹ إنهاء ومراجعة</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL="https://xrjzmnnonrlpejyxlkat.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhyanptbm5vbnJscGVqeXhsa2F0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MTkyNjQsImV4cCI6MjExMDk5NTI2NH0.rEQLFvcCHNG99Ctn_RNOWJm2jaT_a33KveWQQsmHnaU";
+const st=document.getElementById("st"), ui=document.getElementById("ui");
+const code=(new URLSearchParams(location.search).get("c")||"").replace(/[^A-Z0-9]/gi,"").toUpperCase();
+if(!code){ st.textContent="الرمز مفقود. امسح رمز QR من الحاسوب."; }
+else if(!window.supabase){ st.textContent="تعذّر تحميل أداة الاتصال. تأكد من الإنترنت ثم حدّث الصفحة."; }
+else{
+  const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+  const ch=sb.channel("remote-"+code,{config:{broadcast:{self:false}}});
+  ch.on("broadcast",{event:"st"},({payload})=>{ st.textContent=`الشريحة ${payload.j} من ${payload.n}${payload.rec?" — التسجيل جارٍ":""}${payload.p?" — متوقف مؤقتاً":""}`; });
+  ch.subscribe(s=>{
+    if(s==="SUBSCRIBED"){ ui.hidden=false; st.textContent="متصل — بانتظار الحاسوب"; ch.send({type:"broadcast",event:"cmd",payload:{c:"hello"}}); }
+    else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){ st.textContent="تعذّر الاتصال. حدّث الصفحة وأعد المحاولة."; }
+  });
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ch.send({type:"broadcast",event:"cmd",payload:{c:b.dataset.c}}));
+}
+</script>
+</body></html>
