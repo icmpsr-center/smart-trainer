@@ -3121,7 +3121,7 @@ async function cpOpen(id){
 }
 
 async function cpAdmin(tax){
-  const box=$("#cpAdm"); if(!box) return;
+  const box=document.querySelector("#cpAdm"); if(!box) return; const $=s=>box.querySelector(s); // نطاق محلي: لا يتعطل إن غادر المستخدم الصفحة قبل اكتمال التحميل
   let PR=(await sb.from("app_settings").select("value").eq("key","cur_prompts").maybeSingle()).data?.value;
   const def=async()=>{ const r=await fetch("./cur-prompts.json",{cache:"no-store"}); return r.json(); };
   if(!PR?.master){ try{ PR=await def(); await sb.from("app_settings").upsert({key:"cur_prompts",value:PR,updated_at:new Date().toISOString()}); }catch(_){ PR={master:"",extension:"",council:""}; } }
@@ -3130,6 +3130,7 @@ async function cpAdmin(tax){
   const {data:revs}=await sb.from("cur_reviewers").select("user_id,created_at"); const {data:users}=await sb.from("profiles").select("id,full_name,email,approved").eq("approved",true).order("full_name");
   const nm=id=>{ const u=(users||[]).find(x=>x.id===id); return u?(u.full_name||u.email):id; };
   const row=(key,label,v)=>`<tr><td style="padding:4px"><b>${esc(label)}</b></td>${CP_STAGES.map(([k])=>`<td style="text-align:center"><input type="checkbox" data-sg="${esc(key)}" data-k="${k}" style="width:auto"${v[k]?" checked":""}></td>`).join("")}</tr>`;
+  if(!box.isConnected) return;
   box.innerHTML=`<h2>إعدادات إنتاج الدروس</h2>
    <details><summary><b>المراحل المفعّلة لكل مادة</b></summary><p class="small muted">المراحل الثابتة دائماً: قراءة صفحات الكتابين، والشرائح، واعتماد الموجّه البشري. الصف الأول هو الإعداد العام، وصف كل مادة يُطبَّق عليها.</p>
     <div style="overflow:auto"><table style="border-collapse:collapse;font-size:13px"><tr><th></th>${CP_STAGES.map(([,n])=>`<th style="padding:4px">${n}</th>`).join("")}</tr>${row("__default","الإعداد العام",D)}${tax.subject.map(s=>row(s,s,{...D,...(SUB[s]||{})})).join("")}</table></div>
