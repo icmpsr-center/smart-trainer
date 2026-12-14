@@ -170,6 +170,7 @@ a.stat:hover{border-color:var(--gold);transform:translateY(-1px)}
 .slide h2{font-size:clamp(22px,3.2vw,38px);margin:6px 0 4px;color:#fff}
 .slide .uline{height:4px;width:140px;border-radius:2px;background:var(--gold);margin:6px 0 16px;transform-origin:right;animation:grow .9s ease both}
 .slide ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:clamp(16px,1.9vw,22px)}
+.hlp{background:#eef5ff;border:1px solid #cfe0fb;border-radius:10px;padding:6px 10px;font-size:13px}.hlp summary{cursor:pointer;color:#1d4ed8;font-weight:600}.hlp ul{margin:6px 0 2px;padding-inline-start:20px}.hlp li{margin:3px 0}
 .cpmap{border:1px solid #e5e7eb;border-radius:12px;padding:10px;text-align:center;margin:6px 0}.cpm-r{display:inline-block;background:#0f2a5c;color:#fff;border-radius:10px;padding:6px 14px;font-weight:700;margin-bottom:8px}.cpm-k{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.cpm-k>div{flex:1 1 140px;display:flex;flex-direction:column;gap:4px}.cpm-c{background:#eef3fb;border:2px solid #1e4b8f;border-radius:10px;padding:4px 8px;font-weight:700;color:#0f2a5c}.cpm-g{background:#fff8e6;border:1px solid #c9a227;border-radius:8px;padding:3px 6px;font-size:13px}
 .slide li{display:flex;gap:10px;align-items:baseline;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
 .slide li.show{opacity:1;transform:none}
@@ -1313,6 +1314,31 @@ for(const [k,v] of Object.entries({"👤 بانتظار الموجّه التر�
 for(const [k,v] of Object.entries({"دليل المعلم: غير متوفر أو غير مختار": "Teacher's guide: not available or not selected", "كتاب الطالب: غير متوفر أو غير مختار": "Student book: not available or not selected", "كتاب الأنشطة: غير متوفر أو غير مختار": "Activity book: not available or not selected", "كتاب التمارين: غير متوفر أو غير مختار": "Exercise book: not available or not selected", "كل مستوى أعمق بمسافتين: المنهج ← المرحلة ← الصف ← المادة ← الجزء. مواد المسار تحت سطر «مسار: العلمي» أو «مسار: الأدبي»، والمواد خارجها مشتركة.": "Each deeper level is indented by two spaces: curriculum ← stage ← grade ← subject ← part. Track subjects go under a «مسار: العلمي» or «مسار: الأدبي» line; subjects outside them are shared."})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"لم يُضبط ربط Google Drive للخادم": "Google Drive is not linked on the server", "لم يُضبط ربط Google Drive للخادم (DRIVE_HOOK_URL و DRIVE_HOOK_KEY)": "Google Drive is not linked on the server (DRIVE_HOOK_URL and DRIVE_HOOK_KEY)"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"🔣 إعادة قراءة الرموز": "🔣 Re-read symbols", "إيقاف قراءة الرموز": "Stop symbol re-reading", "تأكيد: تُقرأ صفحات المعادلات والصيغ فقط من جديد (أقل من سنت لكل صفحة)": "Confirm: only pages with equations and formulas are re-read (under one cent per page)", "لا توجد صفحات معادلات تحتاج إعادة قراءة": "No equation pages need re-reading", "أُوقفت إعادة قراءة الرموز": "Symbol re-reading stopped", "أكمل الفراغ": "Fill in the blank", "أكمل المعادلة": "Complete the equation"})) if(!(k in UI_EN)) UI_EN[k]=v;
+// ===== شرح طريقة الاستخدام بجانب كل قسم (عربي/إنجليزي حسب لغة الواجهة) =====
+const CUR_HELP={
+ upload:{ar:["اختر ملف الكتاب (PDF أو Word أو PowerPoint حتى 50 ميغابايت) واضغط «رفع وفهرسة».","اترك «تصنيف تلقائي» مفعّلاً ليقرأ الذكاء الاصطناعي الغلاف ويحدد المرحلة والصف والمادة ونوع الكتاب، أو ألغه وأدخل البيانات يدوياً.","القراءة والفهرسة تعمل في الخلفية؛ يمكنك إغلاق الصفحة ومتابعة التقدم في قائمة «الكتب»."],
+  en:["Choose the book file (PDF, Word or PowerPoint, up to 50 MB) and press “Upload and index”.","Keep “Auto-classify” on so AI reads the cover and sets stage, grade, subject and book type, or turn it off and enter them yourself.","Reading and indexing run in the background; you can close the page and follow progress in the “Books” list."]},
+ drive:{ar:["الصق رابط مجلد Google Drive واضغط «بدء الاستيراد».","يُستورد كل ملف PDF وWord وPowerPoint في المجلد ومجلداته الفرعية، ويُصنَّف كل كتاب من غلافه تلقائياً.","الكتب المستوردة سابقاً لا تُكرَّر."],
+  en:["Paste a Google Drive folder link and press “Start import”.","Every PDF, Word and PowerPoint file in the folder and its subfolders is imported and classified from its cover.","Books already imported are not duplicated."]},
+ books:{ar:["الكتب مجمّعة حسب الصف، ولكل صف عدّاد للمواد الجاهزة والناقصة. فعّل «عرض كل الصفوف» لرؤية الصفوف التي لم يُرفع لها شيء.","أثناء المعالجة: ⏸ إيقاف مؤقت / ▶ متابعة، و⬆ قدّمه في الدور، و⚡ استئناف الآن إذا ظهر «لم يتقدّم منذ…».","بعد الجاهزية: «الفهرس» لعرض الوحدات والدروس وتعديلها يدوياً (تعديل، ✓ اعتماد، حذف، 🔁 إعادة المحاولة للوحدة)، و«إعادة قراءة غير الواضح»، و«إعادة الفهرسة» (لا تُتاح إن أُنتجت دروس من الكتاب).","كتب الرياضيات والفيزياء والكيمياء والعلوم: «🔣 إعادة قراءة الرموز» يعيد قراءة صفحات المعادلات فقط لتظهر الرموز صحيحة.","✕ بجانب أي ملاحظة يتجاهلها، وحين لا تبقى ملاحظات يصبح الكتاب «مثبّتاً»."],
+  en:["Books are grouped by grade with counters for ready and missing subjects. Turn on “Show all grades” to see grades with no books yet.","While processing: ⏸ Pause / ▶ Resume, ⬆ Move up the queue, and ⚡ Resume now if “No progress for…” appears.","When ready: “Index” shows units and lessons for manual edits (Edit, ✓ Approve, Delete, 🔁 Retry unit), plus “Re-read unclear pages” and “Re-index” (not allowed once lessons were produced from the book).","Maths, physics, chemistry and science books: “🔣 Re-read symbols” re-reads only the equation pages so symbols display correctly.","✕ next to a note dismisses it; when no notes remain the book becomes “Verified”."]},
+ make:{ar:["اختر المرحلة ثم الصف ثم المسار ثم المادة، ثم المصادر (كتاب الطالب أساس، ودليل المعلم والأنشطة والتمارين للشرح والأسئلة).","اختر الوحدة والدرس وزمن الحصة، ثم النمط: «نص الكتاب حرفياً» (الافتراضي) أو «الدرس الوزاري المتكامل».","اضغط «إنتاج»؛ يعمل الإنتاج في الخلفية ويظهر الدرس في «الدروس المنتَجة». يظهر تحذير إذا لم يتوفر كتاب الطالب للمادة."],
+  en:["Pick stage, grade, track and subject, then the sources (the student book is the base; teacher guide, activity and exercise books add explanation and questions).","Pick unit, lesson and session length, then the mode: “Book text verbatim” (default) or “Full ministry lesson”.","Press “Produce”; production runs in the background and the lesson appears under “Produced lessons”. A warning shows if the subject has no student book."]},
+ bulk:{ar:["حدّد النطاق (مرحلة أو صف أو مادة) والمصادر وزمن الحصة والنمط والسرعة وسقف التكلفة.","اضغط «معاينة النطاق والتكلفة» لترى عدد الدروس والتكلفة والوقت والمواد الناقصة، ثم «بدء الإنتاج الجماعي» وأكّد.","من قائمة الدفعات: إيقاف/متابعة، سقف جديد، تغيير السرعة، إعادة الفاشل، عرض الدروس، تنزيل PowerPoint لكل الدفعة، إلغاء. طلبات المعلمين الفردية لها الأولوية دائماً."],
+  en:["Set the scope (stage, grade or subject), sources, session length, mode, speed and cost cap.","Press “Preview scope and cost” to see lessons, cost, time and missing subjects, then “Start bulk production” and confirm.","From the batch list: pause/resume, new cap, change speed, retry failed, show lessons, download PowerPoint for the whole batch, cancel. Individual teacher requests always come first."]},
+ review:{ar:["صفِّ الدروس حسب الدفعة أو الحالة، وافتح أي درس لمراجعته.","الموجّه التربوي يعتمد الدرس أو يكتب تقرير تعديل فيُعاد إنتاج المطلوب ويرجع للمراجعة.","المدير ينشر الدرس بزر «📢 نشر» أو «نشر كل الدروس المعتمدة»، ثم يستطيع المحاضر «نسخ إلى محاضراتي» مع اختباره."],
+  en:["Filter lessons by batch or status and open any lesson to review it.","The supervisor approves the lesson or writes a change report; the requested parts are re-produced and return for review.","The admin publishes with “📢 Publish” or “Publish all approved lessons”; lecturers can then “Copy to my lectures” together with its exam."]},
+ lesson:{ar:["تصدير PDF للدرس كاملاً، و«تنزيل PowerPoint» بقالب المركز مع ملاحظات المعلم في كل شريحة.","المعادلات والصيغ تظهر بشكلها الصحيح، وخريطة المفاهيم بعد الغلاف، وصور الكتاب الأصلية في شرائحها.","«نسخ إلى محاضراتي» ينسخ الدرس إلى الاستوديو ومعه اختبار من بنك الأسئلة، والصوت ينطق الصيغ بأسماء المركبات."],
+  en:["Export the whole lesson as PDF, or “Download PowerPoint” with the centre template and teacher notes on each slide.","Equations and formulas display correctly, the concept map follows the cover, and original book images sit in their slides.","“Copy to my lectures” copies the lesson to the studio with an exam from the question bank; the voice reads formulas as compound names."]},
+ bank:{ar:["عدّل أي سؤال (النص، الخيارات، الإجابة، الدرجة، الشرح) أو احذفه.","اختر المجموعات التي تدخل اختبار المحاضرة (الافتراضي: الختامي).","الاختيار من متعدد وصح/خطأ تُصحَّح آلياً، و«أكمل الفراغ» و«أكمل المعادلة» وبقية الأنواع مقالية بإجابة نموذجية."],
+  en:["Edit any question (text, options, answer, points, explanation) or delete it.","Choose the groups that go into the lecture exam (default: final).","Multiple choice and true/false are auto-graded; “Fill in the blank”, “Complete the equation” and other types become essay questions with a model answer."]},
+ admin:{ar:["قالب PowerPoint: نزّل القالب الافتراضي، صمّم قالبك بأربع شرائح (غلاف، محتوى، صورة، سؤال) بالعلامات {العنوان} {المحتوى} {الصورة} {السؤال} {الخيارات} {الصفحة}، ثم ارفعه.","مراحل الإنتاج لكل مادة (ومنها صور الكتاب الأصلية)، وقائمة الموجّهين التربويين لكل مادة.","البرومبتات الثلاثة قابلة للتعديل، ويمكن استعادة النصوص الأصلية."],
+  en:["PowerPoint template: download the default, design yours with four slides (cover, content, image, question) using the markers {العنوان} {المحتوى} {الصورة} {السؤال} {الخيارات} {الصفحة}, then upload it.","Production stages per subject (including original book images) and the supervisors list per subject.","The three prompts are editable and can be restored to the originals."]},
+ tv:{ar:["اختر الوضع: «اقتصادي» (المحاضر في المقدمة والختام فقط) أو «مميز» (لقطات قصيرة أثناء الشرح).","عدّل نص المقدمة والختام، ويمكن استخدام {الاسم} {التخصص} {العنوان} {المركز}.","الشرائح بملء الشاشة والمحاضر في فقاعة يحدد المدير شكلها. يظهر ملخص الثواني والتكلفة قبل التأكيد، ويمكن طلب إعادة يوافق عليها المدير."],
+  en:["Pick the mode: “Economy” (presenter only in intro and outro) or “Premium” (short shots during the explanation).","Edit the intro and outro text; you can use {الاسم} {التخصص} {العنوان} {المركز}.","Slides fill the screen and the presenter sits in a bubble styled by the admin. A seconds and cost summary appears before you confirm, and you can request a redo for admin approval."]},
+ heygen:{ar:["أدخل مفتاح HeyGen بنفسك في الحقل (لا ترسله في أي محادثة)، واضبط الأسعار والمحرك الافتراضي وطول المعاينة وشكل الفقاعة.","الحدود الافتراضية للمحاضرين: الوضع الاقتصادي فقط، Avatar III، و5 دولارات؛ ويمكن استثناء أي محاضر بحدود خاصة.","طلبات الإعادة تظهر هنا للموافقة أو الرفض."],
+  en:["Enter the HeyGen key yourself in the field (never send it in a chat), and set prices, default engine, preview length and bubble style.","Default lecturer limits: economy mode only, Avatar III and $5; any lecturer can get custom limits.","Redo requests appear here for approval or rejection."]}};
+const hlp=k=>{ const h=CUR_HELP[k]; if(!h) return ""; const en=UILANG==="en"; return `<details class="hlp" data-notr><summary>ℹ️ ${en?"How to use":"طريقة الاستخدام"}</summary><ul>${(en?h.en:h.ar).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`; };
 const UI_RX=[
   [/^بدأت إعادة قراءة الرموز في ([\d,٬]+) صفحة في الخلفية$/,"Re-reading symbols on $1 pages in the background"],
   [/^🔣 إعادة قراءة الرموز: ([\d,٬]+) من ([\d,٬]+) صفحة( · تعذّر مؤقتاً، ويُعاد تلقائياً)?$/,(m,a,b,e)=>`🔣 Re-reading symbols: ${a} of ${b} pages${e?" · temporarily failed, retrying automatically":""}`],
@@ -2648,20 +2674,20 @@ async function vCur(){
    <div class="card stack" id="cpMake"></div>
    ${adm?`<div class="card stack" id="cpBulk"></div>`:""}
    <div class="grid2" style="align-items:start">
-    <form class="card stack" id="cuUp" novalidate><h2>رفع كتاب</h2>
+    <form class="card stack" id="cuUp" novalidate><h2>رفع كتاب</h2>${hlp("upload")}
      <label>الملف (PDF · Word · PowerPoint، حتى 50 ميغابايت)<input type="file" id="cuF" accept=".pdf,.docx,.pptx,application/pdf"></label>
      <label class="row" style="gap:8px;color:var(--ink)"><input type="checkbox" id="cuAuto" checked style="width:auto"> تصنيف تلقائي من غلاف الكتاب وصفحاته الأولى</label>
      <div class="stack hidden" id="cuMan" style="gap:8px"><label>اسم الكتاب<input id="cuT" placeholder="كما هو على الغلاف"></label><div class="grid2" id="cuTax"></div></div>
      <p class="small muted">تُقرأ الصفحات وتُفهرس وتُراجع في الخلفية، ويمكنك إغلاق الصفحة. الكتب المصوّرة أو ذات الخطوط القديمة تُقرأ بصرياً، فتستغرق دقائق وتستهلك من رصيد Gemini.</p>
      <div><button class="btn" id="cuGo">رفع وفهرسة</button></div><div class="small" id="cuSt"></div></form>
-    ${adm?`<form class="card stack" id="cuDr" novalidate><h2>استيراد مجلد من Google Drive</h2>
+    ${adm?`<form class="card stack" id="cuDr" novalidate><h2>استيراد مجلد من Google Drive</h2>${hlp("drive")}
      <label>رابط المجلد<input id="cuDrU" placeholder="https://drive.google.com/drive/folders/…" dir="ltr"></label>
      <p class="small muted">ضع الرابط فقط: يُستورد كل ملف PDF وWord وPowerPoint في المجلد ومجلداته الفرعية، ويقرأ الذكاء الاصطناعي غلاف كل كتاب فيصنّفه (المرحلة، الصف، المسار، المادة، الجزء، النوع، العام، الطبعة) ويضعه في مكانه من شجرة المنهج، ويضيف إلى الشجرة ما لا يجده فيها، ثم يفهرسه ويراجعه.</p>
      <div class="small" id="cuDrCfg"></div>
      <div><button class="btn" id="cuDrGo">بدء الاستيراد</button></div><div class="list" id="cuImps"></div></form>`:""}
    </div>
-   <div class="card stack"><h2>الدروس المنتَجة</h2><div id="cpLib"><span class="muted small">جارٍ التحميل…</span></div></div>
-   <div class="card stack"><h2>الكتب</h2><div class="list" id="curList"><span class="muted small">جارٍ التحميل…</span></div></div>
+   <div class="card stack"><h2>الدروس المنتَجة</h2>${hlp("review")}<div id="cpLib"><span class="muted small">جارٍ التحميل…</span></div></div>
+   <div class="card stack"><h2>الكتب</h2>${hlp("books")}<div class="list" id="curList"><span class="muted small">جارٍ التحميل…</span></div></div>
    ${adm?`<div class="card stack" id="cpAdm"></div>
    <div class="card stack"><h2>شجرة المنهج</h2><p class="small muted">كل مستوى أعمق بمسافتين: المنهج ← المرحلة ← الصف ← المادة ← الجزء. مواد المسار تحت سطر «مسار: العلمي» أو «مسار: الأدبي»، والمواد خارجها مشتركة. أجزاء المادة («الجزء الأول»، «الجزء الثاني») تحتها مباشرة، والمادة التي ليس تحتها أجزاء كتاب واحد. <span data-notr>${esc(TR.note||"")}</span></p>
      <textarea id="ctTree" rows="16" dir="rtl" style="font-family:monospace;white-space:pre">${esc(TR.text||"")}</textarea>
@@ -2833,7 +2859,7 @@ async function cpWin(box,tax,TREE){
     let units=[], lessons=[];
     if(prim){ units=(await sb.from("cur_units").select("id,ord,title").eq("book_id",prim.id).order("ord")).data||[]; if(v("un")) lessons=(await sb.from("cur_lessons").select("id,ord,title,verified").eq("unit_id",v("un")).order("ord")).data||[]; }
     const warnK=prim&&prim.kind!=="student"&&!kinds.find(x=>x.k==="student")?.b?`<div class="small" style="background:#fff4dc;border-radius:10px;padding:8px;margin-top:6px">⚠ كتاب الطالب لهذه المادة غير مرفوع بعد، فسيُنتج الدرس من ${CUR_KIND[prim.kind]||"الكتاب المتوفر"} فقط ويكون محتواه محدوداً. ارفع كتاب الطالب للحصول على الدرس كاملاً.</div>`:"";
-    box.innerHTML=`<h2>📚 نافذة المنهج</h2><div class="grid2">
+    box.innerHTML=`<h2>📚 نافذة المنهج</h2>${hlp("make")}<div class="grid2">
       ${sel("cu","المنهج",TREE.map(n=>n.name))}${sel("st","المرحلة",cu?cu.kids.map(n=>n.name):[])}${sel("gr","الصف",stg?stg.kids.map(n=>n.name):[])}
       ${trks.length?sel("tk","المسار",trks.map(n=>trkName(n.name)),"المواد المشتركة"):""}${sel("tm","الفصل الدراسي",tax.term||[])}
       ${sel("sb","المادة",subs.map(x=>[x,has(x)?x:x+" — لا يوجد كتاب مفهرس بعد"]))}${parts.length?sel("pt","الجزء",parts.map(x=>[x,partHas(x)?x:x+" — لا يوجد كتاب مفهرس بعد"])):""}</div>
@@ -2897,7 +2923,7 @@ async function cpBulk(tax,TREE){
     return {books:pb,lessons:L.length,fresh,existing:L.length-fresh.length,miss,avg,est:hist&&hist.length>=3,noStu:[...new Set(noStu)]}; };
   const title=()=>[v("st"),v("gr"),v("tk")&&"مسار "+v("tk"),v("tm"),v("sb"),v("pt")].filter(Boolean).join(" — ")||v("cu");
   const draw=()=>{ if(!box.isConnected) return; const Sc=scope();
-    box.innerHTML=`<h2>🏭 الإنتاج الجماعي للدروس</h2><p class="small muted">ينتج كل دروس النطاق الذي تختاره في الخلفية حتى الانتهاء، ثم تصل إلى الموجّه التربوي للمراجعة والاعتماد. الدروس المنتجة سابقاً تُتخطى.</p>
+    box.innerHTML=`<h2>🏭 الإنتاج الجماعي للدروس</h2>${hlp("bulk")}<p class="small muted">ينتج كل دروس النطاق الذي تختاره في الخلفية حتى الانتهاء، ثم تصل إلى الموجّه التربوي للمراجعة والاعتماد. الدروس المنتجة سابقاً تُتخطى.</p>
      <div class="grid2">${sel("cu","المنهج",TREE.map(n=>n.name),"—")}${sel("st","المرحلة",Sc.cu?Sc.cu.kids.map(n=>n.name):[],"— اختر —")}
       ${sel("gr","الصف",Sc.stg?Sc.stg.kids.map(n=>n.name):[],"كل صفوف المرحلة")}${Sc.trks.length?sel("tk","المسار",Sc.trks.map(n=>trkName(n.name)),"كل المسارات"):""}
       ${sel("tm","الفصل الدراسي",tax.term||[],"كل الفصول")}${Sc.gr?sel("sb","المادة",Sc.subN.map(n=>n.name),"كل المواد"):""}${Sc.parts.length?sel("pt","الجزء",Sc.parts,"كل الأجزاء"):""}</div>
@@ -3216,7 +3242,7 @@ function cpBankUI(P,rev){ const box=$("#cpBank"); if(!box) return; const O=P.out
   if(!total){ box.innerHTML=""; return; }
   const save=async()=>{ if(!rev) return; const {error}=await sb.from("cur_packages").update({outputs:O}).eq("id",P.id); if(error) toast(error.message,true); };
   const draw=()=>{ const inEx=cpExamQs(O,O.exam_groups||sel).length;
-    box.innerHTML=`<details class="card stack" style="background:#f8fafc" open><summary style="cursor:pointer"><b>📝 بنك الأسئلة (${num(total)} سؤالاً)</b> <span class="small muted">— يدخل منها ${num(inEx)} في اختبار المحاضرة</span></summary>
+    box.innerHTML=`<details class="card stack" style="background:#f8fafc" open><summary style="cursor:pointer"><b>📝 بنك الأسئلة (${num(total)} سؤالاً)</b> <span class="small muted">— يدخل منها ${num(inEx)} في اختبار المحاضرة</span></summary>${hlp("bank")}
      <p class="small muted" style="margin:6px 0">الأسئلة محفوظة مع الدرس. اختر المجموعات التي تدخل اختبار المحاضرة عند «نسخ إلى محاضراتي»: الاختيار من متعدد وصح/خطأ تُصحَّح آلياً، والبقية مقالية بإجابة نموذجية.</p>
      ${all.map(x=>`<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:6px"><label class="row" style="gap:8px;color:var(--ink)"><input type="checkbox" data-qg="${x.g}" style="width:auto"${(O.exam_groups||sel).includes(x.g)?" checked":""}${rev||isAdmin()?"":" disabled"}> <b>${x.n}</b> <span class="small muted">(${num(x.a.length)})</span></label>
        ${x.a.map((q,i)=>`<div class="small" style="padding:4px 0" data-qi="${x.g}:${i}"><b>${i+1}.</b> ${N(q.q||"")} <span class="muted">[</span><span class="muted">${cpQType[q.type]||q.type||""}</span>${q.bloom?`<span class="muted"> · </span>${N(q.bloom)}`:""}${q.difficulty?`<span class="muted"> · </span>${N(q.difficulty)}`:""}<span class="muted">]</span>
@@ -3243,7 +3269,7 @@ async function cpOpen(id){
     <div class="small">${CP_ST[P.status]||P.status}${P.status==="running"&&P.step?` — ${CP_STEP[P.step]||P.step}`:""}</div>
     ${rev&&P.status==="human_review"?`<div class="card stack" style="background:#f8fafc"><b>قرار الموجّه التربوي</b><textarea id="cpRep" rows="4" placeholder="تقرير التعديلات المطلوبة (اكتب موضع كل تعديل: رقم الشريحة أو السؤال، وما المطلوب)"></textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" id="cpAp">اعتماد الدرس</button><button class="btn sm ghost" type="button" id="cpCh">إرسال تقرير التعديلات</button></div></div>`:""}
     ${adm&&P.status==="approved"?`<div><button class="btn sm" type="button" id="cpPub">📢 نشر</button></div>`:""}
-    <div id="cpBank"></div><div id="cpBody">${cpHtml(P)}</div></div>`;
+    ${hlp("lesson")}<div id="cpBank"></div><div id="cpBody">${cpHtml(P)}</div></div>`;
   cpBankUI(P,rev); cpFigFill(P,$("#cpBody"));
   v.scrollIntoView({behavior:"smooth",block:"start"});
   $("#cpX").onclick=()=>{ v.innerHTML=""; };
@@ -3286,7 +3312,7 @@ async function cpAdmin(tax){
   const nm=id=>{ const u=(users||[]).find(x=>x.id===id); return u?(u.full_name||u.email):id; };
   const row=(key,label,v)=>`<tr><td style="padding:4px"><b>${esc(label)}</b></td>${CP_STAGES.map(([k])=>`<td style="text-align:center"><input type="checkbox" data-sg="${esc(key)}" data-k="${k}" style="width:auto"${v[k]?" checked":""}></td>`).join("")}</tr>`;
   if(!box.isConnected) return;
-  box.innerHTML=`<h2>إعدادات إنتاج الدروس</h2>
+  box.innerHTML=`<h2>إعدادات إنتاج الدروس</h2>${hlp("admin")}
    <details><summary><b>المراحل المفعّلة لكل مادة</b></summary><p class="small muted">المراحل الثابتة دائماً: قراءة صفحات الكتابين، والشرائح، واعتماد الموجّه البشري. الصف الأول هو الإعداد العام، وصف كل مادة يُطبَّق عليها.</p>
     <div style="overflow:auto"><table style="border-collapse:collapse;font-size:13px"><tr><th></th>${CP_STAGES.map(([,n])=>`<th style="padding:4px">${n}</th>`).join("")}</tr>${row("__default","الإعداد العام",D)}${tax.subject.map(s=>row(s,s,{...D,...(SUB[s]||{})})).join("")}</table></div>
     <div><button class="btn sm" type="button" id="cpSgS">حفظ المراحل</button></div></details>
@@ -4055,7 +4081,7 @@ async function adminHeygen(){
       <label class="small">نص الختام (قالب)<textarea id="hgTplO" rows="2">${esc(c.tpl?.outro||"")}</textarea></label>
       <span class="small muted">يمكن استخدام {الاسم} و{التخصص} و{العنوان} و{المركز}، ويعدّل المحاضر النص لكل محاضرة.</span>
       <div><button class="btn sm" type="button" id="hgCfgS">حفظ الأسعار والإعدادات</button></div></div>
-     <div class="stack" id="hgLim" style="gap:8px;border-top:1px dashed var(--line);padding-top:10px"><b>صلاحيات المحاضرين وحدود الرصيد</b><p class="small muted">جارٍ التحميل…</p></div><p class="small muted" style="margin:0">يظهر للمدرّب تقدير التكلفة ويؤكده قبل كل إنشاء. يمكنك إيقاف الميزة لأي مدرّب من «الخصائص المتاحة».</p>
+     ${hlp("heygen")}<div class="stack" id="hgLim" style="gap:8px;border-top:1px dashed var(--line);padding-top:10px"><b>صلاحيات المحاضرين وحدود الرصيد</b><p class="small muted">جارٍ التحميل…</p></div><p class="small muted" style="margin:0">يظهر للمدرّب تقدير التكلفة ويؤكده قبل كل إنشاء. يمكنك إيقاف الميزة لأي مدرّب من «الخصائص المتاحة».</p>
      <label for="hgKey">مفتاح HeyGen API<input id="hgKey" dir="ltr" type="password" autocomplete="new-password" placeholder="${c.configured?"محفوظ — اتركه فارغاً للإبقاء عليه":"الصق المفتاح هنا"}"></label>
      <div class="row" style="gap:8px"><button class="btn gold sm" type="button" id="hgSave">حفظ المفتاح</button><button class="btn sm ghost" type="button" id="hgTest"${c.configured?"":" disabled"}>اختبار الاتصال</button><span class="small" id="hgTestR"></span></div>
      <details class="helpbox"><summary><span class="hb-i">؟</span>خطوات الحصول على المفتاح</summary><ol><li>ادخل app.heygen.com بحساب المركز.</li><li>من الإعدادات (Settings) افتح صفحة API.</li><li>اشحن رصيد API (Pay-as-you-go) — رصيد الخطة الشهرية العادية لا يكفي للـ API.</li><li>انسخ مفتاح API Key والصقه هنا، ثم اضغط «حفظ المفتاح» ثم «اختبار الاتصال».</li></ol></details>`;
@@ -7534,7 +7560,7 @@ const fxRead=l=>{ const o=fxOf(l); const v=(id,k,b)=>{ const e=$("#"+id); if(!e)
 // الإخراج التلفزيوني لفيديو المحاضر: الوضع (اقتصادي/كامل)، والمقدمة والختام، واللقطات القصيرة
 const TV_CENTER="المركز الدولي للدراسات والأبحاث الطبية والصيدلانية";
 function tvBoxHtml(l){ const T=(l.settings?.presenter?.tv)||{}; const nm=splitName(VS?.name||profile?.full_name||""); const sh=T.shots||{};
-  return `<details class="stack" id="vmTv" open style="gap:10px;background:#fbf7ea;border:1px solid #ecd9a0;border-radius:14px;padding:12px"><summary><b>🎬 الإخراج التلفزيوني</b> <span class="small muted">مقدمة وختام ولقطات قصيرة للمحاضر</span></summary>
+  return `<details class="stack" id="vmTv" open style="gap:10px;background:#fbf7ea;border:1px solid #ecd9a0;border-radius:14px;padding:12px"><summary><b>🎬 الإخراج التلفزيوني</b> <span class="small muted">مقدمة وختام ولقطات قصيرة للمحاضر</span></summary>${hlp("tv")}
    <div class="stack" style="gap:6px;margin-top:8px"><b class="small">ظهور المحاضر</b>
     <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmPm" value="eco" ${T.mode!=="full"?"checked":""} style="width:auto;margin-top:5px;flex:none"><span><b>الوضع الاقتصادي</b> — الشرائح كاملة الشاشة، ويظهر المحاضر في المقدمة والختام ولقطات قصيرة تختارها</span></label>
     <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmPm" value="full" ${T.mode==="full"?"checked":""} style="width:auto;margin-top:5px;flex:none"><span><b>الوضع الأعلى تكلفة</b> — المحاضر في الفقاعة فوق الشرائح طوال المحاضرة</span></label></div>
