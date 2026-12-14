@@ -1356,7 +1356,9 @@ for(const [k,v] of Object.entries({"🎓 فيديو بمعلم افتراضي":"
 for(const [k,v] of Object.entries({"الاستنساخ السابق ما زال جارياً، انتظر حتى ينتهي":"The previous cloning is still running; wait until it finishes","⏳ جارٍ رفع الملف (1 من 3)…":"⏳ Uploading the file (1 of 3)…","⏳ استخراج الصوت من الفيديو (2 من 3)…":"⏳ Extracting audio from the video (2 of 3)…","⏳ استنساخ الصوت وتجربته (3 من 3)… قد يستغرق دقيقة":"⏳ Cloning and testing the voice (3 of 3)… may take a minute","جارٍ رفع عيّنة الصوت واستنساخه… قد يستغرق دقيقة":"Uploading and cloning the voice sample… may take a minute","✓ استُنسخ صوت المعلم وأصبح متاحاً لكل المحاضرين":"✓ Teacher voice cloned and available to all lecturers","تعذّر قراءة الصوت من الملف. تأكد أن الفيديو فيه صوت، أو ارفع ملف صوت (mp3 أو wav أو m4a)":"Could not read audio from the file. Make sure the video has sound, or upload an audio file (mp3, wav or m4a)"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"🎬 تجهيز المشاهد من نص الشرح":"🎬 Prepare scenes from the narration","عدد اللقطات (عدا المقدمة والختام)":"Number of shots (besides intro and outro)","جارٍ تجهيز المشاهد…":"Preparing scenes…","لا يوجد نص شرح في شرائح هذه المحاضرة":"This lecture's slides have no narration text","نص شرح الشريحة الأولى فارغ":"The first slide's narration is empty","جُهّزت المشاهد من نص الشرح؛ المعلم يقول هذه الأجزاء من الشرح نفسه":"Scenes prepared from the narration; the teacher says these parts of the narration itself","· من نص الشرح":"· from the narration","· إضافة":"· added","حُفظ النص. صار هذا المشهد إضافةً قبل شرح الشريحة بدل أن يحل محل جزء منه. إن كانت لقطته منتَجة بالنص القديم فأعد إنتاجها":"Text saved. This scene is now added before the slide's narration instead of replacing part of it. If its clip was made with the old text, produce it again"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"التخصص (يُختار هذا المعلم تلقائياً لمحاضرات هذه المادة)":"Specialty (this teacher is picked automatically for lectures in this subject)","مثال: الصيدلة السريرية، الكيمياء، الرياضيات":"e.g. Clinical pharmacy, Chemistry, Mathematics","التخصص":"Specialty","مثال: الصيدلة السريرية":"e.g. Clinical pharmacy","حُفظ الوصف والتخصص":"Description and specialty saved"})) if(!(k in UI_EN)) UI_EN[k]=v;
+for(const [k,v] of Object.entries({"شكل ظهور المعلم":"Teacher framing","من الخصر إلى أعلى":"Waist up","(الافتراضي) — قريب وكبير في يسار الشاشة، بالحجم نفسه في كل اللقطات":"(default) — close and large on the left, the same size in every shot","احترافي":"Professional","— المحاضر من الركبة بزوايا إخراجية متبدلة (واسعة، متوسطة، قريبة)":"— the lecturer from the knees up with changing camera angles (wide, medium, close)","في مقاس الريلز (9:16) يظهر المعلم في النصف الأيسر والسبورة في النصف الأيمن.":"In the reels size (9:16) the teacher is on the left half and the board on the right half.","تغيّر شكل الظهور؛ انسخ البرومبت من جديد للقطات التي لم تُنتج بعد":"Framing changed; copy the prompt again for shots not produced yet","جارٍ فحص اللقطة…":"Checking the clip…","رُفعت اللقطة ✓ موضع المحاضر وحجمه مناسبان":"Clip uploaded ✓ the lecturer's position and size are right","تعذّر قياس موضع المحاضر في هذا المقطع (هل الخلفية خضراء؟)":"Could not measure the lecturer's position in this clip (is the background green?)","المحاضر بعيد جداً في هذا المقطع؛ سيفقد وضوحه عند التكبير":"The lecturer is too far in this clip; it will lose sharpness when enlarged","المحاضر بعيد في هذا المقطع؛ المطلوب لقطة من الخصر إلى أعلى":"The lecturer is too far in this clip; a waist-up shot is needed","المحاضر ليس في يسار الإطار":"The lecturer is not in the left of the frame","المقطع غير مطابق، إعادة التوليد مرة واحدة…":"Clip does not match; regenerating once…"})) if(!(k in UI_EN)) UI_EN[k]=v;
 const UI_RX=[
+  [/^رُفعت اللقطة مع ملاحظة: (.*)$/,"Clip uploaded with a note: $1"],[/^أُعيد التوليد مرة واحدة وبقيت ملاحظة: (.*)$/,"Regenerated once and a note remains: $1"],
   [/^اختير المعلم «(.*)» تلقائياً لأن تخصصه يطابق مادة المحاضرة$/,"Teacher «$1» was picked automatically because the specialty matches the lecture subject"],
   [/^المصروف اليوم ≈ (.*)\$ · 0 = بلا سقف · عند بلوغه تتوقف الفهرسة حتى اليوم التالي$/,"Spent today ≈ $1$ · 0 = no cap · when reached, indexing stops until the next day"],
   [/^بلغت الفهرسة السقف اليومي للإنفاق \((.*)\$\)؛ تُستأنف تلقائياً غداً، أو ارفع السقف من صفحة المناهج\.$/,"Indexing reached the daily spending cap ($1$); it resumes automatically tomorrow, or raise the cap on the curriculum page."],
@@ -7688,15 +7690,16 @@ const VT_ACT={base:"talking naturally to the camera as if explaining a lesson, c
 const VT_VOICE_DEF={m:"a warm, clear adult male voice, medium-low pitch, calm and confident teacher tone, moderate pace, Modern Standard Arabic with a neutral accent",f:"a warm, clear adult female voice, medium pitch, kind and confident teacher tone, moderate pace, Modern Standard Arabic with a neutral accent"};
 const vtVoiceOf=t=>String(t?.voice_desc||VT_VOICE_DEF[t?.gender==="f"?"f":"m"]).trim();
 const VT_SAMPLE=t=>`مرحباً بكم، أنا ${String(t?.name||"معلمكم").replace(/^(أ\.|د\.)\s*/,"")}، وسأرافقكم في دروسكم خطوة بخطوة حتى تفهموا كل فكرة بسهولة.`;
-const vtPrompt=(t,k="base",line="",sec=8)=>{ const say=String(line||"").trim();
+const VT_FRAME={waist:"Framing: medium shot from the waist up (head to waist only, no legs), the person close to the camera; the head near the top quarter of the frame; the person stands in the left third of the frame, facing the camera, body angled slightly to the right; leave the right two thirds empty. Keep exactly the same distance, height and position as every other clip of this person.", pro:"Framing: medium-full shot from the knees up, sharp 1080p detail on the face; the person stands in the left third of the frame, facing the camera, body angled slightly to the right; leave the right two thirds empty. Keep exactly the same distance, height and position as every other clip of this person."};
+const vtPrompt=(t,k="base",line="",sec=8,style="waist")=>{ const say=String(line||"").trim();
   return `${Math.max(4,Math.min(15,Math.round(+sec||8)))}-second video, 16:9, 1080p, photorealistic. ${String(t?.descr||t?.name||"").trim()}${t?.specialty?`
 The person is a ${t.gender==="f"?"female":"male"} teacher specialised in «${t.specialty}»; clothing and any small props stay consistent with this field and with the description above, identical in every clip.`:""}
-Framing: medium-full shot from the knees up; the person stands in the left third of the frame, facing the camera, body angled slightly to the right; leave the right two thirds empty.
+${VT_FRAME[style]||VT_FRAME.waist}
 Action: ${VT_ACT[k]||VT_ACT.base}. Relaxed natural facial expressions.
 ${say?`Dialogue: the person says exactly this line in Arabic, clearly and naturally at a calm teaching pace that fills the clip, with lips perfectly synchronized: "${say}"
 Voice: ${vtVoiceOf(t)}. Use exactly this same voice in every clip of this person. No music, no background sound, no other voices.`:"Audio: completely silent — no speech, no music, no sound effects. The mouth moves naturally as if speaking."}
 Camera: static locked-off tripod, no zoom, no pan, no cuts.
-Background: solid flat pure chroma-key green (#00FF00), evenly lit, no shadows on the background, no floor, no props.
+Background: solid flat pure chroma-key green (#00FF00), evenly lit edge to edge with no gradient or vignette, no shadows on the background, no floor, no props. Lighting on the person: same soft front light in every clip. No text, no logos, no captions.
 Lighting: soft even studio light on the person, sharp clean edges, no motion blur. No text, no logos, no subtitles, no watermark.
 Keep exactly the same face, hair, glasses, clothes and colors as in the reference character sheet.`; };
 // كلام المعلم يُؤخذ من نص الشرح نفسه (بلا ذكاء اصطناعي وبلا تكلفة): بداية شرح الشريحة، أو نهاية شرح الشريحة الأخيرة للختام
@@ -7738,22 +7741,43 @@ async function veoCall(action,payload={}){ const r=await fetch(SB_URL+"/function
 // انتظار لقطة Veo حتى تجهز (دقيقة إلى بضع دقائق)
 async function veoWait(op,onP){ for(let i=0;i<90;i++){ await sleep(i?10000:6000); const r=await veoCall("status",{op}); if(r.op){ op=r.op; onP&&onP("اكتمل الجزء الأول، جارٍ تمديد المشهد…"); continue; } if(r.done){ if(r.error) throw new Error(r.error); return r.url; } onP&&onP(`جارٍ إنتاج اللقطة في Veo… ${Math.round((i+1)*10/60)} دقيقة`); } throw new Error("تأخر الإنتاج الآلي أكثر من 15 دقيقة؛ أعد المحاولة لاحقاً"); }
 // إزالة الخلفية الخضراء (أو أي خلفية صافية) من فيديو المعلم إطاراً بإطار، مع إزالة انعكاس اللون الأخضر على الأطراف
+// إزالة الخلفية الخضراء: لا يُحذف إلا البكسل الذي يغلب فيه الأخضر على الأحمر والأزرق بوضوح، فلا تُمس الألوان الداكنة (الكحلي، الشعر) ولا البشرة
 function chromaKey(){ const c=document.createElement("canvas"), x=c.getContext("2d",{willReadFrequently:true}); let K=null;
-  const cbcr=(R,G,B)=>[-0.168736*R-0.331264*G+0.5*B, 0.5*R-0.418688*G-0.081312*B];
-  return (v,H0=540)=>{ const vw=v?.videoWidth||0, vh=v?.videoHeight||0; if(!vw||!vh) return null; const h=Math.min(H0,vh), w=Math.round(vw*h/vh);
+  return (v,H0=720)=>{ const vw=v?.videoWidth||0, vh=v?.videoHeight||0; if(!vw||!vh) return null; const h=Math.min(H0,vh), w=Math.round(vw*h/vh);
     if(c.width!==w||c.height!==h){ c.width=w; c.height=h; K=null; } x.drawImage(v,0,0,w,h); const im=x.getImageData(0,0,w,h), d=im.data;
-    if(!K){ let r=0,g=0,b=0,n=0; for(const [px,py] of [[3,3],[w-4,3],[3,Math.round(h*0.35)],[w-4,Math.round(h*0.35)],[Math.round(w*0.97),Math.round(h*0.6)]]){ const i=(py*w+px)*4; r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; } r/=n; g/=n; b/=n; const [cb,cr]=cbcr(r,g,b); K={cb,cr,green:g>r+20&&g>b+20,blue:b>r+20&&b>g+10}; }
-    for(let i=0;i<d.length;i+=4){ const R=d[i],G=d[i+1],B=d[i+2], [cb,cr]=cbcr(R,G,B), dist=Math.hypot(cb-K.cb,cr-K.cr);
-      const a=dist<26?0:dist>58?255:Math.round((dist-26)/32*255); d[i+3]=a;
-      if(a>0&&a<255||a===255&&dist<80){ if(K.green){ const m=Math.max(R,B); if(G>m) d[i+1]=m+(G-m)*0.2; } else if(K.blue){ const m=Math.max(R,G); if(B>m) d[i+2]=m+(B-m)*0.2; } } }
+    if(!K){ let r=0,g=0,b=0,n=0; for(const [px,py] of [[3,3],[w-4,3],[3,Math.round(h*0.35)],[w-4,Math.round(h*0.35)],[Math.round(w*0.97),Math.round(h*0.6)]]){ const i=(py*w+px)*4; r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; } r/=n; g/=n; b/=n; K={blue:b>g+10&&b>r+20}; }
+    const T0=18, T1=42;
+    for(let i=0;i<d.length;i+=4){ const R=d[i],G=d[i+1],B=d[i+2];
+      if(K.blue){ const ex=B-Math.max(R,G); if(ex>T0){ const a=ex>=T1?0:Math.round(255*(1-(ex-T0)/(T1-T0))); d[i+3]=a; d[i+2]=Math.max(R,G)+(B-Math.max(R,G))*0.25; } }
+      else { const m=Math.max(R,B), ex=G-m; if(ex>T0){ const a=ex>=T1?0:Math.round(255*(1-(ex-T0)/(T1-T0))); d[i+3]=a; d[i+1]=m+ex*0.25; } else if(ex>6) d[i+1]=m+ex*0.5; } }
     x.putImageData(im,0,0); return c; }; }
+// موضع المحاضر في المقطع (يُقاس مرة واحدة لكل مقطع): مركز الوجه وعرضه نسبةً إلى ارتفاع المقطع، من الشفافية ولون البشرة
+function vtFace(kc){ if(!kc) return null; const w=kc.width, h=kc.height, d=kc.getContext("2d",{willReadFrequently:true}).getImageData(0,0,w,h).data;
+  let ty=-1; for(let y=0;y<h&&ty<0;y++){ let n=0; for(let x=0;x<w;x++) if(d[(y*w+x)*4+3]>128) n++; if(n>=3) ty=y; } if(ty<0) return null;
+  const band=Math.round(ty+0.17*(h-ty)), xs=[];
+  for(let y=ty;y<band;y++) for(let x=0;x<w;x++){ const i=(y*w+x)*4, R=d[i],G=d[i+1],B=d[i+2]; if(d[i+3]>128&&R>95&&G>40&&B>20&&R>G&&R>B&&R-G>12) xs.push(x); }
+  if(xs.length<20) return null; xs.sort((a,b)=>a-b); const mx=xs[xs.length>>1], ks=xs.filter(x=>Math.abs(x-mx)<0.12*h); if(ks.length<20) return null;
+  const x0=ks[Math.floor(ks.length*0.05)], x1=ks[Math.floor(ks.length*0.95)], fw=x1-x0; return {fx:(x0+x1)/2/w, fy:(ty+0.8*fw)/h, fw:fw/h, ty:ty/h, ar:w/h}; }
+// يقيس موضع المحاضر في مقطع (ملف أو رابط) من إطار عند الثانية 0.6
+async function vtMeasure(src){ const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.preload="auto"; v.crossOrigin="anonymous"; const u=src instanceof Blob?URL.createObjectURL(src):src; v.src=u;
+  try{ await new Promise((r,j)=>{ v.onloadeddata=r; v.onerror=()=>j(new Error("تعذّر فتح المقطع")); }); v.currentTime=Math.min(0.6,(v.duration||1)/3); await new Promise(r=>{ v.onseeked=r; setTimeout(r,3000); }); return vtFace(chromaKey()(v)); }
+  catch(_){ return null; } finally{ if(src instanceof Blob) URL.revokeObjectURL(u); } }
+// أوضاع ظهور المحاضر: الافتراضي من الخصر إلى أعلى؛ والاحترافي بزوايا إخراجية (واسعة، متوسطة، قريبة)؛ والريلز للمقاس الطولي
+const VT_ANG={ waist:{fw:0.115,cx:0.17,cy:0.30}, wide:{fw:0.062,cx:0.17,cy:0.23}, medium:{fw:0.092,cx:0.168,cy:0.28}, close:{fw:0.13,cx:0.17,cy:0.33}, reel:{fw:0.042,cx:0.24,cy:0.36,bot:0.9} };
+// بطاقة السبورة الطولية للريلز: عنوان الشريحة وأيقونتها والنقطة الحالية بخط كبير (مثل نموذج الريلز)
+function drawBoardCardP(ctx,R,o){ const s=o.s; if(!s) return; const B=o.B||BRAND_DEF, pad=R.w*0.08, x=R.x+pad, w=R.w-2*pad; let y=R.y+R.h*0.08;
+  ctx.save(); ctx.beginPath(); ctx.roundRect?ctx.roundRect(R.x,R.y,R.w,R.h,R.w*0.06):ctx.rect(R.x,R.y,R.w,R.h); ctx.fillStyle="#fff"; ctx.shadowColor="rgba(8,20,45,.25)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.direction="rtl"; ctx.textAlign="right"; ctx.textBaseline="top"; const wrap=(t,fs,wt,col,max)=>{ ctx.font=`${wt} ${Math.round(fs)}px Cairo`; ctx.fillStyle=col; const W0=String(t||"").split(/\s+/).filter(Boolean); let ln="", n=0; for(const q of W0){ const tt=ln?ln+" "+q:q; if(ctx.measureText(tt).width>w&&ln){ ctx.fillText(ln,x+w,y); y+=fs*1.35; ln=q; if(++n>=max) return; } else ln=tt; } if(ln){ ctx.fillText(ln,x+w,y); y+=fs*1.35; } };
+  wrap(String(s.title||"").replace(/\s*\([^)]*\)\s*$/,""),R.w*0.085,800,B.c1||"#0b2a5b",3); ctx.fillStyle=B.c2||"#c9a13b"; ctx.fillRect(x+w-w*0.3,y+4,w*0.3,4); y+=R.h*0.04;
+  if(o.icon){ const z=Math.min(w*0.55,R.h*0.25); ctx.drawImage(o.icon,R.x+(R.w-z)/2,y,z,z); y+=z+R.h*0.04; }
+  const bl=(s.bullets||[]).length?s.bullets:[s.definition||""]; const k=Math.max(0,Math.min(bl.length-1,(o.shown||1)-1)); wrap(bl[k],R.w*0.06,600,"#1e2b45",5); ctx.restore(); }
 // إطار السبورة الذكية: شريط أدوات جانبي، وشاشة المحتوى، وشريط سفلي (تكبير، صفحات، ألوان) بهوية الجهة
 function drawBoardFrame(ctx,R,o){ const {x,y,w,h}=R, B=o.B||BRAND_DEF; const rr=(a,b,c,d,r)=>{ ctx.beginPath(); ctx.roundRect?ctx.roundRect(a,b,c,d,r):ctx.rect(a,b,c,d); };
   ctx.save(); ctx.shadowColor="rgba(8,20,45,.35)"; ctx.shadowBlur=30; ctx.shadowOffsetY=10; rr(x,y,w,h,Math.max(10,w*0.016)); ctx.fillStyle="#1b2232"; ctx.fill(); ctx.restore();
   const p=Math.max(6,w*0.008), ix=x+p, iy=y+p, iw=w-2*p, ih=h-2*p, sw=Math.max(34,iw*0.046);
   ctx.save(); rr(ix,iy,iw,ih,Math.max(6,w*0.01)); ctx.clip(); ctx.fillStyle="#fff"; ctx.fillRect(ix,iy,iw,ih);
   // الشاشة: الشريحة بملء المساحة
-  const sx=ix+sw, swd=iw-sw; if(o.sc){ const k=Math.max(swd/o.sc.width, ih/o.sc.height), cw=swd/k, ch=ih/k; try{ ctx.drawImage(o.sc,(o.sc.width-cw)/2,(o.sc.height-ch)/2,cw,ch,sx,iy,swd,ih); }catch(_){} }
+  const sx=ix+sw, swd=iw-sw; if(o.sc){ const k=(o.fit==="contain"?Math.min:Math.max)(swd/o.sc.width, ih/o.sc.height), cw=swd/k, ch=ih/k; try{ ctx.drawImage(o.sc,(o.sc.width-cw)/2,(o.sc.height-ch)/2,cw,ch,sx,iy,swd,ih); }catch(_){} }
   // الشريط الجانبي
   ctx.fillStyle=B.c1||"#0b2a5b"; ctx.fillRect(ix,iy,sw,ih); ctx.fillStyle="rgba(255,255,255,.08)"; ctx.fillRect(ix+sw-2,iy,2,ih);
   const ic=sw*0.42, cx=ix+sw/2; ctx.strokeStyle="#fff"; ctx.fillStyle="#fff"; ctx.lineWidth=Math.max(1.6,sw*0.05); ctx.lineCap="round"; ctx.lineJoin="round";
@@ -7780,20 +7804,29 @@ function drawBoardFrame(ctx,R,o){ const {x,y,w,h}=R, B=o.B||BRAND_DEF; const rr=
   const cols=[B.c1||"#0b2a5b","#d63a3a","#1f9d55","#2f6fe0"]; let qx=bx+bw-bh*0.7; for(const c of cols){ ctx.beginPath(); ctx.arc(qx,by0,u*0.95,0,7); ctx.fillStyle=c; ctx.fill(); if(c===cols[0]){ ctx.lineWidth=2; ctx.strokeStyle="#9fb3d1"; ctx.beginPath(); ctx.arc(qx,by0,u*1.3,0,7); ctx.stroke(); } qx-=bh*0.85; }
   ctx.restore(); }
 // المشهد كاملاً: خلفية الاستوديو، والسبورة (مكبّرة، أو بجانب المعلم)، والمعلم بعد إزالة الخلفية، واسمه في المقدمة
-function drawBoardScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, lerp=(a,b,t)=>a+(b-a)*t; ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+function drawBoardScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, lerp=(a,b,t)=>a+(b-a)*t, P=H>W*1.2; ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  // الطبقة 1: الخلفية والشريط السفلي
   const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#eef4fc"); g.addColorStop(1,"#dfe9f7"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  ctx.save(); ctx.globalAlpha=0.9; ctx.fillStyle=B.c1||"#0b2a5b"; ctx.beginPath(); ctx.moveTo(0,H); ctx.lineTo(0,H*0.9); ctx.bezierCurveTo(W*0.3,H*0.84,W*0.65,H*0.98,W,H*0.88); ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle=B.c2||"#c9a13b"; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,H*0.885); ctx.bezierCurveTo(W*0.3,H*0.825,W*0.65,H*0.965,W,H*0.865); ctx.stroke(); ctx.restore();
+  const wy=P?0.9:0.9; ctx.save(); ctx.globalAlpha=0.95; ctx.fillStyle=B.c1||"#0b2a5b"; ctx.beginPath(); ctx.moveTo(0,H); ctx.lineTo(0,H*wy); ctx.bezierCurveTo(W*0.3,H*(wy-0.06),W*0.65,H*(wy+0.08),W,H*(wy-0.02)); ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=B.c2||"#c9a13b"; ctx.lineWidth=Math.max(3,H*0.0055); ctx.beginPath(); ctx.moveTo(0,H*(wy-0.015)); ctx.bezierCurveTo(W*0.3,H*(wy-0.075),W*0.65,H*(wy+0.065),W,H*(wy-0.035)); ctx.stroke(); ctx.restore();
+  // الشعار واسم الجهة: ثابتان طوال الفيديو
+  if(o.brand){ ctx.save(); const s=P?W*0.17:H*0.1; ctx.drawImage(o.brand,W-s-W*0.025,H*0.018,s,s); ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle=B.c1||"#0b2a5b"; ctx.font=`700 ${Math.round(P?W*0.034:H*0.026)}px Cairo`; let nm=B.name||""; const mw=W-s-W*0.08; while(nm&&ctx.measureText(nm).width>mw) nm=nm.slice(0,-1); ctx.fillText(nm,W-s-W*0.045,H*0.018+s*0.62); ctx.restore(); }
+  // الطبقة 2: السبورة — مع المحاضر في اليمين، ومكبّرة بين لقطاته دون أن تغطي الشعار أو الشريط
   const e=easeIO(clamp01(Math.max(L.pf||0,L.bub||0)));
-  const Z={x:W*0.025,y:H*0.035,w:W*0.95,h:H*0.93}, T={x:W*0.355,y:H*0.13,w:W*0.62,h:H*0.66};
+  const Z=P?{x:W*0.04,y:H*0.16,w:W*0.92,h:H*0.62}:{x:W*0.1,y:H*0.125,w:W*0.8,h:H*0.72}, T=P?{x:W*0.47,y:H*0.16,w:W*0.5,h:H*0.62}:{x:W*0.365,y:H*0.135,w:W*0.61,h:H*0.665};
   const R={x:lerp(Z.x,T.x,e),y:lerp(Z.y,T.y,e),w:lerp(Z.w,T.w,e),h:lerp(Z.h,T.h,e)};
-  if(o.brand&&e>0.02){ ctx.save(); ctx.globalAlpha=e; const s=H*0.1; ctx.drawImage(o.brand,W-s-W*0.025,H*0.018,s,s); ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle=B.c1||"#0b2a5b"; ctx.font=`700 ${Math.round(H*0.026)}px Cairo`; ctx.fillText(B.name||"",W-s-W*0.04,H*0.075); ctx.restore(); }
-  drawBoardFrame(ctx,R,o);
-  if(o.clip&&e>0.01){ const cw=o.clip.width||o.clip.videoWidth, ch=o.clip.height||o.clip.videoHeight; if(cw&&ch){ const th=H*0.97, tw=th*cw/ch, tx=(cw/ch>1.2?0:W*0.185-tw/2)-(1-e)*W*0.12;
-    ctx.save(); ctx.globalAlpha=e; try{ ctx.drawImage(o.clip,tx,H-th,tw,th); }catch(_){} ctx.restore(); } }
-  if(L.lower>0.01&&o.name){ const k=L.lower, bw=Math.min(W*0.4,Math.max(360,o.name.length*24+110)), bx=W*0.36+(1-k)*60, by=H*0.805, hh=o.title?100:66;
-    ctx.save(); ctx.globalAlpha=k; ctx.fillStyle="rgba(11,42,91,.9)"; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,hh,14):ctx.rect(bx,by,bw,hh); ctx.fill(); ctx.fillStyle=B.c2||"#c9a13b"; ctx.fillRect(bx,by,8,hh);
-    ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font="700 36px Cairo"; ctx.fillText(o.name,bx+bw-24,by+46); if(o.title){ ctx.fillStyle="#f3e3b3"; ctx.font="500 24px Cairo"; ctx.fillText(o.title,bx+bw-24,by+84); } ctx.restore(); }
+  if(P&&o.s&&e>0.5) drawBoardCardP(ctx,R,o); else drawBoardFrame(ctx,R,{...o,fit:P?"contain":"cover"});
+  // الطبقة 3: المحاضر فوق كل شيء، بلا شفافية؛ يدخل ويخرج بالانزلاق. الحجم والموقع ثابتان من قياس وجهه في المقطع
+  if(o.clip&&e>0.001){ const cw=o.clip.width||o.clip.videoWidth, ch=o.clip.height||o.clip.videoHeight; if(cw&&ch){ let dx,dy,dw,dh; const N=o.nz;
+      if(N&&N.fw>0){ const A=VT_ANG[P?"reel":(o.ang||"waist")]||VT_ANG.waist; let sc=A.fw*H/(N.fw*ch); const cx=A.cx*W, cy=A.cy*H, bot=(A.bot||1)*H; const need=(bot-cy)/((1-N.fy)*ch); if(sc<need) sc=need; dw=cw*sc; dh=ch*sc; dx=cx-N.fx*dw; dy=cy-N.fy*dh; }
+      else { dh=H*0.97; dw=dh*cw/ch; dx=cw/ch>1.2?0:W*0.185-dw/2; dy=H-dh; }
+      dx-=(1-e)*(dx+dw*Math.min(1,(N?N.fx+0.25:0.6))+W*0.02);
+      ctx.save(); ctx.globalAlpha=1; ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip(); try{ ctx.drawImage(o.clip,dx,dy,dw,dh); }catch(_){} ctx.restore();
+      // في الريلز: الموجة السفلية أمام حافة المحاضر المقطوعة
+      if(P){ ctx.save(); ctx.fillStyle=B.c1||"#0b2a5b"; ctx.beginPath(); ctx.moveTo(0,H); ctx.lineTo(0,H*wy); ctx.bezierCurveTo(W*0.3,H*(wy-0.06),W*0.65,H*(wy+0.08),W,H*(wy-0.02)); ctx.lineTo(W,H); ctx.closePath(); ctx.fill(); ctx.strokeStyle=B.c2||"#c9a13b"; ctx.lineWidth=Math.max(3,H*0.0055); ctx.beginPath(); ctx.moveTo(0,H*(wy-0.015)); ctx.bezierCurveTo(W*0.3,H*(wy-0.075),W*0.65,H*(wy+0.065),W,H*(wy-0.035)); ctx.stroke(); ctx.restore(); } } }
+  if(L.lower>0.01&&o.name){ const k=L.lower, fs=P?W*0.045:H*0.05, bw=Math.min(W*(P?0.62:0.4),Math.max(fs*7,o.name.length*fs*0.62+fs*3)), hh=o.title?fs*2.6:fs*1.75, bx=P?W*0.04:W*0.03, by=H*(P?0.79:0.835)-hh-(1-k)*20;
+    ctx.save(); ctx.globalAlpha=k; ctx.fillStyle="rgba(11,42,91,.94)"; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,hh,14):ctx.rect(bx,by,bw,hh); ctx.fill(); ctx.fillStyle=B.c2||"#c9a13b"; ctx.fillRect(bx+bw-8,by,8,hh);
+    ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font=`700 ${Math.round(fs)}px Cairo`; ctx.fillText(o.name,bx+bw-24,by+fs*1.25); if(o.title){ ctx.fillStyle="#f3e3b3"; ctx.font=`500 ${Math.round(fs*0.66)}px Cairo`; ctx.fillText(o.title,bx+bw-24,by+fs*2.2); } ctx.restore(); }
   ctx.restore(); }
 async function exportPresenter(lesson, file, opts, onP){
   if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("المتصفح لا يدعم تسجيل الفيديو. استخدم Chrome أو Edge على الكمبيوتر.");
@@ -7822,7 +7855,9 @@ async function exportPresenter(lesson, file, opts, onP){
     await new Promise((res,rej)=>{ ma.onloadedmetadata=res; ma.onerror=()=>rej(new Error("تعذّر تحميل صوت المحاضرة للإخراج التلفزيوني")); }); clipV.muted=true; v=ma; }
   if(TV){ tvI=Math.max(0,+TV.intro||0); tvO=Math.max(0,+TV.outro||0); tvSegs=Array.isArray(TV.segs)?TV.segs.map(g=>({...g})):[{k:"full",t0:0,d:1e9,c0:0}]; }
   // مشهد السبورة الذكية: لقطة مستقلة لكل ظهور للمعلم (مقدمة، لقطات، ختام)
-  let CL=null; if(TV&&TV.multi){ CL=[]; for(const f of TV.files||[]){ const e=document.createElement("video"); e.playsInline=true; e.muted=true; e.preload="auto"; e.src=URL.createObjectURL(f); e.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none"; document.body.append(e); await new Promise(r=>{ e.onloadeddata=r; e.onerror=r; }); CL.push(e); } }
+  let CL=null; if(TV&&TV.multi){ CL=[]; for(const f of TV.files||[]){ const e=document.createElement("video"); e.playsInline=true; e.muted=true; e.preload="auto"; e.src=URL.createObjectURL(f); e.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none"; document.body.append(e); await new Promise(r=>{ e.onloadeddata=r; e.onerror=r; }); CL.push(e); }
+    if(TV.board){ const K0=chromaKey(); for(const e of CL){ try{ e.currentTime=Math.min(0.6,(e.duration||1)/3); await new Promise(r=>{ e.onseeked=r; setTimeout(r,3000); }); e.nz=vtFace(K0(e)); e.currentTime=0; }catch(_){ e.nz=null; } } } }
+  if(TV&&TV.board&&!CL&&clipV&&clipV!==v){ try{ const t0=clipV.currentTime; clipV.currentTime=Math.min(0.6,(clipV.duration||1)/3); await new Promise(r=>{ clipV.onseeked=r; setTimeout(r,3000); }); clipV.nz=vtFace(chromaKey()(clipV)); clipV.currentTime=t0; }catch(_){} }
   const vd=v.duration; if(!isFinite(vd)||vd<3) throw new Error("مدة فيديو المحاضر غير صالحة.");
   onP("مطابقة مدة فيديو المحاضر مع صوت المحاضرة…",0);
   let k=vd/total; // معامل المطابقة إذا اختلفت مدة الفيديو قليلاً عن الصوت
@@ -7864,7 +7899,7 @@ async function exportPresenter(lesson, file, opts, onP){
     if(music){ const sp=live&&!!s.audio; if(sp!==music.sp){ music.sp=sp; music.g.gain.setTargetAtTime(sp?0.035:0.16,ac.currentTime,0.25); } }
     const po={sc,v:vSrc(),s,j,n:slides.length,info,logo,full,live,subLang,cap:subLang?capAt(s,now/k,s._t0,s._t1):"",goal:goalOf(s),head,lang:isArabicText(slides.map(x=>x.narration||"").join(" "))?"ar":"en"};
     if(TV){ const Lt=tvLayout(now); tvSync(now); if(!Lt.classic){ const tc=OF&&OF.STK?OF.octx:ctx, tw=OF&&OF.STK?OF.OW:W, th=OF&&OF.STK?OF.OH:H;
-        if(TV.board){ const cc=curClip(now); drawBoardScene(tc,tw,th,{sc,clip:KEY?KEY(cc):cc,L:Lt,name:TV.name||info.name,title:TV.title||"",brand:TV.brandImg||brand,B:TV.board,j,n:slides.length}); if(!(OF&&OF.STK)) OF?.blit(); return; }
+        if(TV.board){ const cc=curClip(now), gg=tvSeg(now), ang=TV.style==="pro"?(gg?.k==="intro"?"wide":gg?.k==="outro"?"medium":["medium","close","wide"][Math.max(0,(TV.segs||[]).indexOf((TV.segs||[]).find(x=>x.t0===gg?.t0)))%3]):"waist"; drawBoardScene(tc,tw,th,{sc,s,shown,icon:icons[s.icon],clip:KEY?KEY(cc):cc,nz:cc?.nz||(CL?null:clipV.nz),ang,L:Lt,name:TV.name||info.name,title:TV.title||"",brand:TV.brandImg||brand,B:TV.board,j,n:slides.length}); if(!(OF&&OF.STK)) OF?.blit(); return; }
         drawTV(tc,tw,th,{sc,clip:BGX?BGX.frame(clipV):clipV,L:Lt,name:TV.name||info.name,title:TV.title||"",brand,bub:TV.bubble}); if(!(OF&&OF.STK)) OF?.blit(); return; } po.v=BGX?BGX.frame(clipV):clipV; }
     if(OF&&OF.STK) drawPresenterFrame(OF.octx,OF.OW,OF.OH,po); else { drawPresenterFrame(ctx,W,H,po); OF?.blit(); } };
   // مزامنة لقطة المحاضر مع صوت المحاضرة، وحساب مرحلة الإخراج التلفزيوني في كل لحظة
@@ -8016,6 +8051,10 @@ function vmBoxHtml(l){ const PV=(l.settings&&l.settings.presenter)||{}; const su
      <div class="stack" style="gap:4px"><b class="small">لقطات المعلم</b>
       <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmVtM" value="flow" checked style="width:auto;margin-top:5px;flex:none"><span><b>لقطات ناطقة من Flow</b> — المعلم يقول جملته بصوته الثابت وشفاهه متزامنة طبيعياً؛ إنتاج يدوي مجاني في Flow، أو آلي عبر Veo إن فُعّل</span></label>
       <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmVtM" value="base" style="width:auto;margin-top:5px;flex:none"><span><b>احتياطي: فيديو الأساس فقط</b> — عند تعذّر لقطات Flow؛ تُقرأ الجمل بصوت المعلم المستنسخ فوق فيديو الأساس الصامت، دون تطابق الشفاه</span></label></div>
+     <div class="stack" style="gap:6px"><b class="small">شكل ظهور المعلم</b>
+      <label class="row" style="gap:8px;color:var(--ink)"><input type="radio" name="vmVtSt" value="waist" checked style="width:auto"><span><b>من الخصر إلى أعلى</b> <span class="small muted">(الافتراضي) — قريب وكبير في يسار الشاشة، بالحجم نفسه في كل اللقطات</span></span></label>
+      <label class="row" style="gap:8px;color:var(--ink)"><input type="radio" name="vmVtSt" value="pro" style="width:auto"><span><b>احترافي</b> <span class="small muted">— المحاضر من الركبة بزوايا إخراجية متبدلة (واسعة، متوسطة، قريبة)</span></span></label>
+      <span class="small muted">في مقاس الريلز (9:16) يظهر المعلم في النصف الأيسر والسبورة في النصف الأيمن.</span></div>
      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="small">عدد اللقطات (عدا المقدمة والختام)<select id="vmVtN">${Array.from({length:11},(_,k)=>`<option value="${k}"${k===3?" selected":""}>${k}</option>`).join("")}</select></label><label class="small">مدة كل مشهد للمعلم<select id="vmVtSec">${[8,10,12,15].map(x=>`<option value="${x}">${x} ثانية</option>`).join("")}</select></label></div>
      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="vmVtGen">🎬 تجهيز المشاهد من نص الشرح</button><button class="btn sm ghost hidden" type="button" id="vmVtVeoAll">⚡ إنتاج كل اللقطات آلياً</button></div>
      <div class="stack" id="vmVtShots" style="gap:8px"></div>
@@ -8374,7 +8413,7 @@ async function vPlay0(id){
   // ===== مشهد السبورة الذكية بمعلم افتراضي: صوت المعلم الثابت في لقطات Flow، والصوت المستنسخ نفسه في بقية الشرح =====
   let VEOC=null;
   const vtSel=()=>(VTS||[]).find(t=>t.id===$("#vmVtT")?.value)||null, vtMode=()=>document.querySelector('input[name="vmVtM"]:checked')?.value||"flow";
-  const vtS=()=>{ const V=l.settings?.presenter?.vt||{}; return {teacher:V.teacher||"", mode:V.mode||"flow", lines:V.lines||null, clips:V.clips||{}, title:V.title||"", n:V.n??3, sec:V.sec||8, secs:V.secs||{}}; };
+  const vtS=()=>{ const V=l.settings?.presenter?.vt||{}; return {teacher:V.teacher||"", mode:V.mode||"flow", lines:V.lines||null, clips:V.clips||{}, title:V.title||"", n:V.n??3, sec:V.sec||8, secs:V.secs||{}, style:V.style||"waist", nz:V.nz||{}}; };
   let VTC={maxShots:10, maxSec:15, base:true};
   const vtSecOf=k=>{ const V=vtS(); let x=Math.min(VTC.maxSec,+(V.secs[k]||V.sec||8)); if(veoEng(VEOC?.model)==="veo"&&VEOC?.on&&VEOC?.allowed&&x>8&&x<15) x=VTC.maxSec>=15?15:8; return x; };
   const vtPut=v=>{ l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), vt:{...vtS(), ...v}}}; return sb.from("lessons").update({settings:l.settings}).eq("id",l.id); };
@@ -8410,19 +8449,24 @@ async function vPlay0(id){
     try{ await vtList(); }catch(err){ $("#vmVtSt").innerHTML=`<span style="color:#b42318">${esc(err.message)}</span>`; return; }
     const C0=await vmCourseInfo(), auto=V0=>V0.teacher?null:vtMatch(VTS,[l.subject,l.title,C0?.course,C0?.prog,$("#vmCourse")?.value].join(" "));
     const V=vtS(), am=auto(V), pick=V.teacher||am?.id||(VTS||[])[0]?.id||""; if(am) toast(`اختير المعلم «${am.name}» تلقائياً لأن تخصصه يطابق مادة المحاضرة`); $("#vmVtT").innerHTML=(VTS||[]).map(t=>`<option value="${t.id}"${t.id===pick?" selected":""}>${esc(t.name)}${t.specialty?` — ${esc(t.specialty)}`:""}</option>`).join("");
-    const mr=document.querySelector(`input[name="vmVtM"][value="${V.mode}"]`); if(mr) mr.checked=true; $("#vmVtTitle").value=V.title||"";
+    const mr=document.querySelector(`input[name="vmVtM"][value="${V.mode}"]`); if(mr) mr.checked=true; const sr=document.querySelector(`input[name="vmVtSt"][value="${V.style}"]`); if(sr) sr.checked=true; $("#vmVtTitle").value=V.title||"";
     try{ const {data}=await sb.from("app_settings").select("value").eq("key","vt_cfg").maybeSingle(); VTC={...VTC,...(data?.value||{})}; VTC.maxShots=Math.max(0,Math.min(10,+VTC.maxShots||10)); VTC.maxSec=Math.max(8,Math.min(15,+VTC.maxSec||15));
       [...$("#vmVtN").options].forEach(o=>{ o.hidden=+o.value>VTC.maxShots; }); [...$("#vmVtSec").options].forEach(o=>{ o.hidden=+o.value>VTC.maxSec; }); $("#vmVtN").value=String(Math.min(VTC.maxShots,V.n)); $("#vmVtSec").value=String([8,10,12,15].filter(x=>x<=Math.min(VTC.maxSec,V.sec)).pop()||8);
       if(data?.value?.base===false){ const br=document.querySelector('input[name="vmVtM"][value="base"]'); br?.closest("label")?.classList.add("hidden"); if(br?.checked){ document.querySelector('input[name="vmVtM"][value="flow"]').checked=true; vtPut({mode:"flow"}); } } }catch(_){}
     vtShow(); vtVoiceDraw(); vtDraw(); try{ VEOC=await veoCall("config"); }catch(_){ VEOC=null; }
     if(VEOC?.on&&VEOC?.allowed&&veoEng(VEOC.model)==="veo") [...$("#vmVtSec").options].forEach(o=>{ if(+o.value>8&&+o.value<15) o.hidden=true; }); vtDraw(); };
   const vtClipUrl=async(f,key)=>{ const path=`${session.user.id}/${l.id}/vt-${key}-${Date.now()}.mp4`; const up=await sb.storage.from("audio").upload(path,f,{contentType:f.type||"video/mp4",upsert:true}); if(up.error) throw up.error; return sb.storage.from("audio").getPublicUrl(path).data.publicUrl; };
-  const vtSetClip=async(key,url)=>{ const V=vtS(); await vtPut({clips:{...V.clips,[key]:url}}); vtDraw(); };
-  const vtReq=(t,r)=>{ const sec=vtSecOf(r.key), refs=t.sheet_url?[t.sheet_url]:[]; if(veoEng(VEOC?.model)==="veo"){ if(sec>8){ const [a,b]=vtSplit(r.text); return {prompt:vtPrompt(t,r.kind,a,8), ext:vtExtPrompt(t,b), sec:15, refs}; } return {prompt:vtPrompt(t,r.kind,r.text,8), sec:8, refs}; } return {prompt:vtPrompt(t,r.kind,r.text,sec), sec, refs}; };
-  const vtVeo=async(r,onP)=>{ const t=vtSel(); const c=await veoCall("create",vtReq(t,r)); const url=await veoWait(c.op,onP); await vtSetClip(r.key,url); };
+  const vtSetClip=async(key,url,nz)=>{ const V=vtS(); await vtPut({clips:{...V.clips,[key]:url}, nz:{...V.nz,[key]:nz||null}}); vtDraw(); };
+  // فحص المقطع قبل قبوله: هل المحاضر في يسار الإطار وبالحجم المناسب للشكل المختار؟
+  const vtClipOk=nz=>{ if(!nz) return "تعذّر قياس موضع المحاضر في هذا المقطع (هل الخلفية خضراء؟)"; const st=vtS().style, minFw=st==="pro"?0.06:0.09;
+    if(nz.fw<minFw) return st==="pro"?"المحاضر بعيد جداً في هذا المقطع؛ سيفقد وضوحه عند التكبير":"المحاضر بعيد في هذا المقطع؛ المطلوب لقطة من الخصر إلى أعلى"; if(nz.fx>0.45) return "المحاضر ليس في يسار الإطار"; return ""; };
+  const vtReq=(t,r)=>{ const sec=vtSecOf(r.key), refs=t.sheet_url?[t.sheet_url]:[]; if(veoEng(VEOC?.model)==="veo"){ if(sec>8){ const [a,b]=vtSplit(r.text); return {prompt:vtPrompt(t,r.kind,a,8,vtS().style), ext:vtExtPrompt(t,b), sec:15, refs}; } return {prompt:vtPrompt(t,r.kind,r.text,8,vtS().style), sec:8, refs}; } return {prompt:vtPrompt(t,r.kind,r.text,sec,vtS().style), sec, refs}; };
+  const vtVeo=async(r,onP)=>{ const t=vtSel(); for(let k=0;k<2;k++){ const c=await veoCall("create",vtReq(t,r)); const url=await veoWait(c.op,onP); const nz=await vtMeasure(url), bad=vtClipOk(nz);
+      if(!bad||k===1){ await vtSetClip(r.key,url,nz); if(bad) toast("أُعيد التوليد مرة واحدة وبقيت ملاحظة: "+bad,true); return; } onP&&onP("المقطع غير مطابق، إعادة التوليد مرة واحدة…"); } };
   $("#vmVtT")?.addEventListener("change",async()=>{ await vtPut({teacher:$("#vmVtT").value}); vtShow(); vtVoiceDraw(); vtDraw(); });
   $("#vmVtTitle")?.addEventListener("change",()=>vtPut({title:$("#vmVtTitle").value.trim()}));
   document.querySelectorAll('input[name="vmVtM"]').forEach(r=>r.addEventListener("change",async()=>{ await vtPut({mode:vtMode()}); vtDraw(); }));
+  document.querySelectorAll('input[name="vmVtSt"]').forEach(r=>r.addEventListener("change",async()=>{ await vtPut({style:document.querySelector('input[name="vmVtSt"]:checked')?.value||"waist"}); toast("تغيّر شكل الظهور؛ انسخ البرومبت من جديد للقطات التي لم تُنتج بعد"); vtDraw(); }));
   $("#vmVtGen")?.addEventListener("click",async e=>{ const b=e.currentTarget, t=vtSel(); if(!t) return toast("اختر معلماً افتراضياً",true); busy(b,true,"جارٍ تجهيز المشاهد…");
     const n=Math.min(VTC.maxShots,+$("#vmVtN").value); let sec=Math.min(VTC.maxSec,+$("#vmVtSec").value); if(VEOC?.on&&VEOC?.allowed&&veoEng(VEOC.model)==="veo"&&sec>8&&sec<15) sec=VTC.maxSec>=15?15:8;
     try{ if(!(l.slides||[]).some(x=>String(x.narration||"").trim())) throw new Error("لا يوجد نص شرح في شرائح هذه المحاضرة"); const L=vtNarrLines(l,n,sec); if(!L.intro) throw new Error("نص شرح الشريحة الأولى فارغ"); await vtPut({lines:L, clips:{}, secs:{}, n, sec, teacher:t.id}); vtDraw(); toast("جُهّزت المشاهد من نص الشرح؛ المعلم يقول هذه الأجزاء من الشرح نفسه"); }
@@ -8435,14 +8479,14 @@ async function vPlay0(id){
       const L={...V.lines, shots:(V.lines.shots||[]).map(x=>"s"+x.j===key?{...x,j,...(P?{text:P.text}:{})}:x).sort((a,b)=>a.j-b.j), fr:{...(V.lines.fr||{})}, ed:{...(V.lines.ed||{})}}, cl={...V.clips}, sc={...V.secs};
       if(P){ delete L.fr[key]; L.fr[nk]=P.fr; delete cl[key]; } else if(cl[key]){ cl[nk]=cl[key]; delete cl[key]; } if(L.ed[key]){ L.ed[nk]=L.ed[key]; delete L.ed[key]; } if(sc[key]){ sc[nk]=sc[key]; delete sc[key]; } await vtPut({lines:L, clips:cl, secs:sc}); vtDraw(); return; }
     if(e.target.matches("[data-vl]")){ const V=vtS(), L={...V.lines, ed:{...(V.lines.ed||{}),[key]:true}}, tx=e.target.value.trim(); if(key==="intro") L.intro=tx; else if(key==="outro") L.outro=tx; else L.shots=(L.shots||[]).map(x=>"s"+x.j===key?{...x,text:tx}:x); await vtPut({lines:L}); toast(L.src==="narr"?"حُفظ النص. صار هذا المشهد إضافةً قبل شرح الشريحة بدل أن يحل محل جزء منه. إن كانت لقطته منتَجة بالنص القديم فأعد إنتاجها":"حُفظ النص. إن كانت لقطته منتَجة بالنص القديم فأعد إنتاجها"); vtDraw(); return; }
-    if(e.target.matches("[data-vup]")){ const f=e.target.files?.[0]; if(!f) return; try{ if(f.size>50*1024*1024) throw new Error("حجم اللقطة أكبر من 50 ميغابايت؛ نزّلها من Flow بجودة 720p"); toast("جارٍ رفع اللقطة…"); await vtSetClip(key,await vtClipUrl(f,key)); toast("رُفعت اللقطة"); }catch(err){ toast(err.message,true); } e.target.value=""; } });
+    if(e.target.matches("[data-vup]")){ const f=e.target.files?.[0]; if(!f) return; try{ if(f.size>50*1024*1024) throw new Error("حجم اللقطة أكبر من 50 ميغابايت؛ نزّلها من Flow بجودة 720p"); toast("جارٍ فحص اللقطة…"); const nz=await vtMeasure(f), bad=vtClipOk(nz);
+      if(bad&&!confirm(bad+".\nالأفضل إعادة إنتاجها بالبرومبت المنسوخ. هل ترفعها رغم ذلك؟")) { e.target.value=""; return; } toast("جارٍ رفع اللقطة…"); await vtSetClip(key,await vtClipUrl(f,key),nz); toast(bad?"رُفعت اللقطة مع ملاحظة: "+bad:"رُفعت اللقطة ✓ موضع المحاضر وحجمه مناسبان",!!bad); }catch(err){ toast(err.message,true); } e.target.value=""; } });
   $("#vmVtShots")?.addEventListener("click",async e=>{ const row=e.target.closest("[data-vk]"); if(!row) return; const r=vtRows().find(x=>x.key===row.dataset.vk), t=vtSel(); if(!r||!t) return; const b=e.target.closest("button");
-    if(e.target.closest("[data-vcp]")){ const txt=vtPrompt(t,r.kind,row.querySelector("[data-vl]").value.trim(),vtSecOf(r.key)); try{ await navigator.clipboard.writeText(txt); toast("نُسخ البرومبت. الصقه في Flow مع صورة ورقة شخصية المعلم كمرجع، ثم ارفع اللقطة هنا"); }catch(_){ prompt("انسخ البرومبت",txt); } return; }
+    if(e.target.closest("[data-vcp]")){ const txt=vtPrompt(t,r.kind,row.querySelector("[data-vl]").value.trim(),vtSecOf(r.key),vtS().style); try{ await navigator.clipboard.writeText(txt); toast("نُسخ البرومبت. الصقه في Flow مع صورة ورقة شخصية المعلم كمرجع، ثم ارفع اللقطة هنا"); }catch(_){ prompt("انسخ البرومبت",txt); } return; }
     if(e.target.closest("[data-vveo]")){ busy(b,true,"إرسال للإنتاج الآلي…"); try{ await vtVeo({...r,text:row.querySelector("[data-vl]").value.trim()},x=>b.textContent=x); toast("أُنتجت اللقطة آلياً"); }catch(err){ toast(err.message,true); busy(b,false); } } });
   $("#vmVtVeoAll")?.addEventListener("click",async e=>{ const b=e.currentTarget, R=vtRows().filter(r=>!vtS().clips[r.key]); if(!R.length) return toast("كل اللقطات جاهزة");
     if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textContent=`تأكيد إنتاج ${R.length} لقطات — التكلفة التقديرية ≈ ${(R.reduce((a,r)=>{ const e=veoEng(VEOC?.model), x=vtSecOf(r.key); return a+(e==="omni"?x:e==="veo"?(x>8?15:8):Math.min(8,x)); },0)*(VEOC?.price||0)).toFixed(2)}$`; return; } b.dataset.c=""; busy(b,true,"إرسال اللقطات للإنتاج الآلي…");
-    try{ const t=vtSel(); const ops=[]; for(const r of R) ops.push([r,(await veoCall("create",vtReq(t,r))).op]);
-      for(const [i,[r,op]] of ops.entries()){ const url=await veoWait(op,x=>b.textContent=`(${i+1}/${ops.length}) ${x}`); await vtSetClip(r.key,url); } toast("أُنتجت كل اللقطات آلياً"); }
+    try{ for(const [i,r] of R.entries()) await vtVeo(r,x=>b.textContent=`(${i+1}/${R.length}) ${x}`); toast("أُنتجت كل اللقطات آلياً"); }
     catch(err){ toast(err.message+" — يمكنك إكمال الباقي يدوياً من Flow",true); } busy(b,false); vtDraw(); });
   // صوت الفيديو: المقدمة ثم شرح الدرس تتخلله لقطات المعلم عند شرائحها ثم الختام؛ صوت اللقطات من Flow، وصوت الشرح بصوت المعلم المستنسخ
   const vtBuild=async(t,V,R,flow)=>{ const st=x=>{ $("#vidBox").classList.remove("hidden"); $("#vidStep").textContent=x; };
@@ -8521,7 +8565,7 @@ async function vPlay0(id){
     let vtTv=null; if(mode==="presenter" && vmSrc()==="vt" && $("#vmVt")){ const t=vtSel(), V=vtS(), R=vtRows(), flow=vtMode()==="flow"; if(!t) return toast("اختر معلماً افتراضياً",true); if(!R.length) return toast("اضغط «✨ توليد نصوص المعلم» أولاً",true);
       if(flow&&R.some(r=>!V.clips[r.key])) return toast("ارفع كل لقطات المعلم أولاً، أو اختر «فيديو الأساس فقط»",true); if(!flow&&!t.base_url) return toast("لا يوجد فيديو أساس لهذا المعلم",true);
       try{ vtTv=await vtBuild(t,V,R,flow); vmFile=vtTv.files[0]; }catch(err){ $("#vidBox").classList.add("hidden"); logErr("vt","تجهيز مشهد السبورة الذكية",err.message,String(err),{lesson:l.id}); return toast(err.message,true); }
-      vtTv.board=await boardBrand(); vtTv.name=t.name; vtTv.title=$("#vmVtTitle")?.value.trim()||""; }
+      vtTv.board=await boardBrand(); vtTv.style=V.style||"waist"; vtTv.name=t.name; vtTv.title=$("#vmVtTitle")?.value.trim()||""; }
     if(mode==="presenter" && !vmFile) return toast("اختر فيديو المحاضر أولاً (الخطوة 3)",true);
     let tvOpt=null; if(mode==="presenter"){ const T=tvRead();
       if(vtTv) tvOpt=vtTv;
