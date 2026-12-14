@@ -1357,6 +1357,7 @@ for(const [k,v] of Object.entries({"الاستنساخ السابق ما زال 
 for(const [k,v] of Object.entries({"🎬 تجهيز المشاهد من نص الشرح":"🎬 Prepare scenes from the narration","عدد اللقطات (عدا المقدمة والختام)":"Number of shots (besides intro and outro)","جارٍ تجهيز المشاهد…":"Preparing scenes…","لا يوجد نص شرح في شرائح هذه المحاضرة":"This lecture's slides have no narration text","نص شرح الشريحة الأولى فارغ":"The first slide's narration is empty","جُهّزت المشاهد من نص الشرح؛ المعلم يقول هذه الأجزاء من الشرح نفسه":"Scenes prepared from the narration; the teacher says these parts of the narration itself","· من نص الشرح":"· from the narration","· إضافة":"· added","حُفظ النص. صار هذا المشهد إضافةً قبل شرح الشريحة بدل أن يحل محل جزء منه. إن كانت لقطته منتَجة بالنص القديم فأعد إنتاجها":"Text saved. This scene is now added before the slide's narration instead of replacing part of it. If its clip was made with the old text, produce it again"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"التخصص (يُختار هذا المعلم تلقائياً لمحاضرات هذه المادة)":"Specialty (this teacher is picked automatically for lectures in this subject)","مثال: الصيدلة السريرية، الكيمياء، الرياضيات":"e.g. Clinical pharmacy, Chemistry, Mathematics","التخصص":"Specialty","مثال: الصيدلة السريرية":"e.g. Clinical pharmacy","حُفظ الوصف والتخصص":"Description and specialty saved"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"شكل ظهور المعلم":"Teacher framing","من الخصر إلى أعلى":"Waist up","(الافتراضي) — قريب وكبير في يسار الشاشة، بالحجم نفسه في كل اللقطات":"(default) — close and large on the left, the same size in every shot","احترافي":"Professional","— المحاضر من الركبة بزوايا إخراجية متبدلة (واسعة، متوسطة، قريبة)":"— the lecturer from the knees up with changing camera angles (wide, medium, close)","في مقاس الريلز (9:16) يظهر المعلم في النصف الأيسر والسبورة في النصف الأيمن.":"In the reels size (9:16) the teacher is on the left half and the board on the right half.","تغيّر شكل الظهور؛ انسخ البرومبت من جديد للقطات التي لم تُنتج بعد":"Framing changed; copy the prompt again for shots not produced yet","جارٍ فحص اللقطة…":"Checking the clip…","رُفعت اللقطة ✓ موضع المحاضر وحجمه مناسبان":"Clip uploaded ✓ the lecturer's position and size are right","تعذّر قياس موضع المحاضر في هذا المقطع (هل الخلفية خضراء؟)":"Could not measure the lecturer's position in this clip (is the background green?)","المحاضر بعيد جداً في هذا المقطع؛ سيفقد وضوحه عند التكبير":"The lecturer is too far in this clip; it will lose sharpness when enlarged","المحاضر بعيد في هذا المقطع؛ المطلوب لقطة من الخصر إلى أعلى":"The lecturer is too far in this clip; a waist-up shot is needed","المحاضر ليس في يسار الإطار":"The lecturer is not in the left of the frame","المقطع غير مطابق، إعادة التوليد مرة واحدة…":"Clip does not match; regenerating once…"})) if(!(k in UI_EN)) UI_EN[k]=v;
+for(const [k,v] of Object.entries({"الشريحة أثناء كلام المعلم":"Slide while the teacher speaks","تتنحّى يميناً":"Steps aside to the right","(الافتراضي) — تصغر قليلاً فلا يغطي المعلم شيئاً منها، ثم تعود كاملة":"(default) — shrinks slightly so the teacher covers none of it, then returns full screen","كاملة خلفه":"Full behind him","— مثل النموذج؛ قد يغطي المعلم جزءاً من يسار الشريحة":"— like the reference; the teacher may cover part of the slide's left side","تم حفظ شكل الشريحة":"Slide layout saved"})) if(!(k in UI_EN)) UI_EN[k]=v;
 const UI_RX=[
   [/^رُفعت اللقطة مع ملاحظة: (.*)$/,"Clip uploaded with a note: $1"],[/^أُعيد التوليد مرة واحدة وبقيت ملاحظة: (.*)$/,"Regenerated once and a note remains: $1"],
   [/^اختير المعلم «(.*)» تلقائياً لأن تخصصه يطابق مادة المحاضرة$/,"Teacher «$1» was picked automatically because the specialty matches the lecture subject"],
@@ -7763,7 +7764,23 @@ async function vtMeasure(src){ const v=document.createElement("video"); v.muted=
   try{ await new Promise((r,j)=>{ v.onloadeddata=r; v.onerror=()=>j(new Error("تعذّر فتح المقطع")); }); v.currentTime=Math.min(0.6,(v.duration||1)/3); await new Promise(r=>{ v.onseeked=r; setTimeout(r,3000); }); return vtFace(chromaKey()(v)); }
   catch(_){ return null; } finally{ if(src instanceof Blob) URL.revokeObjectURL(u); } }
 // أوضاع ظهور المحاضر: الافتراضي من الخصر إلى أعلى؛ والاحترافي بزوايا إخراجية (واسعة، متوسطة، قريبة)؛ والريلز للمقاس الطولي
-const VT_ANG={ waist:{fw:0.115,cx:0.17,cy:0.30}, wide:{fw:0.062,cx:0.17,cy:0.23}, medium:{fw:0.092,cx:0.168,cy:0.28}, close:{fw:0.13,cx:0.17,cy:0.33}, reel:{fw:0.042,cx:0.24,cy:0.36,bot:0.9} };
+const VT_ANG={ waist:{fw:0.17,cx:0.19,cy:0.30}, wide:{fw:0.062,cx:0.17,cy:0.23}, medium:{fw:0.092,cx:0.168,cy:0.28}, close:{fw:0.13,cx:0.17,cy:0.33}, reel:{fw:0.042,cx:0.24,cy:0.36,bot:0.9} };
+// المشهد الأفقي: الشريحة نفسها بشكلها المعتاد (بلا إطار ولا شريط أدوات)، والمحاضر فوقها في اليسار.
+// o.slide: "aside" = الشريحة تتنحى يميناً أثناء كلام المحاضر ثم تعود كاملة · "full" = الشريحة كاملة خلفه كالنموذج
+function slideBg(ctx,W,H){ const bgc=(VBGS[VS.bg]||VBGS.center)[1]; if(bgc){ ctx.fillStyle=bgc; ctx.fillRect(0,0,W,H); } else { ctx.fillStyle="#fbfcfe"; ctx.fillRect(0,0,W,H); if(VBG.complete&&VBG.naturalWidth) ctx.drawImage(VBG,0,0,W,H); } }
+function drawSlideScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, e=easeIO(clamp01(Math.max(L.pf||0,L.bub||0))), aside=o.slide!=="full";
+  if(aside&&e>0.001){ slideBg(ctx,W,H); const f=1-0.3*e, sw=W*f, sh=H*f; if(o.sc) ctx.drawImage(o.sc,W-sw-W*0.015*e,(H-sh)/2,sw,sh); } else if(o.sc) ctx.drawImage(o.sc,0,0,W,H);
+  let tcx=0.19*W;
+  if(o.clip&&e>0.001){ const cw=o.clip.width||o.clip.videoWidth, ch=o.clip.height||o.clip.videoHeight; if(cw&&ch){ let dx,dy,dw,dh; const N=o.nz, A=VT_ANG[o.ang||"waist"]||VT_ANG.waist; tcx=A.cx*W;
+      if(N&&N.fw>0){ let sc=A.fw*H/(N.fw*ch); const cx=A.cx*W, cy=A.cy*H; const need=(H-cy)/((1-N.fy)*ch); if(sc<need) sc=need; dw=cw*sc; dh=ch*sc; dx=cx-N.fx*dw; dy=cy-N.fy*dh; }
+      else { dh=H*0.97; dw=dh*cw/ch; dx=cw/ch>1.2?0:W*0.19-dw/2; dy=H-dh; }
+      const off=(1-e)*(dx+dw*Math.min(1,(N?N.fx+0.25:0.6))+W*0.02); dx-=off; tcx-=off;
+      ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip(); try{ ctx.drawImage(o.clip,dx,dy,dw,dh); }catch(_){} ctx.restore(); } }
+  // اسم المحاضر: أقصى الأسفل تحت صورته
+  if(L.lower>0.01&&o.name){ const k=L.lower, fs=H*0.042, hh=o.title?fs*2.5:fs*1.7; ctx.save(); ctx.font=`700 ${Math.round(fs)}px Cairo`; const bw=Math.min(W*0.42,Math.max(fs*8,ctx.measureText(o.name).width+fs*2.5)), bx=Math.max(W*0.01,tcx-bw/2), by=H-hh-H*0.025+(1-k)*20;
+    ctx.globalAlpha=k; ctx.fillStyle="rgba(11,42,91,.95)"; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,hh,12):ctx.rect(bx,by,bw,hh); ctx.fill(); ctx.fillStyle=B.c2||"#c9a13b"; ctx.fillRect(bx+bw-8,by,8,hh);
+    ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.fillText(o.name,bx+bw-22,by+fs*1.2); if(o.title){ ctx.fillStyle="#f3e3b3"; ctx.font=`500 ${Math.round(fs*0.66)}px Cairo`; ctx.fillText(o.title,bx+bw-22,by+fs*2.1); } ctx.restore(); }
+  ctx.restore(); }
 // بطاقة السبورة الطولية للريلز: عنوان الشريحة وأيقونتها والنقطة الحالية بخط كبير (مثل نموذج الريلز)
 function drawBoardCardP(ctx,R,o){ const s=o.s; if(!s) return; const B=o.B||BRAND_DEF, pad=R.w*0.08, x=R.x+pad, w=R.w-2*pad; let y=R.y+R.h*0.08;
   ctx.save(); ctx.beginPath(); ctx.roundRect?ctx.roundRect(R.x,R.y,R.w,R.h,R.w*0.06):ctx.rect(R.x,R.y,R.w,R.h); ctx.fillStyle="#fff"; ctx.shadowColor="rgba(8,20,45,.25)"; ctx.shadowBlur=24; ctx.shadowOffsetY=8; ctx.fill(); ctx.restore();
@@ -7805,6 +7822,7 @@ function drawBoardFrame(ctx,R,o){ const {x,y,w,h}=R, B=o.B||BRAND_DEF; const rr=
   ctx.restore(); }
 // المشهد كاملاً: خلفية الاستوديو، والسبورة (مكبّرة، أو بجانب المعلم)، والمعلم بعد إزالة الخلفية، واسمه في المقدمة
 function drawBoardScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, lerp=(a,b,t)=>a+(b-a)*t, P=H>W*1.2; ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  if(!P) return drawSlideScene(ctx,W,H,o);
   // الطبقة 1: الخلفية والشريط السفلي
   const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#eef4fc"); g.addColorStop(1,"#dfe9f7"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   const wy=P?0.9:0.9; ctx.save(); ctx.globalAlpha=0.95; ctx.fillStyle=B.c1||"#0b2a5b"; ctx.beginPath(); ctx.moveTo(0,H); ctx.lineTo(0,H*wy); ctx.bezierCurveTo(W*0.3,H*(wy-0.06),W*0.65,H*(wy+0.08),W,H*(wy-0.02)); ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
@@ -7899,7 +7917,7 @@ async function exportPresenter(lesson, file, opts, onP){
     if(music){ const sp=live&&!!s.audio; if(sp!==music.sp){ music.sp=sp; music.g.gain.setTargetAtTime(sp?0.035:0.16,ac.currentTime,0.25); } }
     const po={sc,v:vSrc(),s,j,n:slides.length,info,logo,full,live,subLang,cap:subLang?capAt(s,now/k,s._t0,s._t1):"",goal:goalOf(s),head,lang:isArabicText(slides.map(x=>x.narration||"").join(" "))?"ar":"en"};
     if(TV){ const Lt=tvLayout(now); tvSync(now); if(!Lt.classic){ const tc=OF&&OF.STK?OF.octx:ctx, tw=OF&&OF.STK?OF.OW:W, th=OF&&OF.STK?OF.OH:H;
-        if(TV.board){ const cc=curClip(now), gg=tvSeg(now), ang=TV.style==="pro"?(gg?.k==="intro"?"wide":gg?.k==="outro"?"medium":["medium","close","wide"][Math.max(0,(TV.segs||[]).indexOf((TV.segs||[]).find(x=>x.t0===gg?.t0)))%3]):"waist"; drawBoardScene(tc,tw,th,{sc,s,shown,icon:icons[s.icon],clip:KEY?KEY(cc):cc,nz:cc?.nz||(CL?null:clipV.nz),ang,L:Lt,name:TV.name||info.name,title:TV.title||"",brand:TV.brandImg||brand,B:TV.board,j,n:slides.length}); if(!(OF&&OF.STK)) OF?.blit(); return; }
+        if(TV.board){ const cc=curClip(now), gg=tvSeg(now), ang=TV.style==="pro"?(gg?.k==="intro"?"wide":gg?.k==="outro"?"medium":["medium","close","wide"][Math.max(0,(TV.segs||[]).indexOf((TV.segs||[]).find(x=>x.t0===gg?.t0)))%3]):"waist"; drawBoardScene(tc,tw,th,{sc,s,shown,icon:icons[s.icon],clip:KEY?KEY(cc):cc,nz:cc?.nz||(CL?null:clipV.nz),ang,slide:TV.slide||"aside",L:Lt,name:TV.name||info.name,title:TV.title||"",brand:TV.brandImg||brand,B:TV.board,j,n:slides.length}); if(!(OF&&OF.STK)) OF?.blit(); return; }
         drawTV(tc,tw,th,{sc,clip:BGX?BGX.frame(clipV):clipV,L:Lt,name:TV.name||info.name,title:TV.title||"",brand,bub:TV.bubble}); if(!(OF&&OF.STK)) OF?.blit(); return; } po.v=BGX?BGX.frame(clipV):clipV; }
     if(OF&&OF.STK) drawPresenterFrame(OF.octx,OF.OW,OF.OH,po); else { drawPresenterFrame(ctx,W,H,po); OF?.blit(); } };
   // مزامنة لقطة المحاضر مع صوت المحاضرة، وحساب مرحلة الإخراج التلفزيوني في كل لحظة
@@ -8054,7 +8072,10 @@ function vmBoxHtml(l){ const PV=(l.settings&&l.settings.presenter)||{}; const su
      <div class="stack" style="gap:6px"><b class="small">شكل ظهور المعلم</b>
       <label class="row" style="gap:8px;color:var(--ink)"><input type="radio" name="vmVtSt" value="waist" checked style="width:auto"><span><b>من الخصر إلى أعلى</b> <span class="small muted">(الافتراضي) — قريب وكبير في يسار الشاشة، بالحجم نفسه في كل اللقطات</span></span></label>
       <label class="row" style="gap:8px;color:var(--ink)"><input type="radio" name="vmVtSt" value="pro" style="width:auto"><span><b>احترافي</b> <span class="small muted">— المحاضر من الركبة بزوايا إخراجية متبدلة (واسعة، متوسطة، قريبة)</span></span></label>
-      <span class="small muted">في مقاس الريلز (9:16) يظهر المعلم في النصف الأيسر والسبورة في النصف الأيمن.</span></div>
+      <span class="small muted">في مقاس الريلز (9:16) يظهر المعلم في النصف الأيسر والسبورة في النصف الأيمن.</span>
+      <b class="small" style="margin-top:4px">الشريحة أثناء كلام المعلم</b>
+      <label class="row" style="gap:8px;color:var(--ink)"><input type="radio" name="vmVtSl" value="aside" checked style="width:auto"><span><b>تتنحّى يميناً</b> <span class="small muted">(الافتراضي) — تصغر قليلاً فلا يغطي المعلم شيئاً منها، ثم تعود كاملة</span></span></label>
+      <label class="row" style="gap:8px;color:var(--ink)"><input type="radio" name="vmVtSl" value="full" style="width:auto"><span><b>كاملة خلفه</b> <span class="small muted">— مثل النموذج؛ قد يغطي المعلم جزءاً من يسار الشريحة</span></span></label></div>
      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="small">عدد اللقطات (عدا المقدمة والختام)<select id="vmVtN">${Array.from({length:11},(_,k)=>`<option value="${k}"${k===3?" selected":""}>${k}</option>`).join("")}</select></label><label class="small">مدة كل مشهد للمعلم<select id="vmVtSec">${[8,10,12,15].map(x=>`<option value="${x}">${x} ثانية</option>`).join("")}</select></label></div>
      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="vmVtGen">🎬 تجهيز المشاهد من نص الشرح</button><button class="btn sm ghost hidden" type="button" id="vmVtVeoAll">⚡ إنتاج كل اللقطات آلياً</button></div>
      <div class="stack" id="vmVtShots" style="gap:8px"></div>
@@ -8413,7 +8434,7 @@ async function vPlay0(id){
   // ===== مشهد السبورة الذكية بمعلم افتراضي: صوت المعلم الثابت في لقطات Flow، والصوت المستنسخ نفسه في بقية الشرح =====
   let VEOC=null;
   const vtSel=()=>(VTS||[]).find(t=>t.id===$("#vmVtT")?.value)||null, vtMode=()=>document.querySelector('input[name="vmVtM"]:checked')?.value||"flow";
-  const vtS=()=>{ const V=l.settings?.presenter?.vt||{}; return {teacher:V.teacher||"", mode:V.mode||"flow", lines:V.lines||null, clips:V.clips||{}, title:V.title||"", n:V.n??3, sec:V.sec||8, secs:V.secs||{}, style:V.style||"waist", nz:V.nz||{}}; };
+  const vtS=()=>{ const V=l.settings?.presenter?.vt||{}; return {teacher:V.teacher||"", mode:V.mode||"flow", lines:V.lines||null, clips:V.clips||{}, title:V.title||"", n:V.n??3, sec:V.sec||8, secs:V.secs||{}, style:V.style||"waist", slide:V.slide||"aside", nz:V.nz||{}}; };
   let VTC={maxShots:10, maxSec:15, base:true};
   const vtSecOf=k=>{ const V=vtS(); let x=Math.min(VTC.maxSec,+(V.secs[k]||V.sec||8)); if(veoEng(VEOC?.model)==="veo"&&VEOC?.on&&VEOC?.allowed&&x>8&&x<15) x=VTC.maxSec>=15?15:8; return x; };
   const vtPut=v=>{ l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), vt:{...vtS(), ...v}}}; return sb.from("lessons").update({settings:l.settings}).eq("id",l.id); };
@@ -8449,7 +8470,7 @@ async function vPlay0(id){
     try{ await vtList(); }catch(err){ $("#vmVtSt").innerHTML=`<span style="color:#b42318">${esc(err.message)}</span>`; return; }
     const C0=await vmCourseInfo(), auto=V0=>V0.teacher?null:vtMatch(VTS,[l.subject,l.title,C0?.course,C0?.prog,$("#vmCourse")?.value].join(" "));
     const V=vtS(), am=auto(V), pick=V.teacher||am?.id||(VTS||[])[0]?.id||""; if(am) toast(`اختير المعلم «${am.name}» تلقائياً لأن تخصصه يطابق مادة المحاضرة`); $("#vmVtT").innerHTML=(VTS||[]).map(t=>`<option value="${t.id}"${t.id===pick?" selected":""}>${esc(t.name)}${t.specialty?` — ${esc(t.specialty)}`:""}</option>`).join("");
-    const mr=document.querySelector(`input[name="vmVtM"][value="${V.mode}"]`); if(mr) mr.checked=true; const sr=document.querySelector(`input[name="vmVtSt"][value="${V.style}"]`); if(sr) sr.checked=true; $("#vmVtTitle").value=V.title||"";
+    const mr=document.querySelector(`input[name="vmVtM"][value="${V.mode}"]`); if(mr) mr.checked=true; const sr=document.querySelector(`input[name="vmVtSt"][value="${V.style}"]`); if(sr) sr.checked=true; const slr=document.querySelector(`input[name="vmVtSl"][value="${V.slide}"]`); if(slr) slr.checked=true; $("#vmVtTitle").value=V.title||"";
     try{ const {data}=await sb.from("app_settings").select("value").eq("key","vt_cfg").maybeSingle(); VTC={...VTC,...(data?.value||{})}; VTC.maxShots=Math.max(0,Math.min(10,+VTC.maxShots||10)); VTC.maxSec=Math.max(8,Math.min(15,+VTC.maxSec||15));
       [...$("#vmVtN").options].forEach(o=>{ o.hidden=+o.value>VTC.maxShots; }); [...$("#vmVtSec").options].forEach(o=>{ o.hidden=+o.value>VTC.maxSec; }); $("#vmVtN").value=String(Math.min(VTC.maxShots,V.n)); $("#vmVtSec").value=String([8,10,12,15].filter(x=>x<=Math.min(VTC.maxSec,V.sec)).pop()||8);
       if(data?.value?.base===false){ const br=document.querySelector('input[name="vmVtM"][value="base"]'); br?.closest("label")?.classList.add("hidden"); if(br?.checked){ document.querySelector('input[name="vmVtM"][value="flow"]').checked=true; vtPut({mode:"flow"}); } } }catch(_){}
@@ -8466,6 +8487,7 @@ async function vPlay0(id){
   $("#vmVtT")?.addEventListener("change",async()=>{ await vtPut({teacher:$("#vmVtT").value}); vtShow(); vtVoiceDraw(); vtDraw(); });
   $("#vmVtTitle")?.addEventListener("change",()=>vtPut({title:$("#vmVtTitle").value.trim()}));
   document.querySelectorAll('input[name="vmVtM"]').forEach(r=>r.addEventListener("change",async()=>{ await vtPut({mode:vtMode()}); vtDraw(); }));
+  document.querySelectorAll('input[name="vmVtSl"]').forEach(r=>r.addEventListener("change",async()=>{ await vtPut({slide:document.querySelector('input[name="vmVtSl"]:checked')?.value||"aside"}); toast("تم حفظ شكل الشريحة"); }));
   document.querySelectorAll('input[name="vmVtSt"]').forEach(r=>r.addEventListener("change",async()=>{ await vtPut({style:document.querySelector('input[name="vmVtSt"]:checked')?.value||"waist"}); toast("تغيّر شكل الظهور؛ انسخ البرومبت من جديد للقطات التي لم تُنتج بعد"); vtDraw(); }));
   $("#vmVtGen")?.addEventListener("click",async e=>{ const b=e.currentTarget, t=vtSel(); if(!t) return toast("اختر معلماً افتراضياً",true); busy(b,true,"جارٍ تجهيز المشاهد…");
     const n=Math.min(VTC.maxShots,+$("#vmVtN").value); let sec=Math.min(VTC.maxSec,+$("#vmVtSec").value); if(VEOC?.on&&VEOC?.allowed&&veoEng(VEOC.model)==="veo"&&sec>8&&sec<15) sec=VTC.maxSec>=15?15:8;
@@ -8565,7 +8587,7 @@ async function vPlay0(id){
     let vtTv=null; if(mode==="presenter" && vmSrc()==="vt" && $("#vmVt")){ const t=vtSel(), V=vtS(), R=vtRows(), flow=vtMode()==="flow"; if(!t) return toast("اختر معلماً افتراضياً",true); if(!R.length) return toast("اضغط «✨ توليد نصوص المعلم» أولاً",true);
       if(flow&&R.some(r=>!V.clips[r.key])) return toast("ارفع كل لقطات المعلم أولاً، أو اختر «فيديو الأساس فقط»",true); if(!flow&&!t.base_url) return toast("لا يوجد فيديو أساس لهذا المعلم",true);
       try{ vtTv=await vtBuild(t,V,R,flow); vmFile=vtTv.files[0]; }catch(err){ $("#vidBox").classList.add("hidden"); logErr("vt","تجهيز مشهد السبورة الذكية",err.message,String(err),{lesson:l.id}); return toast(err.message,true); }
-      vtTv.board=await boardBrand(); vtTv.style=V.style||"waist"; vtTv.name=t.name; vtTv.title=$("#vmVtTitle")?.value.trim()||""; }
+      vtTv.board=await boardBrand(); vtTv.style=V.style||"waist"; vtTv.slide=V.slide||"aside"; vtTv.name=t.name; vtTv.title=$("#vmVtTitle")?.value.trim()||""; }
     if(mode==="presenter" && !vmFile) return toast("اختر فيديو المحاضر أولاً (الخطوة 3)",true);
     let tvOpt=null; if(mode==="presenter"){ const T=tvRead();
       if(vtTv) tvOpt=vtTv;
