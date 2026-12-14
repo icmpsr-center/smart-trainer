@@ -170,6 +170,7 @@ a.stat:hover{border-color:var(--gold);transform:translateY(-1px)}
 .slide h2{font-size:clamp(22px,3.2vw,38px);margin:6px 0 4px;color:#fff}
 .slide .uline{height:4px;width:140px;border-radius:2px;background:var(--gold);margin:6px 0 16px;transform-origin:right;animation:grow .9s ease both}
 .slide ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:clamp(16px,1.9vw,22px)}
+.cpmap{border:1px solid #e5e7eb;border-radius:12px;padding:10px;text-align:center;margin:6px 0}.cpm-r{display:inline-block;background:#0f2a5c;color:#fff;border-radius:10px;padding:6px 14px;font-weight:700;margin-bottom:8px}.cpm-k{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.cpm-k>div{flex:1 1 140px;display:flex;flex-direction:column;gap:4px}.cpm-c{background:#eef3fb;border:2px solid #1e4b8f;border-radius:10px;padding:4px 8px;font-weight:700;color:#0f2a5c}.cpm-g{background:#fff8e6;border:1px solid #c9a227;border-radius:8px;padding:3px 6px;font-size:13px}
 .slide li{display:flex;gap:10px;align-items:baseline;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
 .slide li.show{opacity:1;transform:none}
 .slide li i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gold);transform:translateY(-2px)}
@@ -1311,7 +1312,10 @@ for(const [k,v] of Object.entries({"المعلم يفعل:": "Teacher does:", "�
 for(const [k,v] of Object.entries({"👤 بانتظار الموجّه التربوي": "👤 Awaiting the curriculum supervisor", "كتاب الطالب:": "Student book:", "دليل المعلم:": "Teacher's guide:", "كتاب الأنشطة:": "Activity book:", "كتاب التمارين:": "Exercise book:", "زمن الحصة:": "Lesson time:", "د": "min", "د)": "min)", "د ·": "min ·", "مثبّت": "Ready", "تُقرأ الصفحات": "Reading pages", "تُفهرس": "Indexing", "تُراجع": "Reviewing", "يحتاج انتباه": "Needs attention", "تعذّرت المعالجة": "Processing failed", "{العنوان} و{الوحدة} و{المادة} و{الصف}": "{العنوان} (title), {الوحدة} (unit), {المادة} (subject) and {الصف} (grade)", "{العنوان} و{المحتوى} (يُكرَّر سطر {المحتوى} لكل سطر من الكتاب) و{الصفحة}": "{العنوان} (title), {المحتوى} (content — the {المحتوى} line repeats for every line of the book) and {الصفحة} (page)", "مثل المحتوى، مع شكل مستطيل مكتوب فيه {الصورة} في مكان صورة الكتاب وبحجمها": "Like the content slide, plus a rectangle containing {الصورة} (image) where the book image should go, at its size", "{السؤال} و{الخيارات}": "{السؤال} (question) and {الخيارات} (options)"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"دليل المعلم: غير متوفر أو غير مختار": "Teacher's guide: not available or not selected", "كتاب الطالب: غير متوفر أو غير مختار": "Student book: not available or not selected", "كتاب الأنشطة: غير متوفر أو غير مختار": "Activity book: not available or not selected", "كتاب التمارين: غير متوفر أو غير مختار": "Exercise book: not available or not selected", "كل مستوى أعمق بمسافتين: المنهج ← المرحلة ← الصف ← المادة ← الجزء. مواد المسار تحت سطر «مسار: العلمي» أو «مسار: الأدبي»، والمواد خارجها مشتركة.": "Each deeper level is indented by two spaces: curriculum ← stage ← grade ← subject ← part. Track subjects go under a «مسار: العلمي» or «مسار: الأدبي» line; subjects outside them are shared."})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"لم يُضبط ربط Google Drive للخادم": "Google Drive is not linked on the server", "لم يُضبط ربط Google Drive للخادم (DRIVE_HOOK_URL و DRIVE_HOOK_KEY)": "Google Drive is not linked on the server (DRIVE_HOOK_URL and DRIVE_HOOK_KEY)"})) if(!(k in UI_EN)) UI_EN[k]=v;
+for(const [k,v] of Object.entries({"🔣 إعادة قراءة الرموز": "🔣 Re-read symbols", "إيقاف قراءة الرموز": "Stop symbol re-reading", "تأكيد: تُقرأ صفحات المعادلات والصيغ فقط من جديد (أقل من سنت لكل صفحة)": "Confirm: only pages with equations and formulas are re-read (under one cent per page)", "لا توجد صفحات معادلات تحتاج إعادة قراءة": "No equation pages need re-reading", "أُوقفت إعادة قراءة الرموز": "Symbol re-reading stopped", "أكمل الفراغ": "Fill in the blank", "أكمل المعادلة": "Complete the equation"})) if(!(k in UI_EN)) UI_EN[k]=v;
 const UI_RX=[
+  [/^بدأت إعادة قراءة الرموز في ([\d,٬]+) صفحة في الخلفية$/,"Re-reading symbols on $1 pages in the background"],
+  [/^🔣 إعادة قراءة الرموز: ([\d,٬]+) من ([\d,٬]+) صفحة( · تعذّر مؤقتاً، ويُعاد تلقائياً)?$/,(m,a,b,e)=>`🔣 Re-reading symbols: ${a} of ${b} pages${e?" · temporarily failed, retrying automatically":""}`],
   [/^أضافها الذكاء الاصطناعي تلقائياً من الكتب \(([\d,٬]+)\)$/,"Added automatically by AI from the books ($1)"],
   [/^([^·]+) ·$/,(m,a)=>{ const v=trOne(a.trim()); return v!=null?v+" ·":m; }],
   [/^(✅|⚠️|📖|🗂|🔎|⏳|❌) ([^\d(][^(]*?)(?: (\(.+\)))?$/,(m,e,a,b)=>{ const v=UI_EN[a]; if(v==null) return m; return `${e} ${v}${b?" "+(trOne(b)||b):""}`; }],
@@ -2708,13 +2712,15 @@ async function vCur(){
     if(!$("#curList")) return; // غادر المستخدم صفحة المنهج قبل اكتمال التحميل
     if(error){ $("#curList").innerHTML=`<span class="small" style="color:#b91c1c">${esc(error.message)}</span>`; return; }
     const canDel=b=>adm||(cfg.lecturer_delete&&b.owner===me); const canCtl=b=>adm||b.owner===me;
+    const {data:rmq}=await sb.from("app_settings").select("key,value").like("key","cur_remath:%"); const RM=new Map((rmq||[]).map(x=>[x.key.slice(11),x.value||{}]));
+    const sciB=b=>/رياضيات|فيزياء|كيمياء|علوم|math|physic|chemi|science/i.test((b.subject||"")+" "+(b.title||""))&&(!b.file_path||/\.pdf$/i.test(b.file_path));
     const paused=b=>b.locked_until&&b.locked_until.slice(0,4)>="2900", stale=b=>["queued","reading","indexing","reviewing"].includes(b.status)&&!paused(b)&&(!b.locked_until||Date.parse(b.locked_until)<Date.now())&&Date.now()-Date.parse(b.updated_at||b.created_at)>10*60000;
     const bm=(k,id,t,extra="")=>`<button class="btn sm ghost" type="button" data-cact="${k}" data-id="${id}"${extra}>${t}</button>`;
     const bookItem=b=>{ const st=CUR_ST[b.status]||["",b.status]; const meta=[b.curriculum,b.stage,b.grade,b.track&&("مسار "+b.track),b.subject,b.term,b.part,b.year,b.edition&&("الطبعة "+b.edition)].filter(Boolean).join(" · ");
       const prog=b.pages&&b.status==="reading"?` (${num(b.pages_read)} من ${num(b.pages)} صفحة)`:"";
       return `<div class="item" style="display:block"><div class="row" style="justify-content:space-between;gap:8px;align-items:start"><div><h3 data-notr>${esc(b.title)}</h3><span class="small muted">${CUR_KIND[b.kind]||b.kind}${meta?" · "+esc(meta):""}${b.pages?" · "+num(b.pages)+" صفحة":""}</span>
-        <div class="small">${paused(b)?"⏸ موقوف مؤقتاً":`${st[0]} ${st[1]}`}${prog}${stale(b)?` <span style="color:#b45309">⚠ لم يتقدّم منذ ${num(Math.round((Date.now()-Date.parse(b.updated_at||b.created_at))/60000))} دقيقة</span>`:""}</div>${Array.isArray(b.issues)&&b.issues.length?`<div class="small" style="color:#b45309">${b.issues.slice(0,6).map((x,i)=>`<div>${esc(String(x))}${canCtl(b)?` <button class="btn sm ghost" type="button" data-cdis="${b.id}" data-i="${i}" title="تجاهل الملاحظة" style="padding:0 6px;min-height:0">✕</button>`:""}</div>`).join("")}${b.issues.length>6?`<div>… و${num(b.issues.length-6)} ملاحظة أخرى (افتح الفهرس)</div>`:""}</div>`:""}${b.error?`<div class="small" style="color:#b91c1c">${esc(b.error)}</div>`:""}</div>
-        <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${canCtl(b)&&["queued","reading","indexing","reviewing"].includes(b.status)?(paused(b)?bm("resume",b.id,"▶ متابعة"):(stale(b)?bm("kick",b.id,"⚡ استئناف الآن"):"")+bm("priority",b.id,"⬆ قدّمه في الدور")+bm("pause",b.id,"⏸ إيقاف مؤقت")):""}${canCtl(b)&&["ready","attention"].includes(b.status)?bm("reread",b.id,"إعادة قراءة غير الواضح")+bm("reindex",b.id,"إعادة الفهرسة"):""}${["ready","attention"].includes(b.status)?`<button class="btn sm ghost" type="button" data-cidx="${b.id}">الفهرس</button>`:""}${adm&&["ready","attention"].includes(b.status)?`<button class="btn sm ghost" type="button" data-cfix="${b.id}">تصحيح العناوين</button>`:""}${b.status==="failed"?`<button class="btn sm ghost" type="button" data-cre="${b.id}">إعادة المحاولة</button>`:""}${canDel(b)?`<button class="btn sm ghost" type="button" data-cdel="${b.id}">حذف</button>`:""}</div></div><div class="stack hidden" id="cix_${b.id}" style="margin-top:8px"></div></div>`; };
+        <div class="small">${paused(b)?"⏸ موقوف مؤقتاً":`${st[0]} ${st[1]}`}${prog}${stale(b)?` <span style="color:#b45309">⚠ لم يتقدّم منذ ${num(Math.round((Date.now()-Date.parse(b.updated_at||b.created_at))/60000))} دقيقة</span>`:""}</div>${RM.has(b.id)?`<div class="small" style="color:#1d4ed8">🔣 ${cpRmTxt(RM.get(b.id))}</div>`:""}${Array.isArray(b.issues)&&b.issues.length?`<div class="small" style="color:#b45309">${b.issues.slice(0,6).map((x,i)=>`<div>${esc(String(x))}${canCtl(b)?` <button class="btn sm ghost" type="button" data-cdis="${b.id}" data-i="${i}" title="تجاهل الملاحظة" style="padding:0 6px;min-height:0">✕</button>`:""}</div>`).join("")}${b.issues.length>6?`<div>… و${num(b.issues.length-6)} ملاحظة أخرى (افتح الفهرس)</div>`:""}</div>`:""}${b.error?`<div class="small" style="color:#b91c1c">${esc(b.error)}</div>`:""}</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${canCtl(b)&&["queued","reading","indexing","reviewing"].includes(b.status)?(paused(b)?bm("resume",b.id,"▶ متابعة"):(stale(b)?bm("kick",b.id,"⚡ استئناف الآن"):"")+bm("priority",b.id,"⬆ قدّمه في الدور")+bm("pause",b.id,"⏸ إيقاف مؤقت")):""}${canCtl(b)&&["ready","attention"].includes(b.status)?bm("reread",b.id,"إعادة قراءة غير الواضح")+bm("reindex",b.id,"إعادة الفهرسة")+(sciB(b)&&!RM.has(b.id)?bm("remath",b.id,"🔣 إعادة قراءة الرموز"):""):""}${canCtl(b)&&RM.has(b.id)?bm("remath_stop",b.id,"إيقاف قراءة الرموز"):""}${["ready","attention"].includes(b.status)?`<button class="btn sm ghost" type="button" data-cidx="${b.id}">الفهرس</button>`:""}${adm&&["ready","attention"].includes(b.status)?`<button class="btn sm ghost" type="button" data-cfix="${b.id}">تصحيح العناوين</button>`:""}${b.status==="failed"?`<button class="btn sm ghost" type="button" data-cre="${b.id}">إعادة المحاولة</button>`:""}${canDel(b)?`<button class="btn sm ghost" type="button" data-cdel="${b.id}">حذف</button>`:""}</div></div><div class="stack hidden" id="cix_${b.id}" style="margin-top:8px"></div></div>`; };
     // تجميع الكتب حسب المرحلة والصف، مع عدّادات المواد الجاهزة والناقصة لكل صف
     const PROC=["queued","reading","indexing","reviewing"]; const ready=b=>["ready","attention"].includes(b.status);
     if(adm&&!CUR_SPD){ const {data:ic}=await sb.from("app_settings").select("value").eq("key","cur_idx").maybeSingle(); CUR_SPD=+ic?.value?.speed||2; }
@@ -2746,7 +2752,7 @@ async function vCur(){
     $("#curList").querySelectorAll("details[data-ck]").forEach(d=>d.addEventListener("toggle",()=>{ if(d.open) CUR_OPEN.add(d.dataset.ck); else CUR_OPEN.delete(d.dataset.ck); }));
     if(adm){ const {data:imps}=await sb.from("cur_imports").select("status,total,error,created_at").order("created_at",{ascending:false}).limit(5); const IS={queued:"بالانتظار",listing:"قراءة محتوى المجلد",running:"أُضيفت الكتب إلى قائمة المعالجة",done:"اكتمل",failed:"تعذّر الاستيراد"};
       const el=$("#cuImps"); if(el) el.innerHTML=(imps||[]).map(i=>`<div class="small">${fmtDate(i.created_at)} · ${IS[i.status]||i.status}${i.total?` · ${num(i.total)} ملف`:""}${i.error?` · <span style="color:#b91c1c">${esc(i.error)}</span>`:""}</div>`).join(""); }
-    if(books.some(b=>["queued","reading","indexing","reviewing"].includes(b.status))) CUR_T=setTimeout(()=>{ if(location.hash.replace("#","")==="cur") list(); },15000);
+    if(RM.size||books.some(b=>["queued","reading","indexing","reviewing"].includes(b.status))) CUR_T=setTimeout(()=>{ if(location.hash.replace("#","")==="cur") list(); },15000);
   }
   const curAct=async(action,extra={})=>{ const r=await fetch(CUR_FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+await token()},body:JSON.stringify({action,...extra})}); const j=await r.json().catch(()=>({})); if(!r.ok||j.error) throw new Error(j.error||("خطأ "+r.status)); return j; };
   // حالة الكتاب بعد التعديل اليدوي: تُزال ملاحظات الدروس المعتمدة أو المحذوفة، ويصبح «مثبّتاً» إن لم يبق ما يحتاج انتباهاً
@@ -2764,7 +2770,8 @@ async function vCur(){
   $("#curList").addEventListener("click",async e=>{
     const ca=e.target.closest("[data-cact]"), dis=e.target.closest("[data-cdis]"), ur=e.target.closest("[data-uretry]"), un=e.target.closest("[data-uren]"), ud=e.target.closest("[data-udel]"), le=e.target.closest("[data-led]"), lk=e.target.closest("[data-lok]"), ld=e.target.closest("[data-ldel]"), ls=e.target.closest("[data-lsave]");
     if(ca){ const k=ca.dataset.cact; if(k==="reindex"&&ca.dataset.c!=="1"){ ca.dataset.c="1"; ca.textContent="تأكيد إعادة الفهرسة (تُبنى الوحدات والدروس من جديد)"; return; }
-      busy(ca,true); try{ const j=await curAct(k,{book_id:ca.dataset.id}); toast(j.busy?"الكتاب قيد المعالجة الآن فعلاً":{pause:"أُوقف الكتاب مؤقتاً",resume:"استُؤنفت معالجة الكتاب",kick:"استُؤنفت معالجة الكتاب",priority:"قُدّم الكتاب في الدور",reindex:"بدأت إعادة الفهرسة",reread:"بدأت إعادة قراءة الصفحات غير الواضحة"}[k]); if(k!=="pause") curKick(); }
+      if(k==="remath"&&ca.dataset.c!=="1"){ ca.dataset.c="1"; ca.textContent="تأكيد: تُقرأ صفحات المعادلات والصيغ فقط من جديد (أقل من سنت لكل صفحة)"; return; }
+      busy(ca,true); try{ const j=await curAct(k,{book_id:ca.dataset.id}); toast(j.busy?"الكتاب قيد المعالجة الآن فعلاً":k==="remath"?(j.pages?`بدأت إعادة قراءة الرموز في ${num(j.pages)} صفحة في الخلفية`:"لا توجد صفحات معادلات تحتاج إعادة قراءة"):{remath_stop:"أُوقفت إعادة قراءة الرموز",pause:"أُوقف الكتاب مؤقتاً",resume:"استُؤنفت معالجة الكتاب",kick:"استُؤنفت معالجة الكتاب",priority:"قُدّم الكتاب في الدور",reindex:"بدأت إعادة الفهرسة",reread:"بدأت إعادة قراءة الصفحات غير الواضحة"}[k]); if(k!=="pause") curKick(); }
       catch(err){ toast(err.message,true); } busy(ca,false); list(); return; }
     if(dis){ const id=dis.dataset.cdis; const {data:b}=await sb.from("cur_books").select("issues").eq("id",id).single(); const is=[...(b?.issues||[])]; is.splice(+dis.dataset.i,1);
       const hard=is.filter(x=>!/^أُضيف إلى شجرة المنهج/.test(x)); const {error}=await sb.from("cur_books").update({issues:is,...(hard.length?{}:{status:"ready"})}).eq("id",id).in("status",["ready","attention"]); if(error) return toast(error.message,true); toast("تُجوهلت الملاحظة"); list(); return; }
@@ -2980,13 +2987,13 @@ async function cpLib(adm){
 }
 
 // محتوى الكتاب والذكاء الاصطناعي لا يُترجم في الواجهة الإنجليزية؛ تُترجم العناوين والتسميات فقط
-const N=x=>`<span data-notr>${esc(x)}</span>`;
+const N=x=>`<span data-notr>${mt(x)}</span>`;
 const cpList=a=>Array.isArray(a)&&a.length?`<ul style="margin:4px 0;padding-inline-start:20px">${a.map(x=>`<li data-notr>${esc(typeof x==="string"?x:JSON.stringify(x))}</li>`).join("")}</ul>`:"";
 function cpQ(q,i){ return `<div class="small" style="margin:6px 0"><b>${i+1}. ${N(q.q||"")}</b>${Array.isArray(q.options)&&q.options.length?`<div>${q.options.map(o=>N(o)).join(" · ")}</div>`:""}<div class="muted">الإجابة: ${N(String(q.answer??""))}${q.explain?` — ${N(q.explain)}`:""}</div><div class="muted">${[q.objective,q.bloom,q.difficulty].filter(Boolean).map(N).join(" · ")} · <i>المصدر: ${N(q.source||"غير محدد")}</i></div></div>`; }
 function cpHtml(P,withNotes=true){
   const O=P.outputs||{}, R=O.review||P.ai_report||{};
   const sec=(t,h)=>h?`<section style="margin:14px 0"><h3 style="margin:0 0 6px">${t}</h3>${h}</section>`:"";
-  const slides=(O.slides||[]).map((s,i)=>`<div style="border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:8px 0;break-inside:avoid"><div class="small muted">${N(s.id||"S"+(i+1))}${s.student_page?` · كتاب الطالب ص ${s.student_page}`:""}${s.teacher_page?` · دليل المعلم ص ${s.teacher_page}`:""}${s.enrichment?" · <b>إثراء من خارج الكتاب</b>":""}</div><b>${N(s.title||"")}</b>${(s.body||[]).map(x=>`<div>${N(x)}</div>`).join("")}${(s.images||[]).map((im,j)=>`<figure style="margin:6px 0"><img data-cpfig="${i}:${j}" alt="${esc(im.caption||"صورة من الكتاب")}" style="max-width:100%;max-height:260px;border-radius:8px;background:#f1f5f9;min-height:60px;min-width:120px"><figcaption class="small muted">${N(im.caption||"")}${im.page?` — ص ${im.page}`:""}</figcaption></figure>`).join("")}
+  const slides=(O.slides||[]).map((s,i)=>`<div style="border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:8px 0;break-inside:avoid"><div class="small muted">${N(s.id||"S"+(i+1))}${s.student_page?` · كتاب الطالب ص ${s.student_page}`:""}${s.teacher_page?` · دليل المعلم ص ${s.teacher_page}`:""}${s.enrichment?" · <b>إثراء من خارج الكتاب</b>":""}</div><b>${N(s.title||"")}</b>${s.kind==="map"&&s.map?cpMapHtml(s.map):(s.body||[]).map(x=>`<div>${N(x)}</div>`).join("")}${(s.images||[]).map((im,j)=>`<figure style="margin:6px 0"><img data-cpfig="${i}:${j}" alt="${esc(im.caption||"صورة من الكتاب")}" style="max-width:100%;max-height:260px;border-radius:8px;background:#f1f5f9;min-height:60px;min-width:120px"><figcaption class="small muted">${N(im.caption||"")}${im.page?` — ص ${im.page}`:""}</figcaption></figure>`).join("")}
     ${withNotes&&s.notes?`<details style="margin-top:6px"><summary class="small">ملاحظات المعلم</summary><div class="small">${s.notes.goal?`<div><b>الهدف:</b> ${N(s.notes.goal)}</div>`:""}${s.notes.say?`<div><b>ماذا يقول:</b> ${N(s.notes.say)}</div>`:""}${s.notes.how?`<div><b>كيف يشرح:</b> ${N(s.notes.how)}</div>`:""}${s.notes.questions?.length?`<div><b>أسئلة:</b>${cpList(s.notes.questions)}</div>`:""}${s.notes.answers?.length?`<div><b>الإجابات المتوقعة:</b>${cpList(s.notes.answers)}</div>`:""}${s.notes.mistakes?.length?`<div><b>أخطاء شائعة:</b>${cpList(s.notes.mistakes)}</div>`:""}${s.notes.support?`<div><b>معالجة الصعوبات:</b> ${N(s.notes.support)}</div>`:""}${s.notes.minutes||s.minutes?`<div><b>الزمن:</b> ${N(String(s.notes.minutes||s.minutes))} د</div>`:""}${s.notes.transition?`<div><b>الانتقال:</b> ${N(s.notes.transition)}</div>`:""}</div></details>`:""}</div>`).join("");
   const plan=O.plan?.phases?.length?`<div class="small">زمن الحصة: ${N(String(O.plan.minutes||""))} دقيقة</div>`+O.plan.phases.map(ph=>`<div class="small" style="margin:6px 0"><b>${N(ph.name||"")} (${N(String(ph.minutes||""))} د)</b><div>المعلم يفعل: ${N(ph.teacher_does||"")}</div><div>المعلم يقول: ${N(ph.teacher_says||"")}</div><div>الطالب يفعل: ${N(ph.student_does||"")}</div>${ph.question?`<div>السؤال: ${N(ph.question)} — المتوقع: ${N(ph.expected||"")}</div>`:""}${ph.feedback?`<div>التغذية الراجعة: ${N(ph.feedback)}</div>`:""}${ph.next_when?`<div>الانتقال عندما: ${N(ph.next_when)}</div>`:""}</div>`).join(""):"";
   const objs=(O.objectives||[]).map(o=>`<li class="small">${N(o.id||"")}: ${N(o.text||"")} <span class="muted">(${N(o.bloom||"")} · ${N(o.source||"")})</span></li>`).join("");
@@ -3027,15 +3034,19 @@ async function pxTemplate(){ const cfg=(await sb.from("app_settings").select("va
   if(cfg.path){ const {data,error}=await sb.storage.from("curtpl").download(cfg.path); if(!error&&data) return {buf:await data.arrayBuffer(),cfg,own:true}; }
   const r=await fetch("./cur-template.pptx"); if(!r.ok) throw new Error("تعذّر تحميل قالب PowerPoint"); return {buf:await r.arrayBuffer(),cfg,own:false}; }
 // يملأ فقرات الشريحة: العلامة داخل فقرة واحدة، وتُكرَّر الفقرة لكل سطر في {المحتوى} و{الخيارات}
+// خط مرتفع أو منخفض مع الحفاظ على تنسيق القالب
+const pxBase=(pre,v)=>{ const b=` baseline="${v>0?30000:-25000}"`; return /<a:rPr/.test(pre)?pre.replace(/\sbaseline="[^"]*"/,"").replace(/<a:rPr/,"<a:rPr"+b):`<a:rPr${b}/>`+pre; };
 function pxFill(xml,F){ return xml.replace(/<a:p>[\s\S]*?<\/a:p>|<a:p [\s\S]*?<\/a:p>/g,p=>{ const t=pxText(p); if(!/\{[^}]+\}/.test(t)) return p;
     let k=0; const one=p.replace(/<a:t(?: [^>]*)?>[^<]*<\/a:t>/g,()=>k++===0?"<a:t>\u0000</a:t>":"<a:t></a:t>");
-    const put=s=>one.replace("\u0000",pxEsc(s));
+    const put=s=>{ const R=pxRuns(s); if(R.length<2&&!R[0]?.v) return one.replace("\u0000",pxEsc(s));
+      const m=one.match(/<a:r>((?:(?!<a:r>)[\s\S])*?)<a:t>\u0000<\/a:t><\/a:r>/); if(!m) return one.replace("\u0000",pxEsc(pxPlain(s)));
+      return one.replace(m[0],R.map(x=>`<a:r>${x.v?pxBase(m[1],x.v):m[1]}<a:t>${pxEsc(x.t)}</a:t></a:r>`).join("")); };
     const multi=["{المحتوى}","{الخيارات}"].find(m=>t.includes(m));
     if(multi){ const lines=(F[multi]||[]).filter(x=>String(x).trim()); if(!lines.length) return ""; return lines.map(l=>put(t.replace(multi,l))).join(""); }
     return put(t.replace(/\{[^}]+\}/g,m=>m==="{الصورة}"?m:m in F?F[m]:"")); }); }
 function pxNotes(n){ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:notes ${PX_NS}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>
 <p:sp><p:nvSpPr><p:cNvPr id="2" name="Slide Image Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1" noRot="1" noChangeAspect="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldImg"/></p:nvPr></p:nvSpPr><p:spPr/></p:sp>
-<p:sp><p:nvSpPr><p:cNvPr id="3" name="Notes Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/>${(n.length?n:[""]).map(l=>`<a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="ar-SA" dirty="0"/><a:t>${pxEsc(l)}</a:t></a:r></a:p>`).join("")}</p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>`; }
+<p:sp><p:nvSpPr><p:cNvPr id="3" name="Notes Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/>${(n.length?n:[""]).map(pxPlain).map(l=>`<a:p><a:pPr algn="r" rtl="1"/><a:r><a:rPr lang="ar-SA" dirty="0"/><a:t>${pxEsc(l)}</a:t></a:r></a:p>`).join("")}</p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>`; }
 // ملاحظات المعلم لكل شريحة: الهدف، ماذا يقول، كيف، الأسئلة وإجاباتها، الأخطاء الشائعة، الدعم، الزمن، الانتقال، المرجع
 function pxNoteLines(x){ const n=x.notes||{}, L=[]; const add=(k,v)=>{ if(v&&String(v).trim()) L.push(`${k}: ${v}`); };
   add("الهدف",n.goal); add("ماذا يقول المعلم",n.say); add("طريقة التنفيذ",n.how);
@@ -3044,10 +3055,88 @@ function pxNoteLines(x){ const n=x.notes||{}, L=[]; const add=(k,v)=>{ if(v&&Str
   const ref=[x.student_page&&`كتاب الطالب ص ${x.student_page}`,x.teacher_page&&`دليل المعلم ص ${x.teacher_page}`].filter(Boolean).join("، "); add("المرجع",ref);
   return L; }
 async function pxImg(url){ try{ const r=await fetch(url); if(!r.ok) return null; const b=await r.blob(); const bm=await createImageBitmap(b); const o={buf:await b.arrayBuffer(),w:bm.width,h:bm.height,ext:/png/.test(b.type)?"png":"jpeg"}; bm.close?.(); return o; }catch(_){ return null; } }
+// ===== الرموز العلمية في المناهج: ترميز المعادلات، وتحويلها لـ PowerPoint، وخريطة المفاهيم =====
+const cpRmTxt=v=>{ const t=+v.total||0, l=(v.left||[]).length; return `إعادة قراءة الرموز: ${num(t-l)} من ${num(t)} صفحة${v.error?` · تعذّر مؤقتاً، ويُعاد تلقائياً`:""}`; };
+// نظام الرموز للدرس: عربي (س، ص) إن غلبت الحروف العربية على المعادلات، وإلا لاتيني. الصيغ الكيميائية لا تُحتسب
+function cpNotation(O){ const tex=[]; const add=t=>{ if(typeof t==="string"&&hasMath(t)) mathSplit(t).forEach(p=>{ if(p.m!=null) tex.push(p.m.replace(/\\ce\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g,"")); }); };
+  (O.slides||[]).forEach(s=>{ add(s.title); (s.body||[]).forEach(add); }); CP_QG.forEach(([g])=>cpQArr(O,g).forEach(q=>{ add(q.q); (q.options||[]).forEach(add); add(String(q.answer??"")); }));
+  const all=tex.join(" "), ar=(all.match(/[ء-ي]/g)||[]).length, la=(all.match(/(?<![\\a-zA-Z])[a-zA-Z](?![a-zA-Z])/g)||[]).length;
+  return ar>0&&ar>=la?(/[0-9]/.test(all)&&!/[٠-٩]/.test(all)?"ar_w":"ar_e"):"latin"; }
+const cpHasSci=O=>/\$|\\(?:ce|frac|sqrt)\{/.test(JSON.stringify([O.slides||[],O.bank||{},O.homework||{},O.remedial||[],O.enrichment||[]]));
+async function cpMath(O){ setNotation({settings:{notation:cpNotation(O)}}); if(cpHasSci(O)) await loadMath(); }
+// تحويل LaTeX إلى نص قابل للتعديل في PowerPoint: v=1 مرتفع (أس)، v=-1 منخفض (دليل سفلي)
+const PX_SYM={times:"×",cdot:"·",div:"÷",pm:"±",mp:"∓",le:"≤",leq:"≤",ge:"≥",geq:"≥",ne:"≠",neq:"≠",approx:"≈",equiv:"≡",infty:"∞",to:"→",rightarrow:"→",longrightarrow:"→",leftarrow:"←",Rightarrow:"⇒",Leftrightarrow:"⇔",rightleftharpoons:"⇌",int:"∫",iint:"∬",oint:"∮",sum:"∑",prod:"∏",partial:"∂",nabla:"∇",alpha:"α",beta:"β",gamma:"γ",delta:"δ",epsilon:"ε",varepsilon:"ε",theta:"θ",lambda:"λ",mu:"μ",pi:"π",rho:"ρ",sigma:"σ",tau:"τ",phi:"φ",varphi:"φ",omega:"ω",Delta:"Δ",Omega:"Ω",Sigma:"Σ",Pi:"Π",Gamma:"Γ",Theta:"Θ",Lambda:"Λ",Phi:"Φ",circ:"°",degree:"°",angle:"∠",parallel:"∥",perp:"⊥",in:"∈",notin:"∉",subset:"⊂",subseteq:"⊆",cup:"∪",cap:"∩",emptyset:"∅",varnothing:"∅",forall:"∀",exists:"∃",cdots:"⋯",ldots:"…",dots:"…",square:"⬚",Box:"⬚",triangle:"△",prime:"′",sin:"sin",cos:"cos",tan:"tan",log:"log",ln:"ln",lim:"lim",max:"max",min:"min",quad:" ",qquad:" ",",":" ",";":" ",":":" ",">":" ","!":"","{":"{","}":"}","%":"%","$":"$","#":"#","&":"&","_":"_","\\":" "};
+const PX_ARG=new Set(["text","textbf","textit","mathrm","mathbf","mathit","mathsf","boldsymbol","operatorname","mathop","overline","underline","bar","hat","vec","dot","ddot","tilde","overrightarrow","overleftarrow","widehat","mbox","displaystyle","textstyle"]);
+const PX_SKIP=new Set(["left","right","big","Big","bigg","Bigg","limits","nolimits","displaystyle","textstyle",","]);
+function pxLin(tex,V=0,out=[]){ const s=String(tex); let i=0;
+  const push=(t,v)=>{ if(!t) return; v=v||V; const L=out[out.length-1]; if(L&&L.v===v) L.t+=t; else out.push({t,v}); };
+  const grp=()=>{ while(s[i]===" ") i++; if(s[i]==="{"){ let d=1,j=i+1; while(j<s.length&&d){ if(s[j]==="\\"){ j+=2; continue; } if(s[j]==="{") d++; else if(s[j]==="}") d--; j++; } const g=s.slice(i+1,j-1); i=j; return g; }
+    if(s[i]==="\\"){ const m=s.slice(i).match(/^\\([a-zA-Z]+|.)/); i+=m[0].length; return m[0]; } return s[i++]||""; };
+  const wrap=(g,v)=>{ const L=pxLin(g,v); const t=L.map(x=>x.t).join(""); if(L.length>1||/[\s+\-=×÷/]/.test(t.trim())){ push("(",v); L.forEach(x=>push(x.t,x.v)); push(")",v); } else L.forEach(x=>push(x.t,x.v)); };
+  while(i<s.length){ const c=s[i];
+    if(c==="\\"){ const m=s.slice(i).match(/^\\([a-zA-Z]+|.)/); i+=m[0].length; const k=m[1];
+      if(k==="ce"){ pxChem(grp(),V,push); continue; }
+      if(k==="frac"||k==="dfrac"||k==="tfrac"){ const a=grp(), b=grp(); wrap(a,V); push("/",V); wrap(b,V); continue; }
+      if(k==="sqrt"){ let n=""; if(s[i]==="["){ const j=s.indexOf("]",i); n=s.slice(i+1,j); i=j+1; } if(n) pxLin(n,1).forEach(x=>push(x.t,x.v)); push("√",V); wrap(grp(),V); continue; }
+      if(PX_SKIP.has(k)){ if(/^(left|right|big|Big|bigg|Bigg)$/.test(k)&&s[i]==="\\"&&/^\\[{}|.]/.test(s.slice(i))){ const d=s[i+1]; i+=2; if(d!==".") push(d,V); } continue; }
+      if(PX_ARG.has(k)){ pxLin(grp(),V).forEach(x=>push(x.t,x.v)); continue; }
+      push(PX_SYM[k]??k,V); continue; }
+    if(c==="^"||c==="_"){ i++; const g=grp(); if(c==="^"&&/^\\circ$/.test(g.trim())){ push("°",V); continue; } pxLin(g,c==="^"?1:-1).forEach(x=>push(x.t,x.v)); continue; }
+    if(c==="{"||c==="}"){ i++; continue; } if(c==="~"||c==="&"){ push(" ",V); i++; continue; }
+    push(c,V); i++; }
+  return out; }
+// الصيغ الكيميائية (\ce): الأرقام بعد العنصر أو القوس منخفضة، والمعاملات عادية، والشحنات مرتفعة
+function pxChem(c,V,push){ c=String(c).replace(/<=>|<->|<=>>|<<=>/g," ⇌ ").replace(/->/g," → ").replace(/<-/g," ← ").replace(/\s+/g," ");
+  let i=0, prev="S"; // S: بداية أو فاصل، L: عنصر أو قوس، D: رقم سفلي
+  const take=()=>{ if(c[i]==="{"){ let d=1,j=i+1; while(j<c.length&&d){ if(c[j]==="{") d++; else if(c[j]==="}") d--; j++; } const g=c.slice(i+1,j-1); i=j; return g; } const m=c.slice(i).match(/^[0-9]*[+\-]|^[0-9]+|^./); i+=m[0].length; return m[0]; };
+  while(i<c.length){ const ch=c[i];
+    if(ch==="\\"){ const m=c.slice(i).match(/^\\([a-zA-Z]+|.)/); i+=m[0].length; push(PX_SYM[m[1]]??m[1],V); prev="S"; continue; }
+    if(ch==="^"){ i++; if(c[i]===" "||i>=c.length){ push("↑",V); continue; } push(take(),1); prev="L"; continue; }
+    if(ch==="_"){ i++; const g=take(); pxLin(g,-1).forEach(x=>push(x.t,x.v)); prev="D"; continue; }
+    if(/[0-9]/.test(ch)){ let j=i; while(j<c.length&&/[0-9.]/.test(c[j])) j++; const n=c.slice(i,j);
+      if(prev!=="S"&&/[+\-]/.test(c[j]||"")&&(j+1>=c.length||/[\s)\]]/.test(c[j+1]))){ push(n+c[j],1); i=j+1; prev="L"; continue; }
+      push(n,prev==="S"?V:-1); i=j; prev=prev==="S"?"S0":"D"; continue; }
+    if((ch==="+"||ch==="-")&&prev!=="S"&&prev!=="S0"&&(i+1>=c.length||/[\s)\]]/.test(c[i+1]))&&c[i-1]!==" "){ push(ch,1); i++; continue; }
+    if(/[A-Za-z)\]]/.test(ch)){ push(ch,V); i++; prev="L"; continue; }
+    if(ch==="*"){ push("·",V); i++; prev="S"; continue; }
+    push(ch,V); i++; prev=/[\s+(\[]/.test(ch)?"S":prev; }
+}
+function pxRuns(t){ t=String(t??""); if(!hasMath(t)) return [{t,v:0}]; const out=[];
+  for(const p of mathSplit(t)){ if(p.t!=null){ const L=out[out.length-1]; if(L&&!L.v) L.t+=p.t; else out.push({t:p.t,v:0}); } else pxLin(p.m,0,out); }
+  return out; }
+const PX_SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻","=":"⁼","(":"⁽",")":"⁾","n":"ⁿ","i":"ⁱ"}, PX_SUB={"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉","+":"₊","-":"₋","=":"₌","(":"₍",")":"₎"};
+// نص عادي للملاحظات والأوصاف: الأسس والأدلة بحروف يونيكود حيث أمكن
+const pxPlain=t=>pxRuns(t).map(x=>!x.v?x.t:[...x.t].every(ch=>(x.v>0?PX_SUP:PX_SUB)[ch])?[...x.t].map(ch=>(x.v>0?PX_SUP:PX_SUB)[ch]).join(""):(x.v>0?"^":"_")+(x.t.length>1?`(${x.t})`:x.t)).join("");
+// المعادلات المعقدة (كسور، جذور، تكامل، نهايات) تُرسم صورةً واضحة إضافةً إلى نصها القابل للتعديل
+const PX_CPLX=/\\(?:frac|dfrac|sqrt|int|iint|oint|sum|prod|lim|begin|overline|overrightarrow|vec|binom|matrix)|نها|مجـ|\^\{[^{}]{4,}\}/;
+const pxCplx=t=>hasMath(t)?mathSplit(t).filter(p=>p.m!=null&&PX_CPLX.test(p.m)&&!/^\s*\\ce\s*\{/.test(p.m)).map(p=>p.m):[];
+async function pxEqPng(list){ if(!list.length||!await loadMath()) return null; const items=[];
+  for(const t of [...new Set(list)].slice(0,6)){ const v=texSVG(t,true); if(!v) continue; const d=new DOMParser().parseFromString(v,"image/svg+xml").documentElement;
+    const ex=k=>parseFloat(d.getAttribute(k))||1; let w=ex("width")*22, h=ex("height")*22; const k=Math.min(1,2400/w); w*=k; h*=k;
+    d.setAttribute("width",w); d.setAttribute("height",h); d.setAttribute("style","color:#0b2a5b"); d.setAttribute("color","#0b2a5b");
+    const im=new Image(); try{ await new Promise((ok,no)=>{ im.onload=ok; im.onerror=no; im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(d)); }); items.push({im,w,h}); }catch(_){} }
+  if(!items.length) return null; const pad=60, gap=50, W=Math.max(900,...items.map(x=>x.w))+pad*2, H=items.reduce((a,x)=>a+x.h,0)+gap*(items.length-1)+pad*2;
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H); let y=pad; for(const x of items){ g.drawImage(x.im,(W-x.w)/2,y,x.w,x.h); y+=x.h+gap; }
+  return await new Promise(r=>c.toBlob(r,"image/png")); }
+// خريطة المفاهيم: صورة شجرة (المفهوم الرئيس ← الأقسام ← الفروع) بألوان المركز
+async function pxMapPng(map){ if(!map?.children?.length) return null; try{ await document.fonts?.load("700 30px Cairo","خريطة"); }catch(_){}
+  const W=1920, kids=map.children.slice(0,6), n=kids.length, colW=(W-80)/n, maxG=Math.max(0,...kids.map(k=>(k.children||[]).length)), H=Math.max(1080,430+maxG*130);
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.direction="rtl"; g.textAlign="center"; g.textBaseline="middle";
+  const wrapT=(t,max,font)=>{ g.font=font; const ws=pxPlain(t).replace(/[A-Za-z0-9₀-₉⁰-⁹⁺⁻()[\]→⇌+\-.]+(?:\s+[A-Za-z0-9₀-₉⁰-⁹⁺⁻()[\]→⇌+\-.]+)*/g,m=>"\u2066"+m+"\u2069").split(/\s+/), L=[]; let cur=""; for(const w of ws){ const x=cur?cur+" "+w:w; if(g.measureText(x).width>max&&cur){ L.push(cur); cur=w; } else cur=x; } if(cur) L.push(cur); return L.slice(0,3); };
+  const box=(x,y,w,h,fill,stroke,t,font,col)=>{ g.fillStyle=fill; g.strokeStyle=stroke; g.lineWidth=4; g.beginPath(); g.roundRect?g.roundRect(x-w/2,y-h/2,w,h,22):g.rect(x-w/2,y-h/2,w,h); g.fill(); g.stroke();
+    const L=wrapT(t,w-36,font); g.fillStyle=col; g.font=font; const lh=parseInt(font.match(/(\d+)px/)[1])*1.3; L.forEach((l,k)=>g.fillText(l,x,y+(k-(L.length-1)/2)*lh)); };
+  const line=(x1,y1,x2,y2)=>{ g.strokeStyle="#c9a227"; g.lineWidth=5; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x1,(y1+y2)/2); g.lineTo(x2,(y1+y2)/2); g.lineTo(x2,y2); g.stroke(); };
+  const rx=W/2, ry=110, cy=330; const xs=kids.map((_,k)=>W-40-colW*(k+0.5)); // من اليمين إلى اليسار
+  kids.forEach((k,j)=>line(rx,ry+60,xs[j],cy-60));
+  box(rx,ry,Math.min(900,W-200),120,"#0f2a5c","#0f2a5c",map.t||"","700 44px Cairo, Tahoma, sans-serif","#fff");
+  kids.forEach((k,j)=>{ const w=Math.min(420,colW-30); box(xs[j],cy,w,120,"#eef3fb","#1e4b8f",k.t,"700 34px Cairo, Tahoma, sans-serif","#0f2a5c");
+    (k.children||[]).slice(0,6).forEach((x,q)=>{ const y=cy+150+q*130; g.strokeStyle="#9fb3d1"; g.lineWidth=3; g.beginPath(); g.moveTo(xs[j],q?y-80:cy+60); g.lineTo(xs[j],y-50); g.stroke(); box(xs[j],y,w-40,100,"#fff8e6","#c9a227",x.t,"600 28px Cairo, Tahoma, sans-serif","#3b2f0b"); }); });
+  return await new Promise(r=>c.toBlob(r,"image/png")); }
+const cpMapHtml=m=>!m?.children?.length?"":`<div class="cpmap" data-notr><div class="cpm-r">${mt(m.t||"")}</div><div class="cpm-k">${m.children.map(k=>`<div><div class="cpm-c">${mt(k.t||"")}</div>${(k.children||[]).map(x=>`<div class="cpm-g">${mt(x.t||"")}</div>`).join("")}</div>`).join("")}</div></div>`;
 // يبني ملف PowerPoint لحزمة درس منتَجة
 async function cpPptx(P,opts={}){
   const JSZip=await loadZip(); const T=await pxTemplate(); const zip=await JSZip.loadAsync(T.buf);
-  const rd=p=>zip.file(p)?.async("string"); const O=P.outputs||{};
+  const rd=p=>zip.file(p)?.async("string"); const O=P.outputs||{}; await cpMath(O).catch(()=>{});
   const {data:L}=await sb.from("cur_lessons").select("title,cur_units(title,ord),cur_books(title,subject,grade,stage,kind)").eq("id",P.lesson_id).maybeSingle();
   const bk=L?.cur_books||{}, un=L?.cur_units||{}; const pgL=n=>n?`${CUR_KIND[bk.kind]||"الكتاب"} ص ${n}`:"";
   let pres=await rd("ppt/presentation.xml"), prel=await rd("ppt/_rels/presentation.xml.rels"), ct=await rd("[Content_Types].xml");
@@ -3076,9 +3165,13 @@ async function cpPptx(P,opts={}){
   const OUT=[]; const slides=O.slides||[];
   OUT.push({r:"cover",F:{"{العنوان}":L?.title||"","{الوحدة}":un.title?unitLbl(un.ord,un.title):"","{المادة}":bk.subject||"","{الصف}":bk.grade||""},
     notes:[...pxNoteLines(slides[0]||{}),...(O.plan?.phases||[]).map(ph=>`خطة الحصة — ${ph.name}: ${ph.minutes||""} دقيقة. ${ph.teacher_does||""}`)]});
-  for(const x of slides){ if(x.kind==="cover") continue; const body=(x.body||[]).map(String); const imgs=Array.isArray(x.images)?x.images:[];
+  const blobUrl=b=>b?{url:URL.createObjectURL(b)}:null;
+  for(const x of slides){ if(x.kind==="cover") continue;
+    if(x.kind==="map"&&x.map){ const im=blobUrl(await pxMapPng(x.map).catch(()=>null)); OUT.push({r:im?"image":"content",img:im,F:{"{العنوان}":x.title||"خريطة مفاهيم الدرس","{المحتوى}":im?[]:(x.body||[]),"{الصفحة}":""},notes:pxNoteLines(x)}); continue; }
+    const body=(x.body||[]).map(String); const imgs=Array.isArray(x.images)?x.images:[];
     const parts=[]; for(let i=0;i<Math.max(1,body.length);i+=7) parts.push(body.slice(i,i+7));
     parts.forEach((b,i)=>OUT.push({r:i===0&&imgs[0]?"image":"content",img:i===0?imgs[0]:null,F:{"{العنوان}":(x.title||"")+(i?" (تابع)":""),"{المحتوى}":b,"{الصفحة}":pgL(x.student_page)},notes:i===0?pxNoteLines(x):["تابع الشريحة السابقة."]}));
+    const eq=body.flatMap(pxCplx); if(eq.length){ const im=blobUrl(await pxEqPng(eq).catch(()=>null)); if(im) OUT.push({r:"image",img:im,F:{"{العنوان}":`${x.title||""} — المعادلات`,"{المحتوى}":[],"{الصفحة}":pgL(x.student_page)},notes:["المعادلات بصيغتها الرياضية كما في الكتاب، ونصها القابل للتعديل في الشريحة السابقة."]}); }
     imgs.slice(1).forEach(im=>OUT.push({r:"image",img:im,F:{"{العنوان}":x.title||"","{المحتوى}":[im.caption||""],"{الصفحة}":pgL(im.page)},notes:[]})); }
   for(const a of (O.activities||[])) OUT.push({r:"content",F:{"{العنوان}":`نشاط: ${a.name||""}`,"{المحتوى}":[a.instructions,...(a.steps||[])].filter(Boolean)},notes:[a.objective&&`الهدف: ${a.objective}`,a.minutes&&`الزمن: ${a.minutes} دقيقة`,a.outcome&&`الناتج المتوقع: ${a.outcome}`,a.scoring&&`التقييم: ${a.scoring}`,a.source&&`المصدر: ${a.source}`].filter(Boolean)});
   if(opts.questions!==false) for(const q of (O.bank?.final||[])){ const ops=(q.options||[]).map((o,i)=>`${"أبجدهوزح"[i]||i+1}) ${o}`);
@@ -3110,7 +3203,7 @@ async function cpPptx(P,opts={}){
 const CP_QG=[["pretest","اختبار قبلي"],["during","أسئلة أثناء الشرح"],["post_concept","تدريبات بعد كل مفهوم"],["final","الاختبار الختامي"],["remedial","أسئلة علاجية"],["enrichment","أسئلة إثرائية"],["homework","الواجب المنزلي"]];
 const cpQArr=(O,g)=>g==="homework"?(O.homework?.items||[]):["remedial","enrichment"].includes(g)?(O[g]||[]):(O.bank?.[g]||[]);
 const cpQSet=(O,g,arr)=>{ if(g==="homework") O.homework={...(O.homework||{}),items:arr}; else if(["remedial","enrichment"].includes(g)) O[g]=arr; else O.bank={...(O.bank||{}),[g]:arr}; };
-const cpQType={mcq:"اختيار من متعدد",tf:"صح أو خطأ",fill:"أكمل",match:"مزاوجة",order:"ترتيب",short:"إجابة قصيرة",explain:"علّل أو اشرح"};
+const cpQType={mcq:"اختيار من متعدد",tf:"صح أو خطأ",fill:"أكمل الفراغ",equation:"أكمل المعادلة",match:"مزاوجة",order:"ترتيب",short:"إجابة قصيرة",explain:"علّل أو اشرح"};
 // تحويل سؤال البنك إلى سؤال في نظام الاختبارات: الاختيار يُصحَّح آلياً، والبقية مقالية بإجابة نموذجية
 function cpToExamQ(q){ const n=x=>String(x??"").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[إأآ]/g,"ا").replace(/^\s*[أابجدهـ0-9]\s*[\)\-.:]\s*/,"").trim();
   let ops=Array.isArray(q.options)?q.options.map(String).filter(Boolean):[]; if(q.type==="tf"&&!ops.length) ops=["صح","خطأ"];
@@ -3127,7 +3220,7 @@ function cpBankUI(P,rev){ const box=$("#cpBank"); if(!box) return; const O=P.out
      <p class="small muted" style="margin:6px 0">الأسئلة محفوظة مع الدرس. اختر المجموعات التي تدخل اختبار المحاضرة عند «نسخ إلى محاضراتي»: الاختيار من متعدد وصح/خطأ تُصحَّح آلياً، والبقية مقالية بإجابة نموذجية.</p>
      ${all.map(x=>`<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:6px"><label class="row" style="gap:8px;color:var(--ink)"><input type="checkbox" data-qg="${x.g}" style="width:auto"${(O.exam_groups||sel).includes(x.g)?" checked":""}${rev||isAdmin()?"":" disabled"}> <b>${x.n}</b> <span class="small muted">(${num(x.a.length)})</span></label>
        ${x.a.map((q,i)=>`<div class="small" style="padding:4px 0" data-qi="${x.g}:${i}"><b>${i+1}.</b> ${N(q.q||"")} <span class="muted">[</span><span class="muted">${cpQType[q.type]||q.type||""}</span>${q.bloom?`<span class="muted"> · </span>${N(q.bloom)}`:""}${q.difficulty?`<span class="muted"> · </span>${N(q.difficulty)}`:""}<span class="muted">]</span>
-         ${(q.options||[]).length?`<div data-notr>${q.options.map((o,j)=>`${"أبجدهو"[j]||j+1}) ${esc(o)}`).join(" · ")}</div>`:""}<div style="color:#17663f"><span>الإجابة:</span> ${N(String(q.answer??""))}${q.source?` <span class="muted" data-notr>— ${esc(q.source)}</span>`:""}</div>
+         ${(q.options||[]).length?`<div data-notr>${q.options.map((o,j)=>`${"أبجدهو"[j]||j+1}) ${mt(o)}`).join(" · ")}</div>`:""}<div style="color:#17663f"><span>الإجابة:</span> ${N(String(q.answer??""))}${q.source?` <span class="muted" data-notr>— ${esc(q.source)}</span>`:""}</div>
          ${rev?`<div class="row" style="gap:6px"><button class="btn sm ghost" type="button" data-qe="${x.g}:${i}">تعديل</button><button class="btn sm ghost" type="button" data-qd="${x.g}:${i}">حذف</button></div>`:""}</div>`).join("")}</div>`).join("")}</details>`; };
   draw();
   box.onchange=async e=>{ const c=e.target.closest("[data-qg]"); if(!c) return; O.exam_groups=[...box.querySelectorAll("[data-qg]:checked")].map(x=>x.dataset.qg); await save(); draw(); };
@@ -3144,7 +3237,7 @@ function cpBankUI(P,rev){ const box=$("#cpBank"); if(!box) return; const O=P.out
     if(cx) draw(); }; }
 async function cpOpen(id){
   const v=$("#cpView"); if(!v) return; const {data:P,error}=await sb.from("cur_packages").select("*,cur_lessons(title,cur_books(title))").eq("id",id).single(); if(error) return toast(error.message,true);
-  const rev=await cpIsRev(), adm=isAdmin(); const title=P.cur_lessons?.title||"";
+  const rev=await cpIsRev(), adm=isAdmin(); const title=P.cur_lessons?.title||""; await cpMath(P.outputs||{}).catch(()=>{});
   v.innerHTML=`<div class="card stack" style="margin-top:12px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${esc(title)}</h2><div class="row" style="gap:6px;flex-wrap:wrap">
      <button class="btn sm ghost" type="button" id="cpPdf">تصدير PDF</button>${P.outputs?.slides?.length?`<button class="btn sm ghost" type="button" id="cpPpt">تنزيل PowerPoint</button>`:""}${["approved","published"].includes(P.status)?`<button class="btn sm ghost" type="button" id="cpStu">نسخ إلى محاضراتي</button>`:""}<button class="btn sm ghost" type="button" id="cpX">إغلاق</button></div></div>
     <div class="small">${CP_ST[P.status]||P.status}${P.status==="running"&&P.step?` — ${CP_STEP[P.step]||P.step}`:""}</div>
@@ -3165,12 +3258,15 @@ async function cpOpen(id){
     try{ const cfg=(await sb.from("app_settings").select("value").eq("key","cur_pptx").maybeSingle()).data?.value||{}; const r=await cpPptx(P,{questions:cfg.questions!==false}); dlBlob(r.blob,r.name); toast(`نُزّل ملف PowerPoint (${num(r.count)} شريحة)`); }
     catch(err){ toast(err.message,true); logErr("cur-pptx","تنزيل PowerPoint للدرس",err.message,String(err)); } finally{ busy(b,false); } });
   $("#cpStu")?.addEventListener("click",async e=>{ const b=e.currentTarget; busy(b,true); const O=P.outputs||{};
-    const slides=(O.slides||[]).map(s=>({title:s.title||"",layout:"bullets",bullets:(s.body||[]).slice(0,8),narration:(s.notes?.say||(s.body||[]).join(" ")).slice(0,2000),notes:s.notes||null}));
+    // الصوت بلا رموز: ما يقوله المعلم، أو قراءة الشريحة المنطوقة (الصيغ بأسماء المركبات)، وإلا نص الشريحة
+    const spoken=s=>{ const ok=t=>t&&String(t).trim()&&!hasMath(t); return ok(s.notes?.say)?s.notes.say:ok(s.speak)?s.speak:(s.body||[]).map(pxPlain).join(" "); };
+    const slides=(O.slides||[]).map(s=>({title:s.title||"",layout:"bullets",bullets:(s.body||[]).slice(0,8),narration:spoken(s).slice(0,2000),notes:s.notes||null}));
     // صورة الكتاب الأولى في كل شريحة تُحفظ مع المحاضرة وتظهر بجانب النقاط في الفيديو
     const uid=(await sb.auth.getUser()).data.user?.id; let nImg=0;
-    for(const [i,s] of (O.slides||[]).entries()){ const im=s.images?.[0]; if(!im) continue; try{ b.textContent=`تجهيز صور الكتاب ${num(++nImg)}…`; const blob=im.url?await (await fetch(im.url)).blob():await cpFigBlob(im);
+    for(const [i,s] of (O.slides||[]).entries()){ if(s.kind==="map"&&s.map){ try{ const blob=await pxMapPng(s.map); const path=`${uid}/cur/${id}/map.png`; const up=blob&&await sb.storage.from("audio").upload(path,blob,{contentType:"image/png",upsert:true}); if(up&&!up.error) slides[i].visual_url=sb.storage.from("audio").getPublicUrl(path).data.publicUrl; }catch(_){} continue; }
+      const im=s.images?.[0]; if(!im) continue; try{ b.textContent=`تجهيز صور الكتاب ${num(++nImg)}…`; const blob=im.url?await (await fetch(im.url)).blob():await cpFigBlob(im);
       const path=`${uid}/cur/${id}/fig-${i+1}.jpg`; const up=await sb.storage.from("audio").upload(path,blob,{contentType:"image/jpeg",upsert:true}); if(!up.error) slides[i].visual_url=sb.storage.from("audio").getPublicUrl(path).data.publicUrl; }catch(_){} }
-    const {data,error}=await sb.from("lessons").insert({title,subject:P.cur_lessons?.cur_books?.title||null,slides,settings:{cur_package:id}}).select("id").single();
+    const {data,error}=await sb.from("lessons").insert({title,subject:P.cur_lessons?.cur_books?.title||null,slides,settings:{cur_package:id,notation:cpNotation(O)}}).select("id").single();
     if(error){ busy(b,false); return toast(error.message,true); }
     // اختبار المحاضرة من بنك الأسئلة: يُربط بالمحاضرة فيظهر للمتدرّبين عند نشرها وفي الدورة
     const qs=cpExamQs(O,O.exam_groups||["final"]); let exMsg="";
