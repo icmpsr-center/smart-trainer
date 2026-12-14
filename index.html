@@ -2705,6 +2705,7 @@ async function vCur(){
     // لا يُعاد رسم القائمة أثناء تعديل درس، حتى لا يضيع ما يكتبه المستخدم
     if($("#curList [data-lsave]")){ CUR_T=setTimeout(()=>{ if(location.hash.replace("#","")==="cur") list(); },15000); return; }
     const {data:books,error}=await sb.from("cur_books").select("id,owner,title,curriculum,stage,subject,grade,term,track,part,year,edition,kind,status,pages,pages_read,issues,error,file_path,created_at,updated_at,locked_until").order("created_at",{ascending:false});
+    if(!$("#curList")) return; // غادر المستخدم صفحة المنهج قبل اكتمال التحميل
     if(error){ $("#curList").innerHTML=`<span class="small" style="color:#b91c1c">${esc(error.message)}</span>`; return; }
     const canDel=b=>adm||(cfg.lecturer_delete&&b.owner===me); const canCtl=b=>adm||b.owner===me;
     const paused=b=>b.locked_until&&b.locked_until.slice(0,4)>="2900", stale=b=>["queued","reading","indexing","reviewing"].includes(b.status)&&!paused(b)&&(!b.locked_until||Date.parse(b.locked_until)<Date.now())&&Date.now()-Date.parse(b.updated_at||b.created_at)>10*60000;
@@ -2734,6 +2735,7 @@ async function vCur(){
         ${sM.length?`<div class="small" style="color:#b91c1c;margin:8px 0"><span>المواد الناقصة:</span> ${N(sM.map(x=>x.name+(x.trk?` (${x.trk})`:"")).join("، "))}</div>`:""}
         <div class="list" style="margin-top:6px">${L.map(bookItem).join("")||'<span class="small muted">لا توجد كتب لهذا الصف بعد.</span>'}</div></details>`); }
     if(other.length) secs.push(`<details class="card" data-ck="g:other" style="padding:10px 12px"${CUR_OPEN.has("g:other")?" open":""}><summary style="cursor:pointer;list-style:none"><div class="row" style="justify-content:space-between;gap:8px"><b>غير مصنّف بعد</b>${chip(`${num(other.length)} كتاب`,"#eef2f9")}</div></summary><p class="small muted">كتب لم يُحدَّد صفها بعد: قيد القراءة، أو لم يتعرّف التصنيف التلقائي على صفها.</p><div class="list">${other.map(bookItem).join("")}</div></details>`);
+    if(!$("#curList")) return;
     $("#curList").innerHTML=books.length||CUR_FULL?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${chip(`📚 ${num(tot.books)} كتاب`,"#eef2f9")}${chip(`✅ ${num(tot.ready)} جاهز`,"#e7f6ee")}${tot.proc?chip(`⏳ ${num(tot.proc)} قيد المعالجة`,"#e8f0ff"):""}${tot.att?chip(`⚠️ ${num(tot.att)} يحتاج مراجعة`,"#fff4dc"):""}${tot.fail?chip(`❌ ${num(tot.fail)} تعذّر`,"#fdecec"):""}${chip(`📭 ${num(tot.miss)} مادة بلا كتاب من ${num(tot.subs)}`,"#fdecec")}</div>
       <label class="row small" style="gap:6px;color:var(--ink);margin-bottom:6px"><input type="checkbox" id="curFull" style="width:auto"${CUR_FULL?" checked":""}> عرض كل الصفوف، ومنها الصفوف التي لم يُرفع لها أي كتاب</label>
       ${adm?`<label class="small row" style="gap:6px;margin-bottom:6px">سرعة القراءة والفهرسة<select id="curSpd" style="width:auto">${[1,2,3,4].map(n=>`<option value="${n}"${n===CUR_SPD?" selected":""}>${n===1?"كتاب واحد في كل مرة":n+" كتب معاً"}</option>`).join("")}</select><span class="muted">(الأعلى أسرع، وقد يصطدم بحدود خدمة Gemini)</span></label>`:""}${secs.join("")}`
@@ -2887,7 +2889,7 @@ async function cpBulk(tax,TREE){
     const noStu=S.kinds.includes("student")?pb.filter(b=>b.kind!=="student").map(b=>`${b.grade} — ${b.subject}`):[];
     return {books:pb,lessons:L.length,fresh,existing:L.length-fresh.length,miss,avg,est:hist&&hist.length>=3,noStu:[...new Set(noStu)]}; };
   const title=()=>[v("st"),v("gr"),v("tk")&&"مسار "+v("tk"),v("tm"),v("sb"),v("pt")].filter(Boolean).join(" — ")||v("cu");
-  const draw=()=>{ const Sc=scope();
+  const draw=()=>{ if(!box.isConnected) return; const Sc=scope();
     box.innerHTML=`<h2>🏭 الإنتاج الجماعي للدروس</h2><p class="small muted">ينتج كل دروس النطاق الذي تختاره في الخلفية حتى الانتهاء، ثم تصل إلى الموجّه التربوي للمراجعة والاعتماد. الدروس المنتجة سابقاً تُتخطى.</p>
      <div class="grid2">${sel("cu","المنهج",TREE.map(n=>n.name),"—")}${sel("st","المرحلة",Sc.cu?Sc.cu.kids.map(n=>n.name):[],"— اختر —")}
       ${sel("gr","الصف",Sc.stg?Sc.stg.kids.map(n=>n.name):[],"كل صفوف المرحلة")}${Sc.trks.length?sel("tk","المسار",Sc.trks.map(n=>trkName(n.name)),"كل المسارات"):""}
@@ -2954,7 +2956,7 @@ async function cpBulk(tax,TREE){
       await sb.from("cur_batches").update({status:"cancelled",updated_at:new Date().toISOString(),finished_at:new Date().toISOString()}).eq("id",t.dataset.cbx);
       const {error}=await sb.from("cur_packages").delete().eq("batch_id",t.dataset.cbx).eq("status","queued"); toast(error?error.message:"أُلغيت الدفعة، وبقيت الدروس المنتجة",!!error); blist(); } });
   box.addEventListener("change",async e=>{ const t=e.target.closest("[data-cbsp]"); if(!t) return; const {error}=await sb.from("cur_batches").update({speed:+t.value,updated_at:new Date().toISOString()}).eq("id",t.dataset.cbsp); toast(error?error.message:"حُدّثت السرعة",!!error); });
-  if(TREE.length===1) S.cu=TREE[0].name; draw(); }
+  if(TREE.length===1) S.cu=TREE[0].name; if(!box.isConnected) return; draw(); }
 async function cpLib(adm){
   const box=$("#cpLib"); if(!box) return; clearTimeout(CP_T); const rev=await cpIsRev();
   let q=sb.from("cur_packages").select("id,lesson_id,mode,status,step,ai_decision,cost,error,created_at,batch_id,cur_lessons(title,book_id,cur_books(title,subject,grade))").order("created_at",{ascending:false}).limit(200);
