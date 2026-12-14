@@ -1360,6 +1360,7 @@ for(const [k,v] of Object.entries({"شكل ظهور المعلم":"Teacher frami
 for(const [k,v] of Object.entries({"الشريحة أثناء كلام المعلم":"Slide while the teacher speaks","تتنحّى يميناً":"Steps aside to the right","(الافتراضي) — تصغر قليلاً فلا يغطي المعلم شيئاً منها، ثم تعود كاملة":"(default) — shrinks slightly so the teacher covers none of it, then returns full screen","كاملة خلفه":"Full behind him","— مثل النموذج؛ قد يغطي المعلم جزءاً من يسار الشريحة":"— like the reference; the teacher may cover part of the slide's left side","تم حفظ شكل الشريحة":"Slide layout saved"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"مشهد المقدمة":"Intro scene","مشهد الختام":"Closing scene","لا توجد مشاهد: اختر لقطة واحدة على الأقل أو المقدمة أو الختام":"No scenes: choose at least one shot, the intro or the closing"})) if(!(k in UI_EN)) UI_EN[k]=v;
 for(const [k,v] of Object.entries({"💾 حفظ البيانات":"💾 Save details","🖼 تغيير ورقة الشخصية":"🖼 Change character sheet","حُفظت بيانات المعلم":"Teacher details saved","جارٍ رفع ورقة الشخصية…":"Uploading character sheet…","رُفعت الصورة الجديدة. هل تريد استخراج الوصف الثابت منها بالذكاء الاصطناعي؟ (استدعاء واحد قصير)":"The new image is uploaded. Extract the fixed description from it with AI? (one short call)","جارٍ استخراج الوصف…":"Extracting description…","حُدّثت ورقة الشخصية والوصف":"Character sheet and description updated","حُدّثت ورقة الشخصية":"Character sheet updated","النوع":"Type","معلمة":"Female teacher"})) if(!(k in UI_EN)) UI_EN[k]=v;
+for(const [k,v] of Object.entries({"تجهيز لقطات المعلم للتشغيل السلس…":"Preparing the teacher clips for smooth playback…"})) if(!(k in UI_EN)) UI_EN[k]=v;
 const UI_RX=[
   [/^تحدّثت المشاهد: (\d+)$/,"Scenes updated: $1"],[/^سيحذف هذا التغيير (\d+) لقطات? منتَجة لم تعد ضمن المشاهد\. متابعة؟$/,"This change removes $1 produced clip(s) that are no longer in the scenes. Continue?"],
   [/^(\d+) (?:لقطة|لقطتان|لقطات)( \+ المقدمة)?( \+ الختام)? = (\d+) (?:مشاهد|مشهد)$/,(m,a,b,c,d)=>`${a} shot(s)${b?" + intro":""}${c?" + closing":""} = ${d} scenes`],
@@ -7774,20 +7775,25 @@ async function vtMeasure(src){ const v=document.createElement("video"); v.muted=
   try{ await new Promise((r,j)=>{ v.onloadeddata=r; v.onerror=()=>j(new Error("تعذّر فتح المقطع")); }); v.currentTime=Math.min(0.6,(v.duration||1)/3); await new Promise(r=>{ v.onseeked=r; setTimeout(r,3000); }); return vtFace(chromaKey()(v)); }
   catch(_){ return null; } finally{ if(src instanceof Blob) URL.revokeObjectURL(u); } }
 // أوضاع ظهور المحاضر: الافتراضي من الخصر إلى أعلى؛ والاحترافي بزوايا إخراجية (واسعة، متوسطة، قريبة)؛ والريلز للمقاس الطولي
-const VT_ANG={ waist:{fw:0.17,cx:0.19,cy:0.30}, wide:{fw:0.062,cx:0.17,cy:0.23}, medium:{fw:0.092,cx:0.168,cy:0.28}, close:{fw:0.13,cx:0.17,cy:0.33}, reel:{fw:0.042,cx:0.24,cy:0.36,bot:0.9} };
+const VT_ANG={ waist:{fw:0.135,cx:0.18,cy:0.34}, wide:{fw:0.062,cx:0.17,cy:0.23}, medium:{fw:0.092,cx:0.168,cy:0.28}, close:{fw:0.13,cx:0.17,cy:0.33}, reel:{fw:0.042,cx:0.24,cy:0.36,bot:0.9} };
 // المشهد الأفقي: الشريحة نفسها بشكلها المعتاد (بلا إطار ولا شريط أدوات)، والمحاضر فوقها في اليسار.
 // o.slide: "aside" = الشريحة تتنحى يميناً أثناء كلام المحاضر ثم تعود كاملة · "full" = الشريحة كاملة خلفه كالنموذج
 function slideBg(ctx,W,H){ const bgc=(VBGS[VS.bg]||VBGS.center)[1]; if(bgc){ ctx.fillStyle=bgc; ctx.fillRect(0,0,W,H); } else { ctx.fillStyle="#fbfcfe"; ctx.fillRect(0,0,W,H); if(VBG.complete&&VBG.naturalWidth) ctx.drawImage(VBG,0,0,W,H); } }
-function drawSlideScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, e=easeIO(clamp01(Math.max(L.pf||0,L.bub||0))), aside=o.slide!=="full";
-  if(aside&&e>0.001){ slideBg(ctx,W,H); const f=1-0.3*e, sw=W*f, sh=H*f; if(o.sc) ctx.drawImage(o.sc,W-sw-W*0.015*e,(H-sh)/2,sw,sh); } else if(o.sc) ctx.drawImage(o.sc,0,0,W,H);
-  let tcx=0.19*W;
-  if(o.clip&&e>0.001){ const cw=o.clip.width||o.clip.videoWidth, ch=o.clip.height||o.clip.videoHeight; if(cw&&ch){ let dx,dy,dw,dh; const N=o.nz, A=VT_ANG[o.ang||"waist"]||VT_ANG.waist; tcx=A.cx*W;
+function drawSlideScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, e=easeIO(clamp01(Math.max(L.pf||0,L.bub||0))), aside=o.slide!=="full", lerp=(a,b,t)=>a+(b-a)*t;
+  // انتقال تلفزيوني: المحاضر ثابت في مكانه لا يتحرك؛ شاشة الشرائح هي التي تصغر لتكشفه وتكبر فوقه لتملأ الشاشة
+  const FR={x:0,y:0,w:W,h:H}, AS={x:W*0.315,y:H*0.15,w:W*0.67,h:H*0.67}, rr=(t)=>({x:lerp(FR.x,AS.x,t),y:lerp(FR.y,AS.y,t),w:lerp(FR.w,AS.w,t),h:lerp(FR.h,AS.h,t)});
+  const card=(R)=>{ if(!o.sc) return; const k=(R.w<W-1)?1:0; ctx.save(); if(k){ ctx.shadowColor="rgba(8,20,45,.28)"; ctx.shadowBlur=H*0.035; ctx.shadowOffsetY=H*0.01; ctx.fillStyle="#fff"; ctx.fillRect(R.x,R.y,R.w,R.h); ctx.shadowColor="transparent"; } ctx.drawImage(o.sc,R.x,R.y,R.w,R.h); ctx.restore(); };
+  let tcx=0.18*W, T=null;
+  if(o.clip&&e>0.001){ const cw=o.clip.width||o.clip.videoWidth, ch=o.clip.height||o.clip.videoHeight; if(cw&&ch){ const N=o.nz, A=VT_ANG[o.ang||"waist"]||VT_ANG.waist; let dx,dy,dw,dh; tcx=A.cx*W;
       if(N&&N.fw>0){ let sc=A.fw*H/(N.fw*ch); const cx=A.cx*W, cy=A.cy*H; const need=(H-cy)/((1-N.fy)*ch); if(sc<need) sc=need; dw=cw*sc; dh=ch*sc; dx=cx-N.fx*dw; dy=cy-N.fy*dh; }
-      else { dh=H*0.97; dw=dh*cw/ch; dx=cw/ch>1.2?0:W*0.19-dw/2; dy=H-dh; }
-      const off=(1-e)*(dx+dw*Math.min(1,(N?N.fx+0.25:0.6))+W*0.02); dx-=off; tcx-=off;
-      ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip(); try{ ctx.drawImage(o.clip,dx,dy,dw,dh); }catch(_){} ctx.restore(); } }
-  // اسم المحاضر: أقصى الأسفل تحت صورته
-  if(L.lower>0.01&&o.name){ const k=L.lower, fs=H*0.042, hh=o.title?fs*2.5:fs*1.7; ctx.save(); ctx.font=`700 ${Math.round(fs)}px Cairo`; const bw=Math.min(W*0.42,Math.max(fs*8,ctx.measureText(o.name).width+fs*2.5)), bx=Math.max(W*0.01,tcx-bw/2), by=H-hh-H*0.025+(1-k)*20;
+      else { dh=H*0.9; dw=dh*cw/ch; dx=cw/ch>1.2?0:W*0.18-dw/2; dy=H-dh; }
+      T=()=>{ ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip(); try{ ctx.drawImage(o.clip,dx,dy,dw,dh); }catch(_){} ctx.restore(); }; } }
+  if(!T||e<=0.001){ card(FR); }
+  else if(aside){ slideBg(ctx,W,H); if(e>=0.999){ card(AS); T(); } else { T(); card(rr(e)); } }
+  else { // كاملة خلفه: تتنحى الشاشة أولاً كاشفةً المحاضر، ثم تتسع خلفه حتى تملأ الإطار (والعكس عند الخروج)
+    const p=0.55; if(e<p){ slideBg(ctx,W,H); T(); card(rr(easeIO(e/p))); } else { slideBg(ctx,W,H); card(rr(1-easeIO((e-p)/(1-p)))); T(); } }
+  // اسم المحاضر: أقصى الأسفل تحت صورته، يظهر ويختفي بالتلاشي
+  if(T&&e>0.9&&L.lower>0.01&&o.name){ const k=L.lower, fs=H*0.042, hh=o.title?fs*2.5:fs*1.7; ctx.save(); ctx.font=`700 ${Math.round(fs)}px Cairo`; const bw=Math.min(W*0.42,Math.max(fs*8,ctx.measureText(o.name).width+fs*2.5)), bx=Math.max(W*0.01,tcx-bw/2), by=H-hh-H*0.025+(1-k)*20;
     ctx.globalAlpha=k; ctx.fillStyle="rgba(11,42,91,.95)"; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,hh,12):ctx.rect(bx,by,bw,hh); ctx.fill(); ctx.fillStyle=B.c2||"#c9a13b"; ctx.fillRect(bx+bw-8,by,8,hh);
     ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.fillText(o.name,bx+bw-22,by+fs*1.2); if(o.title){ ctx.fillStyle="#f3e3b3"; ctx.font=`500 ${Math.round(fs*0.66)}px Cairo`; ctx.fillText(o.title,bx+bw-22,by+fs*2.1); } ctx.restore(); }
   ctx.restore(); }
@@ -7861,8 +7867,9 @@ async function exportPresenter(lesson, file, opts, onP){
   VS=effVS(lesson); const slides=lesson.slides||[]; const W=1280,H=720;
   let subLang=null; if(opts.subs) subLang=await ensureSubs(lesson,onP);
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const ctx=cv.getContext("2d");
-  const FMT=({...fxOf(lesson),...(opts.fx||{})}).fmt||"720", OF=FMT==="720"?null:outFmt(FMT,cv);
-  const sc=document.createElement("canvas"); sc.width=W; sc.height=H; const sctx=sc.getContext("2d");
+  const FMT=({...fxOf(lesson),...(opts.fx||{})}).fmt||"720", HIB=!!(opts.tv&&opts.tv.board&&(FMT==="720"||FMT==="1080")), OF=HIB?outFmt("1080",cv):FMT==="720"?null:outFmt(FMT,cv);
+  // مشهد المعلم الافتراضي الأفقي يُرسم بدقة 1920×1080: الشريحة نفسها تُرسم بمقياس 1.5 فتبقى الحروف حادة
+  const SCK=HIB?1.5:1, sc=document.createElement("canvas"); sc.width=W*SCK; sc.height=H*SCK; const sctx=sc.getContext("2d"); if(SCK!==1) sctx.setTransform(SCK,0,0,SCK,0,0);
   await Promise.all(["700 50px Cairo","400 32px Cairo","500 24px Cairo","800 20px Cairo"].map(f=>document.fonts.load(f).catch(()=>{})));
   const icons={}; for(const k of new Set([...slides.map(s=>s.icon),"bulb"])) if(P[k]) icons[k]=await iconImage(k);
   const loadImg=(src,cors)=>new Promise(r=>{ const im=new Image(); if(cors) im.crossOrigin="anonymous"; im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src; });
@@ -7884,7 +7891,9 @@ async function exportPresenter(lesson, file, opts, onP){
   if(TV){ tvI=Math.max(0,+TV.intro||0); tvO=Math.max(0,+TV.outro||0); tvSegs=Array.isArray(TV.segs)?TV.segs.map(g=>({...g})):[{k:"full",t0:0,d:1e9,c0:0}]; }
   // مشهد السبورة الذكية: لقطة مستقلة لكل ظهور للمعلم (مقدمة، لقطات، ختام)
   let CL=null; if(TV&&TV.multi){ CL=[]; for(const f of TV.files||[]){ const e=document.createElement("video"); e.playsInline=true; e.muted=true; e.preload="auto"; e.src=URL.createObjectURL(f); e.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none"; document.body.append(e); await new Promise(r=>{ e.onloadeddata=r; e.onerror=r; }); CL.push(e); }
-    if(TV.board){ const K0=chromaKey(); for(const e of CL){ try{ e.currentTime=Math.min(0.6,(e.duration||1)/3); await new Promise(r=>{ e.onseeked=r; setTimeout(r,3000); }); e.nz=vtFace(K0(e)); e.currentTime=0; }catch(_){ e.nz=null; } } } }
+    if(TV.board){ const K0=chromaKey(); for(const e of CL){ try{ e.currentTime=Math.min(0.6,(e.duration||1)/3); await new Promise(r=>{ e.onseeked=r; setTimeout(r,3000); }); e.nz=vtFace(K0(e)); }catch(_){ e.nz=null; } } }
+    onP("تجهيز لقطات المعلم للتشغيل السلس…",0);
+    for(const e of CL){ try{ await e.play(); await new Promise(r=>setTimeout(r,250)); e.pause(); e.currentTime=0; await new Promise(r=>{ e.onseeked=r; setTimeout(r,2000); }); if(e.readyState<4) await new Promise(r=>{ e.oncanplaythrough=r; setTimeout(r,4000); }); }catch(_){} } }
   if(TV&&TV.board&&!CL&&clipV&&clipV!==v){ try{ const t0=clipV.currentTime; clipV.currentTime=Math.min(0.6,(clipV.duration||1)/3); await new Promise(r=>{ clipV.onseeked=r; setTimeout(r,3000); }); clipV.nz=vtFace(chromaKey()(clipV)); clipV.currentTime=t0; }catch(_){} }
   const vd=v.duration; if(!isFinite(vd)||vd<3) throw new Error("مدة فيديو المحاضر غير صالحة.");
   onP("مطابقة مدة فيديو المحاضر مع صوت المحاضرة…",0);
@@ -7905,14 +7914,14 @@ async function exportPresenter(lesson, file, opts, onP){
   const BGX=opts.bg&&opts.bg!=="none"?await camBgSafe(opts.bg, opts.bgImg||null):null; const vSrc=()=>BGX?BGX.frame(clipV):clipV;
   const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.42E01E,opus","video/mp4;codecs=avc1,opus","video/mp4;codecs=vp9,opus","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]; const mime=types.find(x=>MediaRecorder.isTypeSupported(x))||"";
   const stream=new MediaStream([...(OF?OF.out:cv).captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-  const rec=new MediaRecorder(stream, mime?{mimeType:mime, videoBitsPerSecond:3_000_000}:undefined); const chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const rec=new MediaRecorder(stream, mime?{mimeType:mime, videoBitsPerSecond:HIB?8_000_000:3_000_000}:undefined); const chunks=[]; rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   const saved={logo:VS.logo, showName:VS.showName}; VS.showName=false;
   const O=fxOf({...lesson, settings:{...(lesson.settings||{}), video:{...((lesson.settings||{}).video||{}), fx:{...fxOf(lesson), ...(opts.fx||{})}}}});
   const ar=isArabicText(slides.map(x=>x.narration||"").join(" ")); const brand=logo||await new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src="./icon-512.png"; });
   const qr=O.intro?await qrImage(lessonLink(lesson)):null; const pauses=O.pause?await ensurePauses(lesson,onP).catch(()=>[]):[]; const PZ=8.5;
   const secIdx={}; let sn=0; slides.forEach((x,q)=>{ if(!q||(x.section||"")!==(slides[q-1].section||"")) secIdx[q]=++sn; });
   const marks=O.prog?slides.map((x,q)=>q&&(x.section||"")!==(slides[q-1].section||"")?x._t0*k/vd:null).filter(x=>x!=null):[];
-  const sprev=document.createElement("canvas"); sprev.width=W; sprev.height=H; let lastJ=-1, trAt=-9, music=null, penDone=new Set(), R0=0; const TLP=[];
+  const sprev=document.createElement("canvas"); sprev.width=sc.width; sprev.height=sc.height; let lastJ=-1, trAt=-9, music=null, penDone=new Set(), R0=0; const TLP=[];
   if(TV&&!TV.master&&tvSegs) tvSegs.forEach(g=>{ if(g.j!=null&&slides[g.j]) g.t0=slides[g.j]._t0*k; });
   const frame=(now,live)=>{ let j=slides.findIndex(s=>now>=s._t0*k&&now<s._t1*k); if(j<0) j=now<=slides[0]._t0*k?0:slides.length-1; const s=slides[j];
     const frac=(now-s._t0*k)/Math.max(0.5,(s._t1-s._t0)*k); const shown=slideShown(s, frac, (s._t1-s._t0)*k);
@@ -7922,16 +7931,17 @@ async function exportPresenter(lesson, file, opts, onP){
     if(!full){ drawSlideCanvas(sctx,W,H,s,j,slides.length,shown,icons,null,vis);
       if(O.prog&&secIdx[j]&&s.section&&now-s._t0*k<2.7) drawSectionBanner(sctx,W,H,(ar?`القسم ${secIdx[j]}: `:`Part ${secIdx[j]}: `)+s.section,now-s._t0*k);
       if(O.prog) drawProgress(sctx,W,H,now/vd,marks);
-      const tp=(performance.now()/1000-trAt)/0.55; if(tp>=0&&tp<1){ const e=easeIO(tp); sctx.save(); if(O.tr==="slide") sctx.drawImage(sprev,W*e,0); else if(O.tr==="zoom"){ sctx.globalAlpha=1-e; const z=1+0.18*e; sctx.drawImage(sprev,W*(1-z)/2,H*(1-z)/2,W*z,H*z); } else { sctx.globalAlpha=1-e; sctx.drawImage(sprev,0,0); } sctx.restore(); } }
+      const tp=(performance.now()/1000-trAt)/0.55; if(tp>=0&&tp<1){ const e=easeIO(tp); sctx.save(); if(O.tr==="slide") sctx.drawImage(sprev,W*e,0,W,H); else if(O.tr==="zoom"){ sctx.globalAlpha=1-e; const z=1+0.18*e; sctx.drawImage(sprev,W*(1-z)/2,H*(1-z)/2,W*z,H*z); } else { sctx.globalAlpha=1-e; sctx.drawImage(sprev,0,0,W,H); } sctx.restore(); } }
     if(O.pen&&s.layout==="solve"&&live){ const T=solveStarts(s), dd=(s._t1-s._t0)*k; T.forEach((v0,q)=>{ const key=j+":"+q; if(!penDone.has(key)&&frac>=v0){ penDone.add(key); const nx=q+1<T.length?T[q+1]:1; schedulePen(ac,dest,ac.currentTime,[[0,Math.max(0.2,Math.min(1.6,(nx-v0)*dd*0.85))]]); } }); }
     if(music){ const sp=live&&!!s.audio; if(sp!==music.sp){ music.sp=sp; music.g.gain.setTargetAtTime(sp?0.035:0.16,ac.currentTime,0.25); } }
     const po={sc,v:vSrc(),s,j,n:slides.length,info,logo,full,live,subLang,cap:subLang?capAt(s,now/k,s._t0,s._t1):"",goal:goalOf(s),head,lang:isArabicText(slides.map(x=>x.narration||"").join(" "))?"ar":"en"};
-    if(TV){ const Lt=tvLayout(now); tvSync(now); if(!Lt.classic){ const tc=OF&&OF.STK?OF.octx:ctx, tw=OF&&OF.STK?OF.OW:W, th=OF&&OF.STK?OF.OH:H;
-        if(TV.board){ const cc=curClip(now), gg=tvSeg(now), ang=TV.style==="pro"?(gg?.k==="intro"?"wide":gg?.k==="outro"?"medium":["medium","close","wide"][Math.max(0,(TV.segs||[]).indexOf((TV.segs||[]).find(x=>x.t0===gg?.t0)))%3]):"waist"; drawBoardScene(tc,tw,th,{sc,s,shown,icon:icons[s.icon],clip:KEY?KEY(cc):cc,nz:cc?.nz||(CL?null:clipV.nz),ang,slide:TV.slide||"aside",L:Lt,name:TV.name||info.name,title:TV.title||"",brand:TV.brandImg||brand,B:TV.board,j,n:slides.length}); if(!(OF&&OF.STK)) OF?.blit(); return; }
+    if(TV){ const Lt=tvLayout(now); tvSync(now); if(!Lt.classic){ const big=OF&&(OF.STK||(HIB&&TV.board)), tc=big?OF.octx:ctx, tw=big?OF.OW:W, th=big?OF.OH:H;
+        if(TV.board){ const cc=curClip(now), gg=tvSeg(now), ang=TV.style==="pro"?(gg?.k==="intro"?"wide":gg?.k==="outro"?"medium":["medium","close","wide"][Math.max(0,(TV.segs||[]).indexOf((TV.segs||[]).find(x=>x.t0===gg?.t0)))%3]):"waist"; drawBoardScene(tc,tw,th,{sc,s,shown,icon:icons[s.icon],clip:(Lt.bub>0.001||Lt.pf>0.001)?(KEY?keyed(cc):cc):null,nz:cc?.nz||(CL?null:clipV.nz),ang,slide:TV.slide||"aside",L:Lt,name:TV.name||info.name,title:TV.title||"",brand:TV.brandImg||brand,B:TV.board,j,n:slides.length}); if(!big) OF?.blit(); return; }
         drawTV(tc,tw,th,{sc,clip:BGX?BGX.frame(clipV):clipV,L:Lt,name:TV.name||info.name,title:TV.title||"",brand,bub:TV.bubble}); if(!(OF&&OF.STK)) OF?.blit(); return; } po.v=BGX?BGX.frame(clipV):clipV; }
     if(OF&&OF.STK) drawPresenterFrame(OF.octx,OF.OW,OF.OH,po); else { drawPresenterFrame(ctx,W,H,po); OF?.blit(); } };
   // مزامنة لقطة المحاضر مع صوت المحاضرة، وحساب مرحلة الإخراج التلفزيوني في كل لحظة
   const tvSeg=now=>tvSegs&&tvSegs.find(g=>now>=g.t0&&now<g.t0+g.d);
+  let kLast=null, kT=-1, kImg=null; const keyed=c=>{ if(!c) return null; if(c!==kLast||c.currentTime!==kT||!kImg){ kImg=KEY(c); kLast=c; kT=c.currentTime; } return kImg; };
   const curClip=now=>{ if(!CL) return clipV; const g=tvSeg(now); if(g) CL.cur=CL[g.ci]||CL[0]; return CL.cur||CL[0]; };
   const tvSync=now=>{ if(!TV||!TV.master) return; if(CL){ const g=tvSeg(now), c=g?(CL[g.ci]||CL[0]):null; CL.forEach(x=>{ if(x!==c&&!x.paused) x.pause(); }); if(c){ const tg=TV.loop?((now-g.t0)%Math.max(1,(c.duration||8)-0.15)):Math.min(now-g.t0,(c.duration||8)-0.05); if(Math.abs(c.currentTime-tg)>0.3){ try{ c.currentTime=Math.max(0,tg); }catch(_){} } if(c.paused&&tg<(c.duration||8)-0.06) c.play().catch(()=>{}); } return; }
     const g=tvSeg(now); if(g){ const tg=TV.loop?((now-g.t0)%Math.max(1,(clipV.duration||8)-0.15)):g.c0+(now-g.t0); if(Math.abs(clipV.currentTime-tg)>0.3){ try{ clipV.currentTime=Math.min(tg,(clipV.duration||tg)-0.05); }catch(_){} } if(clipV.paused) clipV.play().catch(()=>{}); } else if(!clipV.paused) clipV.pause(); };
