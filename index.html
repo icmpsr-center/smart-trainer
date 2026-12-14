@@ -5426,7 +5426,9 @@ function drawSlideCanvas(ctx, W, H, s, i, n, shown, icons, logo, vis){
   let VI=vis&&vis[i]; const imgSlide=s.layout==="image"&&VI;
   if(FX.on&&FX.draw&&vis&&vis.st&&vis.st[i]){ const S=vis.st[i]; VI=S[Math.min(S.length-1,Math.floor(clamp01((FX.frac||0)/0.5)*S.length))]; }
   const R=W-90, iconW=210, textW=imgSlide?W-180:VI?W-90-60-460-40:W-90-90-iconW-40;
-  ctx.fillStyle=C.sec; ctx.font="600 24px Cairo, sans-serif"; ctx.fillText(`${s.section||""} · الشريحة ${i+1} من ${n}`, R, 100);
+  // سطر القسم: لا يدخل منطقة الشعار يساراً؛ إن طال يُكتب في سطرين
+  { const st=`${s.section||""} · الشريحة ${i+1} من ${n}`, mw=R-210; ctx.fillStyle=C.sec; ctx.font="600 24px Cairo, sans-serif";
+    if(ctx.measureText(st).width<=mw) ctx.fillText(st, R, 100); else { ctx.font="600 21px Cairo, sans-serif"; let ls=wrapLines(ctx,st,mw); if(ls.length>2) ls=[ls[0],fitText(ctx,ls.slice(1).join(" "),mw)]; ls.forEach((t,q)=>ctx.fillText(t,R,80+q*27)); } }
   ctx.fillStyle=C.title; ctx.font="700 50px Cairo, sans-serif"; let y=170; if(richOK(s.title)) y=richPaint(ctx,Object.assign(richLayout(ctx,s.title,s.layout==="solve"?W-180:textW).slice(0,2),{rtl:/[\u0600-\u06FF]/.test(s.title),em:50}),R,y,62,C.title); else for(const l of wrapLines(ctx,s.title,s.layout==="solve"?W-180:textW).slice(0,2)){ ctx.fillText(l,R,y); y+=62; }
   ctx.fillStyle="#c9a13b"; ctx.fillRect(R-170,y-30,170,6); y+=24;
   const b=(s.bullets||[]).filter(Boolean);
@@ -7792,6 +7794,8 @@ function drawSlideScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, e=easeIO(clam
   else if(aside){ slideBg(ctx,W,H); if(e>=0.999){ card(AS); T(); } else { T(); card(rr(e)); } }
   else { // كاملة خلفه: تتنحى الشاشة أولاً كاشفةً المحاضر، ثم تتسع خلفه حتى تملأ الإطار (والعكس عند الخروج)
     const p=0.55; if(e<p){ slideBg(ctx,W,H); T(); card(rr(easeIO(e/p))); } else { slideBg(ctx,W,H); card(rr(1-easeIO((e-p)/(1-p)))); T(); } }
+  // شعار الجهة ثابت طوال الفيديو كشعار القنوات التلفزيونية: في الزاوية العليا اليسرى، فوق المحاضر وبعيداً عن رأسه ونص الشريحة
+  if(o.brand){ const d=H*0.13, x=W*0.022, y=H*0.03; ctx.save(); ctx.shadowColor="rgba(11,42,91,.22)"; ctx.shadowBlur=H*0.02; ctx.shadowOffsetY=H*0.005; ctx.beginPath(); ctx.arc(x+d/2,y+d/2,d/2,0,7); ctx.fillStyle="#fff"; ctx.fill(); ctx.shadowColor="transparent"; ctx.beginPath(); ctx.arc(x+d/2,y+d/2,d/2-1,0,7); ctx.clip(); ctx.drawImage(o.brand,x+d*0.04,y+d*0.04,d*0.92,d*0.92); ctx.restore(); }
   // اسم المحاضر: أقصى الأسفل تحت صورته، يظهر ويختفي بالتلاشي
   if(T&&e>0.9&&L.lower>0.01&&o.name){ const k=L.lower, fs=H*0.042, hh=o.title?fs*2.5:fs*1.7; ctx.save(); ctx.font=`700 ${Math.round(fs)}px Cairo`; const bw=Math.min(W*0.42,Math.max(fs*8,ctx.measureText(o.name).width+fs*2.5)), bx=Math.max(W*0.01,tcx-bw/2), by=H-hh-H*0.025+(1-k)*20;
     ctx.globalAlpha=k; ctx.fillStyle="rgba(11,42,91,.95)"; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,hh,12):ctx.rect(bx,by,bw,hh); ctx.fill(); ctx.fillStyle=B.c2||"#c9a13b"; ctx.fillRect(bx+bw-8,by,8,hh);
