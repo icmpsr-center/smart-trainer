@@ -1336,10 +1336,17 @@ const CUR_HELP={
   en:["PowerPoint template: download the default, design yours with four slides (cover, content, image, question) using the markers {العنوان} {المحتوى} {الصورة} {السؤال} {الخيارات} {الصفحة}, then upload it.","Production stages per subject (including original book images) and the supervisors list per subject.","The three prompts are editable and can be restored to the originals."]},
  tv:{ar:["اختر الوضع: «اقتصادي» (المحاضر في المقدمة والختام فقط) أو «مميز» (لقطات قصيرة أثناء الشرح).","عدّل نص المقدمة والختام، ويمكن استخدام {الاسم} {التخصص} {العنوان} {المركز}.","الشرائح بملء الشاشة والمحاضر في فقاعة يحدد المدير شكلها. يظهر ملخص الثواني والتكلفة قبل التأكيد، ويمكن طلب إعادة يوافق عليها المدير."],
   en:["Pick the mode: “Economy” (presenter only in intro and outro) or “Premium” (short shots during the explanation).","Edit the intro and outro text; you can use {الاسم} {التخصص} {العنوان} {المركز}.","Slides fill the screen and the presenter sits in a bubble styled by the admin. A seconds and cost summary appears before you confirm, and you can request a redo for admin approval."]},
+ vt:{ar:["أضف كل معلم باسمه وصورة ورقة شخصيته؛ يستخرج الذكاء الاصطناعي منها وصفاً ثابتاً للملامح والملابس (يمكنك تعديله).","اضغط «📋 نسخ برومبت Flow»، والصقه في Flow مع صورة الورقة كمرجع، وأنتج مقطع 8 ثوانٍ بخلفية خضراء وبلا صوت، ثم ارفعه بزر «⬆ رفع فيديو الأساس». يكفي مقطع واحد لكل معلم يُستخدم في كل الدروس.","هوية السبورة: اسم الجهة وشعارها ولوناها؛ الافتراضي هوية المركز، ويمكن تغييرها في أي وقت."],
+  en:["Add each teacher with a name and a character-sheet image; AI extracts a fixed description of the face and clothes (you can edit it).","Press “📋 Copy Flow prompt”, paste it into Flow with the sheet image as reference, make an 8-second clip on a green background with no sound, then upload it with “⬆ Upload base video”. One clip per teacher is reused in every lesson.","Board identity: organisation name, logo and two colours; the centre identity is the default and can be changed any time."]},
+ vtl:{ar:["اختر المعلم الافتراضي، ثم حدد في «الإخراج التلفزيوني» نص المقدمة والختام واللقطات (3 لقطات تُختار تلقائياً ويمكنك تغييرها).","الصوت موحّد بصوت المحاضرة. «مزامنة حقيقية» تحرّك شفاه المعلم على الصوت نفسه لثواني ظهوره فقط، و«بدون مزامنة» مجانية.","اضغط «تجهيز المعلم الافتراضي» ثم «تأكيد»، وبعد الجاهزية «إنشاء الفيديو»: يظهر المعلم بجانب السبورة في المقدمة واللقطات والختام، وبقية الدرس على السبورة مكبّرة."],
+  en:["Pick the virtual teacher, then set the intro, outro and shots under “TV production” (3 shots are pre-selected and can be changed).","The voice is the single lecture voice. “Real lip-sync” moves the teacher’s lips to that same voice for the seconds they appear only; “No sync” is free.","Press “Prepare virtual teacher”, then “Confirm”, and when ready “Create video”: the teacher stands beside the board in the intro, shots and outro, and the rest of the lesson shows the board zoomed in."]},
  heygen:{ar:["أدخل مفتاح HeyGen بنفسك في الحقل (لا ترسله في أي محادثة)، واضبط الأسعار والمحرك الافتراضي وطول المعاينة وشكل الفقاعة.","الحدود الافتراضية للمحاضرين: الوضع الاقتصادي فقط، Avatar III، و5 دولارات؛ ويمكن استثناء أي محاضر بحدود خاصة.","طلبات الإعادة تظهر هنا للموافقة أو الرفض."],
   en:["Enter the HeyGen key yourself in the field (never send it in a chat), and set prices, default engine, preview length and bubble style.","Default lecturer limits: economy mode only, Avatar III and $5; any lecturer can get custom limits.","Redo requests appear here for approval or rejection."]}};
 const hlp=k=>{ const h=CUR_HELP[k]; if(!h) return ""; const en=UILANG==="en"; return `<details class="hlp" data-notr><summary>ℹ️ ${en?"How to use":"طريقة الاستخدام"}</summary><ul>${(en?h.en:h.ar).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`; };
+for(const [k,v] of Object.entries({"🎓 مشهد السبورة الذكية بمعلم افتراضي":"🎓 Smart-board scene with a virtual teacher","معلم من مكتبة المنصة يقدّم الدرس بجانب السبورة الذكية في المقدمة والختام و3 لقطات، وبقية الدرس على السبورة مكبّرة بصوت موحّد.":"A teacher from the platform library presents beside the smart board in the intro, outro and 3 shots; the rest of the lesson shows the board zoomed in with one voice.","المعلم الافتراضي":"Virtual teacher","حركة الشفاه":"Lip movement","مزامنة حقيقية مع صوت الشرح":"Real lip-sync with the lecture voice","— عبر fal.ai لثواني ظهور المعلم فقط، فتبقى التكلفة قليلة":"— via fal.ai for the teacher’s on-screen seconds only, so the cost stays low","بدون مزامنة (مجاني)":"No sync (free)","— يتحرك المعلم بفيديو الأساس، والشفاه لا تطابق الكلام تماماً":"— the teacher moves with the base video; lips do not exactly match the speech","تجهيز المعلم الافتراضي":"Prepare virtual teacher","تجهيز المعلم الافتراضي (مجاني)":"Prepare virtual teacher (free)","إنشاء المعلم الافتراضي بمزامنة الشفاه":"Create virtual teacher with lip-sync","إعادة الإنشاء":"Re-create","إعادة التجهيز":"Prepare again","المعلمون الافتراضيون والسبورة الذكية":"Virtual teachers and smart board","مكتبة المعلمين، وفيديو الأساس من Flow، وهوية السبورة":"Teacher library, Flow base video and board identity","هوية السبورة الذكية":"Smart-board identity","اسم الجهة على السبورة":"Organisation name on the board","اللون الأساسي":"Primary colour","اللون الثانوي":"Secondary colour","رفع شعار":"Upload logo","شعار المنصة الافتراضي":"Default platform logo","حفظ الهوية":"Save identity","إضافة معلم":"Add teacher","مثال: أ. محمد":"e.g. Mr. Mohammed","معلم":"Male teacher","معلمة":"Female teacher","ورقة الشخصية (كاركتر شيت)":"Character sheet","إضافة واستخراج الوصف":"Add and extract description","الوصف الثابت (للبرومبت)":"Fixed description (for the prompt)","حفظ الوصف":"Save description","إعادة استخراج الوصف":"Re-extract description","📋 نسخ برومبت Flow لفيديو الأساس":"📋 Copy Flow prompt for the base video","⬆ رفع فيديو الأساس":"⬆ Upload base video","✓ فيديو الأساس مرفوع":"✓ Base video uploaded","⚠ بلا فيديو أساس":"⚠ No base video","تأكيد الحذف":"Confirm delete","لا يوجد معلمون بعد. أضف أول معلم بورقة شخصيته.":"No teachers yet. Add the first one with a character sheet.","اكتب اسم المعلم":"Enter the teacher’s name","اختر صورة ورقة الشخصية":"Choose the character-sheet image","أُضيف المعلم":"Teacher added","حُذف المعلم":"Teacher deleted","حُفظ الوصف":"Description saved","حُدّث الوصف":"Description updated","حُفظت هوية السبورة":"Board identity saved","حُفظ فيديو الأساس":"Base video saved","جارٍ رفع فيديو الأساس…":"Uploading base video…","نُسخ البرومبت. الصقه في Flow مع صورة ورقة الشخصية كمرجع":"Prompt copied. Paste it into Flow with the character sheet as reference","اختر معلماً افتراضياً له فيديو أساس":"Choose a virtual teacher that has a base video","اضغط «تجهيز المعلم الافتراضي» أولاً":"Press “Prepare virtual teacher” first","بدأت مزامنة شفاه المعلم الافتراضي":"Virtual-teacher lip-sync started","المعلم الافتراضي جاهز بمزامنة الشفاه":"Virtual teacher is ready with lip-sync","جاهز. اضغط «إنشاء الفيديو» بالأسفل":"Ready. Press “Create video” below","راجع المدة والتكلفة ثم اضغط «تأكيد»":"Review the duration and cost, then press “Confirm”","لم يُرفع فيديو الأساس لهذا المعلم بعد.":"No base video has been uploaded for this teacher yet.","لا يوجد معلمون افتراضيون بعد. يضيفهم مدير المنصة من «إدارة المنصة ← المعلمون الافتراضيون».":"No virtual teachers yet. The admin adds them under “Platform admin → Virtual teachers”.","تُزامَن شفاه المعلم مع صوت المقدمة واللقطات والختام فقط.":"The teacher’s lips are synced to the intro, shots and outro audio only.","يُجهَّز صوت المقدمة واللقطات والختام بصوت المحاضرة، ثم يُدمج المعلم فوق السبورة عند الإخراج.":"The intro, shots and outro audio are prepared in the lecture voice, then the teacher is composited over the board on export.","✓ جاهز (بدون مزامنة) — اضغط «إنشاء الفيديو» بالأسفل.":"✓ Ready (no sync) — press “Create video” below.","⏳ جارٍ مزامنة الشفاه… عادة من دقيقتين إلى 10 دقائق، ويمكنك إغلاق الصفحة والعودة لاحقاً.":"⏳ Lip-syncing… usually 2 to 10 minutes; you can close the page and come back later.","⚠ عُدّل صوت المحاضرة أو نص المقدمة أو اللقطات بعد الإنشاء، فأعد الإنشاء لتطابق الشفاه الصوت.":"⚠ The audio, intro text or shots changed after creation; re-create so the lips match.","تجهيز صوت المقدمة واللقطات والختام…":"Preparing intro, shots and outro audio…","رفع الصوت…":"Uploading audio…","تحميل فيديو المعلم الافتراضي…":"Downloading the virtual-teacher video…","تحميل فيديو المعلم…":"Downloading the teacher video…","أنشئ المعلم الافتراضي بمزامنة الشفاه أولاً، وانتظر حتى يجهز":"Create the virtual teacher with lip-sync first and wait until it is ready","عُدّل الصوت أو اللقطات بعد الإنشاء. أعد إنشاء المعلم الافتراضي أولاً":"The audio or shots changed after creation. Re-create the virtual teacher first"})) if(!(k in UI_EN)) UI_EN[k]=v;
 const UI_RX=[
+  [/^تأكيد — ظهور المعلم (.+) · (مجاني|التكلفة التقديرية ≈ (.+)\$)$/,(m,a,b,c)=>`Confirm — teacher on screen ${a} · ${c?`estimated cost ≈ ${c}$`:"free"}`],
+  [/^✓ المعلم الافتراضي جاهز بمزامنة الشفاه(.*) — اضغط «إنشاء الفيديو» بالأسفل\.$/,"✓ Virtual teacher ready with lip-sync$1 — press “Create video” below."],
   [/^بدأت إعادة قراءة الرموز في ([\d,٬]+) صفحة في الخلفية$/,"Re-reading symbols on $1 pages in the background"],
   [/^🔣 إعادة قراءة الرموز: ([\d,٬]+) من ([\d,٬]+) صفحة( · تعذّر مؤقتاً، ويُعاد تلقائياً)?$/,(m,a,b,e)=>`🔣 Re-reading symbols: ${a} of ${b} pages${e?" · temporarily failed, retrying automatically":""}`],
   [/^أضافها الذكاء الاصطناعي تلقائياً من الكتب \(([\d,٬]+)\)$/,"Added automatically by AI from the books ($1)"],
@@ -4063,6 +4070,56 @@ async function avatarCall(action,payload={},raw=false){ const r=await fetch(SB_U
   if(raw){ if(!r.ok){ let m=""; try{ m=(await r.json()).error; }catch{} throw new Error(m||"تعذّر تحميل فيديو المحاضر ("+r.status+")"); } return r; }
   let d; try{ d=await r.json(); }catch{ throw new Error("تعذّر الاتصال بخادم فيديو المحاضر (رمز "+r.status+")"); } if(!r.ok||d.error) throw new Error(d.error||("خطأ "+r.status)); return d; }
 let HGCFG=null; const hgConfig=async(force,lid)=>{ if(!HGCFG||force) HGCFG=await avatarCall("config",lid?{lesson_id:lid}:{}); return HGCFG; };
+// ===== إدارة المنصة: المعلمون الافتراضيون وهوية السبورة الذكية =====
+async function adminVt(){
+  const m=$("#main"); if(!m||m.querySelector("#adVt")) return;
+  m.insertAdjacentHTML("beforeend",`<details class="card fold" id="adVt"><summary class="foldh"><span><b class="row" style="gap:8px">${ico("video")}المعلمون الافتراضيون والسبورة الذكية</b><small class="muted">مكتبة المعلمين، وفيديو الأساس من Flow، وهوية السبورة</small></span></summary>
+   <div class="stack" style="gap:12px;margin-top:10px">${hlp("vt")}
+    <div class="stack" style="gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px"><b>هوية السبورة الذكية</b>
+     <div class="grid2"><label class="small">اسم الجهة على السبورة<input id="vtBN"></label><div class="row" style="gap:8px;align-items:flex-end"><label class="small">اللون الأساسي<input type="color" id="vtC1" style="width:64px;height:38px;padding:2px"></label><label class="small">اللون الثانوي<input type="color" id="vtC2" style="width:64px;height:38px;padding:2px"></label></div></div>
+     <div class="row" style="gap:10px;align-items:center"><img id="vtLogoI" alt="" style="width:56px;height:56px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff"><label class="btn sm ghost" style="cursor:pointer">رفع شعار<input type="file" id="vtLogoF" accept="image/*" hidden></label><button class="btn sm ghost" type="button" id="vtLogoX">شعار المنصة الافتراضي</button></div>
+     <div><button class="btn sm" type="button" id="vtBS">حفظ الهوية</button></div></div>
+    <div class="stack" style="gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px"><b>إضافة معلم</b>
+     <div class="grid2"><label class="small">الاسم<input id="vtNm" placeholder="مثال: أ. محمد"></label><label class="small">النوع<select id="vtG"><option value="m">معلم</option><option value="f">معلمة</option></select></label></div>
+     <label class="small">ورقة الشخصية (كاركتر شيت)<input type="file" id="vtSh" accept="image/*"></label>
+     <div><button class="btn sm" type="button" id="vtAdd">إضافة واستخراج الوصف</button></div></div>
+    <div class="list" id="vtL"><span class="small muted">جارٍ التحميل…</span></div></div></details>`);
+  const B=await boardBrand(true); let logo=B.logo||"";
+  const fillB=()=>{ $("#vtBN").value=B.name||""; $("#vtC1").value=B.c1||"#0b2a5b"; $("#vtC2").value=B.c2||"#c9a13b"; $("#vtLogoI").src=logo||"./icon-512.png"; }; fillB();
+  const up=async(f,nm,type)=>{ const uid=(await sb.auth.getUser()).data.user.id; const ext=(f.name?.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin"; const path=`${uid}/vt/${nm}-${Date.now()}.${ext}`;
+    const r=await sb.storage.from("audio").upload(path,f,{contentType:type||f.type||"application/octet-stream",upsert:true}); if(r.error) throw r.error; return sb.storage.from("audio").getPublicUrl(path).data.publicUrl; };
+  $("#vtLogoF").onchange=async e=>{ const f=e.target.files?.[0]; if(!f) return; try{ logo=await up(f,"logo"); $("#vtLogoI").src=logo; toast("رُفع الشعار؛ اضغط «حفظ الهوية»"); }catch(err){ toast(err.message,true); } e.target.value=""; };
+  $("#vtLogoX").onclick=()=>{ logo=""; $("#vtLogoI").src="./icon-512.png"; };
+  $("#vtBS").onclick=async()=>{ const v={name:$("#vtBN").value.trim(),c1:$("#vtC1").value,c2:$("#vtC2").value,logo}; const {error}=await sb.from("app_settings").upsert({key:"board_brand",value:v,updated_at:new Date().toISOString()}); if(error) return toast(error.message,true); BRAND=null; toast("حُفظت هوية السبورة"); };
+  const toData=f=>new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1600/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL("image/jpeg",0.88)); }; im.onerror=()=>no(new Error("تعذّرت قراءة الصورة")); im.src=URL.createObjectURL(f); });
+  // وصف ثابت بالإنجليزية من ورقة الشخصية، يُستخدم في برومبت Flow حتى تبقى الملامح والملابس واحدة في كل اللقطات
+  const describe=async url=>{ const {text}=await ai("chat",{quality:1,maxTokens:900,temperature:0.2,messages:[{role:"user",content:[{type:"text",text:"This is a character sheet of a virtual teacher. Write ONE English paragraph (80-120 words) that precisely describes the person for a video generator so the same person can be reproduced: apparent age, gender, face shape, skin tone, hair (color, length, style), facial hair, eyebrows, eyes, glasses if any, head covering if any (color, style), exact clothing (colors, cut, shirt, tie, jacket, skirt or trousers), accessories (badge, watch, lanyard). Do not mention logos, text, names or the sheet layout. Output only the paragraph."},{type:"image_url",image_url:{url}}]}]}); return String(text||"").trim(); };
+  const draw=async()=>{ const L=await vtList(true); const box=$("#vtL");
+    box.innerHTML=L.length?L.map(t=>`<div class="item" style="display:block" data-vt="${t.id}"><div class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap">
+      ${t.sheet_url?`<img src="${esc(t.sheet_url)}" alt="" style="width:96px;height:64px;object-fit:cover;border-radius:8px;flex:none">`:""}
+      <div class="stack" style="gap:4px;flex:1;min-width:0"><b>${esc(t.name)}</b> <span class="small muted">${t.gender==="f"?"معلمة":"معلم"} · ${t.base_url?"✓ فيديو الأساس مرفوع":"⚠ بلا فيديو أساس"}</span>
+       <label class="small">الوصف الثابت (للبرومبت)<textarea data-vd rows="3" dir="ltr">${esc(t.descr||"")}</textarea></label>
+       <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ghost" type="button" data-vs>حفظ الوصف</button><button class="btn sm ghost" type="button" data-vr>إعادة استخراج الوصف</button>
+        <button class="btn sm" type="button" data-vp="base">📋 نسخ برومبت Flow لفيديو الأساس</button>
+        <label class="btn sm ghost" style="cursor:pointer">⬆ رفع فيديو الأساس<input type="file" data-vb accept="video/*" hidden></label>
+        <button class="btn sm ghost" type="button" data-vx>حذف</button></div>
+       ${t.base_url?`<video src="${esc(t.base_url)}" muted playsinline loop controls style="width:220px;max-width:100%;border-radius:10px;background:#0b2a5b"></video>`:""}</div></div></div>`).join(""):`<span class="small muted">لا يوجد معلمون بعد. أضف أول معلم بورقة شخصيته.</span>`; };
+  await draw();
+  $("#vtAdd").onclick=async e=>{ const b=e.currentTarget, nm=$("#vtNm").value.trim(), f=$("#vtSh").files?.[0]; if(!nm) return toast("اكتب اسم المعلم",true); if(!f) return toast("اختر صورة ورقة الشخصية",true);
+    busy(b,true,"رفع ورقة الشخصية…"); try{ const url=await up(f,"sheet"); b.textContent="استخراج الوصف بالذكاء الاصطناعي…"; let d=""; try{ d=await describe(await toData(f)); }catch(err){ toast("أُضيف المعلم، وتعذّر استخراج الوصف تلقائياً: "+err.message,true); }
+      const {error}=await sb.from("vteachers").insert({name:nm,gender:$("#vtG").value,sheet_url:url,descr:d}); if(error) throw error; $("#vtNm").value=""; $("#vtSh").value=""; toast("أُضيف المعلم"); await draw(); }
+    catch(err){ toast(err.message,true); } busy(b,false); };
+  $("#vtL").onclick=async e=>{ const it=e.target.closest("[data-vt]"); if(!it) return; const id=it.dataset.vt, t=(VTS||[]).find(x=>x.id===id); if(!t) return; const b=e.target.closest("button");
+    if(e.target.closest("[data-vs]")){ const {error}=await sb.from("vteachers").update({descr:it.querySelector("[data-vd]").value.trim(),updated_at:new Date().toISOString()}).eq("id",id); if(error) return toast(error.message,true); toast("حُفظ الوصف"); VTS=null; return; }
+    if(e.target.closest("[data-vr]")){ if(!t.sheet_url) return; busy(b,true,"جارٍ الاستخراج…"); try{ const blob=await (await fetch(t.sheet_url)).blob(); const d=await describe(await toData(blob)); it.querySelector("[data-vd]").value=d; await sb.from("vteachers").update({descr:d,updated_at:new Date().toISOString()}).eq("id",id); VTS=null; toast("حُدّث الوصف"); }catch(err){ toast(err.message,true); } busy(b,false); return; }
+    if(e.target.closest("[data-vp]")){ const txt=vtPrompt({...t,descr:it.querySelector("[data-vd]").value.trim()},"base"); try{ await navigator.clipboard.writeText(txt); toast("نُسخ البرومبت. الصقه في Flow مع صورة ورقة الشخصية كمرجع"); }catch(_){ prompt("انسخ البرومبت",txt); } return; }
+    if(e.target.closest("[data-vx]")){ if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textContent="تأكيد الحذف"; return; } const {error}=await sb.from("vteachers").update({active:false}).eq("id",id); if(error) return toast(error.message,true); toast("حُذف المعلم"); await draw(); } };
+  $("#vtL").onchange=async e=>{ const inp=e.target.closest("[data-vb]"); if(!inp) return; const id=inp.closest("[data-vt]").dataset.vt, f=inp.files?.[0]; if(!f) return;
+    try{ toast("جارٍ رفع فيديو الأساس…"); const d=await new Promise(ok=>{ const v=document.createElement("video"); v.preload="metadata"; v.onloadedmetadata=()=>{ ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror=()=>ok(0); v.src=URL.createObjectURL(f); });
+      if(d&&d<3) throw new Error("فيديو الأساس قصير جداً (أقل من 3 ثوانٍ)"); if(f.size>50*1024*1024) throw new Error("حجم الفيديو أكبر من 50 ميغابايت؛ نزّله من Flow بجودة 720p");
+      const url=await up(f,"base",f.type||"video/mp4"); const {error}=await sb.from("vteachers").update({base_url:url,updated_at:new Date().toISOString()}).eq("id",id); if(error) throw error; toast("حُفظ فيديو الأساس"); await draw(); }
+    catch(err){ toast(err.message,true); } inp.value=""; };
+}
 async function adminHeygen(){
   const m=$("#main"); if(!m||m.querySelector("#adHg")) return;
   m.insertAdjacentHTML("beforeend",`<details class="card fold" id="adHg"><summary class="foldh"><span><b class="row" style="gap:8px">${ico("video")}فيديو المحاضر (HeyGen)</b><small class="muted">ربط HeyGen API لإنشاء فيديو المحاضر المتحدث تلقائياً من صورته وصوت المحاضرة</small></span><span class="uchev" aria-hidden="true"></span></summary><div class="stack" id="adHgB" style="margin-top:12px"><p class="small muted">جارٍ التحميل…</p></div></details>`);
@@ -7400,6 +7457,80 @@ function alMatch(slides,segs,vd){ const T=[]; segs.forEach(g=>{ const ws=alW(g.t
 async function vidAlign(file,slides,vd,lang,onP){ onP("قراءة صوت فيديو المحاضر…",0); const f32=await vlDecode(file); const cuts=vlCuts(f32), segs=[];
   for(let k=0;k<cuts.length-1;k++){ onP(`تفريغ كلام الفيديو لمزامنة الشرائح ${k+1} من ${cuts.length-1}…`, k/(cuts.length-1)); const sg=await trChunk(vlWav(f32.subarray(cuts[k],cuts[k+1])), lang); const off=cuts[k]/VL_RATE; sg.forEach(x=>segs.push({a:off+x.a, b:off+(x.b||x.a), t:x.t})); }
   return alMatch(slides,segs,vd); }
+// ===== مشهد السبورة الذكية بمعلم افتراضي: مكتبة المعلمين، برومبتات Flow، إزالة الخلفية الخضراء، ورسم السبورة =====
+let VTS=null; const vtList=async force=>{ if(!VTS||force){ const {data}=await sb.from("vteachers").select("*").eq("active",true).order("created_at"); VTS=data||[]; } return VTS; };
+const BRAND_DEF={name:"المركز الدولي للدراسات والأبحاث الطبية والصيدلانية",logo:"",c1:"#0b2a5b",c2:"#c9a13b"};
+let BRAND=null; const boardBrand=async force=>{ if(!BRAND||force){ const {data}=await sb.from("app_settings").select("value").eq("key","board_brand").maybeSingle(); BRAND={...BRAND_DEF,...(data?.value||{})}; } return BRAND; };
+// برومبت Flow لفيديو أساس المعلم: خلفية خضراء صافية بلا صوت، والملامح من ورقة الشخصية
+const VT_ACT={base:"talking naturally to the camera as if explaining a lesson, calm open-hand gestures, from time to time turning slightly and gesturing with the right hand toward the right side of the frame as if showing something on a board",
+  intro:"a warm welcoming gesture with an open hand and a friendly smile, then talking to the camera",point:"turning slightly and pointing with the right hand to the right side of the frame as if showing something on a board, then looking back at the camera while talking",
+  outro:"concluding with a friendly nod and a small wave goodbye, smiling"};
+const vtPrompt=(t,k="base")=>`8-second video, 16:9, 1080p, photorealistic. ${String(t?.descr||t?.name||"").trim()}
+Framing: medium-full shot from the knees up; the person stands in the left third of the frame, facing the camera, body angled slightly to the right; leave the right two thirds empty.
+Action: ${VT_ACT[k]||VT_ACT.base}. The mouth moves naturally as if speaking, with relaxed natural facial expressions.
+Audio: completely silent — no speech, no music, no sound effects.
+Camera: static locked-off tripod, no zoom, no pan, no cuts.
+Background: solid flat pure chroma-key green (#00FF00), evenly lit, no shadows on the background, no floor, no props.
+Lighting: soft even studio light on the person, sharp clean edges, no motion blur. No text, no logos, no subtitles, no watermark.
+Keep exactly the same face, hair, glasses, clothes and colors as in the reference character sheet.`;
+// إزالة الخلفية الخضراء (أو أي خلفية صافية) من فيديو المعلم إطاراً بإطار، مع إزالة انعكاس اللون الأخضر على الأطراف
+function chromaKey(){ const c=document.createElement("canvas"), x=c.getContext("2d",{willReadFrequently:true}); let K=null;
+  const cbcr=(R,G,B)=>[-0.168736*R-0.331264*G+0.5*B, 0.5*R-0.418688*G-0.081312*B];
+  return (v,H0=540)=>{ const vw=v?.videoWidth||0, vh=v?.videoHeight||0; if(!vw||!vh) return null; const h=Math.min(H0,vh), w=Math.round(vw*h/vh);
+    if(c.width!==w||c.height!==h){ c.width=w; c.height=h; K=null; } x.drawImage(v,0,0,w,h); const im=x.getImageData(0,0,w,h), d=im.data;
+    if(!K){ let r=0,g=0,b=0,n=0; for(const [px,py] of [[3,3],[w-4,3],[3,Math.round(h*0.35)],[w-4,Math.round(h*0.35)],[Math.round(w*0.97),Math.round(h*0.6)]]){ const i=(py*w+px)*4; r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; } r/=n; g/=n; b/=n; const [cb,cr]=cbcr(r,g,b); K={cb,cr,green:g>r+20&&g>b+20,blue:b>r+20&&b>g+10}; }
+    for(let i=0;i<d.length;i+=4){ const R=d[i],G=d[i+1],B=d[i+2], [cb,cr]=cbcr(R,G,B), dist=Math.hypot(cb-K.cb,cr-K.cr);
+      const a=dist<26?0:dist>58?255:Math.round((dist-26)/32*255); d[i+3]=a;
+      if(a>0&&a<255||a===255&&dist<80){ if(K.green){ const m=Math.max(R,B); if(G>m) d[i+1]=m+(G-m)*0.2; } else if(K.blue){ const m=Math.max(R,G); if(B>m) d[i+2]=m+(B-m)*0.2; } } }
+    x.putImageData(im,0,0); return c; }; }
+// إطار السبورة الذكية: شريط أدوات جانبي، وشاشة المحتوى، وشريط سفلي (تكبير، صفحات، ألوان) بهوية الجهة
+function drawBoardFrame(ctx,R,o){ const {x,y,w,h}=R, B=o.B||BRAND_DEF; const rr=(a,b,c,d,r)=>{ ctx.beginPath(); ctx.roundRect?ctx.roundRect(a,b,c,d,r):ctx.rect(a,b,c,d); };
+  ctx.save(); ctx.shadowColor="rgba(8,20,45,.35)"; ctx.shadowBlur=30; ctx.shadowOffsetY=10; rr(x,y,w,h,Math.max(10,w*0.016)); ctx.fillStyle="#1b2232"; ctx.fill(); ctx.restore();
+  const p=Math.max(6,w*0.008), ix=x+p, iy=y+p, iw=w-2*p, ih=h-2*p, sw=Math.max(34,iw*0.046);
+  ctx.save(); rr(ix,iy,iw,ih,Math.max(6,w*0.01)); ctx.clip(); ctx.fillStyle="#fff"; ctx.fillRect(ix,iy,iw,ih);
+  // الشاشة: الشريحة بملء المساحة
+  const sx=ix+sw, swd=iw-sw; if(o.sc){ const k=Math.max(swd/o.sc.width, ih/o.sc.height), cw=swd/k, ch=ih/k; try{ ctx.drawImage(o.sc,(o.sc.width-cw)/2,(o.sc.height-ch)/2,cw,ch,sx,iy,swd,ih); }catch(_){} }
+  // الشريط الجانبي
+  ctx.fillStyle=B.c1||"#0b2a5b"; ctx.fillRect(ix,iy,sw,ih); ctx.fillStyle="rgba(255,255,255,.08)"; ctx.fillRect(ix+sw-2,iy,2,ih);
+  const ic=sw*0.42, cx=ix+sw/2; ctx.strokeStyle="#fff"; ctx.fillStyle="#fff"; ctx.lineWidth=Math.max(1.6,sw*0.05); ctx.lineCap="round"; ctx.lineJoin="round";
+  const tools=["menu","pointer","pen","eraser","rect","text","trash"]; tools.forEach((t,q)=>{ const cy=iy+sw*0.9+q*sw*1.15; if(cy>iy+ih-sw*0.5) return;
+    if(t==="pointer"){ ctx.save(); ctx.fillStyle="#2f6fe0"; rr(cx-sw*0.36,cy-sw*0.36,sw*0.72,sw*0.72,sw*0.14); ctx.fill(); ctx.restore(); }
+    ctx.beginPath(); const s=ic/2;
+    if(t==="menu"){ for(const d of [-0.6,0,0.6]){ ctx.moveTo(cx-s,cy+d*s); ctx.lineTo(cx+s,cy+d*s); } }
+    else if(t==="pointer"){ ctx.moveTo(cx-s*0.6,cy-s); ctx.lineTo(cx-s*0.6,cy+s*0.7); ctx.lineTo(cx-s*0.1,cy+s*0.25); ctx.lineTo(cx+s*0.6,cy+s*0.25); ctx.closePath(); ctx.fill(); }
+    else if(t==="pen"){ ctx.moveTo(cx-s,cy+s); ctx.lineTo(cx-s*0.7,cy+s*0.2); ctx.lineTo(cx+s*0.5,cy-s); ctx.lineTo(cx+s,cy-s*0.5); ctx.lineTo(cx-s*0.2,cy+s*0.7); ctx.closePath(); }
+    else if(t==="eraser"){ ctx.moveTo(cx-s,cy+s*0.3); ctx.lineTo(cx-s*0.1,cy-s*0.7); ctx.lineTo(cx+s,cy+s*0.2); ctx.lineTo(cx+s*0.2,cy+s); ctx.lineTo(cx-s*0.4,cy+s); ctx.closePath(); }
+    else if(t==="rect"){ ctx.rect(cx-s,cy-s*0.7,2*s,1.4*s); }
+    else if(t==="text"){ ctx.moveTo(cx-s,cy-s); ctx.lineTo(cx+s,cy-s); ctx.moveTo(cx,cy-s); ctx.lineTo(cx,cy+s); }
+    else if(t==="trash"){ ctx.moveTo(cx-s,cy-s*0.6); ctx.lineTo(cx+s,cy-s*0.6); ctx.moveTo(cx-s*0.7,cy-s*0.6); ctx.lineTo(cx-s*0.5,cy+s); ctx.lineTo(cx+s*0.5,cy+s); ctx.lineTo(cx+s*0.7,cy-s*0.6); ctx.moveTo(cx-s*0.3,cy-s); ctx.lineTo(cx+s*0.3,cy-s); }
+    ctx.stroke(); });
+  // الشريط السفلي
+  const bh=Math.max(26,ih*0.075), bw=Math.min(swd*0.74,bh*15), bx=sx+(swd-bw)/2, by=iy+ih-bh-ih*0.035;
+  ctx.save(); ctx.shadowColor="rgba(0,0,0,.18)"; ctx.shadowBlur=12; rr(bx,by,bw,bh,bh/2); ctx.fillStyle="rgba(255,255,255,.97)"; ctx.fill(); ctx.restore();
+  ctx.strokeStyle="#2b3a55"; ctx.fillStyle="#2b3a55"; ctx.lineWidth=Math.max(1.4,bh*0.06); const u=bh*0.22, by0=by+bh/2; let px=bx+bh*0.7;
+  ctx.strokeRect(px-u,by0-u,2*u,2*u); px+=bh*0.95; ctx.beginPath(); ctx.moveTo(px+u*0.5,by0-u); ctx.lineTo(px-u*0.5,by0); ctx.lineTo(px+u*0.5,by0+u); ctx.stroke(); px+=bh*0.9;
+  ctx.font=`600 ${Math.round(bh*0.36)}px Cairo, Tahoma, sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="ltr"; ctx.fillText(`${(o.j||0)+1}/${o.n||1}`,px+bh*0.2,by0); px+=bh*1.1;
+  ctx.beginPath(); ctx.moveTo(px-u*0.5,by0-u); ctx.lineTo(px+u*0.5,by0); ctx.lineTo(px-u*0.5,by0+u); ctx.stroke(); px+=bh*1.2;
+  ctx.beginPath(); ctx.arc(px,by0,u*0.8,0,7); ctx.moveTo(px+u*0.6,by0+u*0.6); ctx.lineTo(px+u*1.2,by0+u*1.2); ctx.moveTo(px-u*0.4,by0); ctx.lineTo(px+u*0.4,by0); ctx.moveTo(px,by0-u*0.4); ctx.lineTo(px,by0+u*0.4); ctx.stroke(); px+=bh*1.05;
+  ctx.fillText("100%",px+bh*0.15,by0); px+=bh*1.15; ctx.beginPath(); ctx.arc(px,by0,u*0.8,0,7); ctx.moveTo(px+u*0.6,by0+u*0.6); ctx.lineTo(px+u*1.2,by0+u*1.2); ctx.moveTo(px-u*0.4,by0); ctx.lineTo(px+u*0.4,by0); ctx.stroke();
+  const cols=[B.c1||"#0b2a5b","#d63a3a","#1f9d55","#2f6fe0"]; let qx=bx+bw-bh*0.7; for(const c of cols){ ctx.beginPath(); ctx.arc(qx,by0,u*0.95,0,7); ctx.fillStyle=c; ctx.fill(); if(c===cols[0]){ ctx.lineWidth=2; ctx.strokeStyle="#9fb3d1"; ctx.beginPath(); ctx.arc(qx,by0,u*1.3,0,7); ctx.stroke(); } qx-=bh*0.85; }
+  ctx.restore(); }
+// المشهد كاملاً: خلفية الاستوديو، والسبورة (مكبّرة، أو بجانب المعلم)، والمعلم بعد إزالة الخلفية، واسمه في المقدمة
+function drawBoardScene(ctx,W,H,o){ const L=o.L, B=o.B||BRAND_DEF, lerp=(a,b,t)=>a+(b-a)*t; ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#eef4fc"); g.addColorStop(1,"#dfe9f7"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.globalAlpha=0.9; ctx.fillStyle=B.c1||"#0b2a5b"; ctx.beginPath(); ctx.moveTo(0,H); ctx.lineTo(0,H*0.9); ctx.bezierCurveTo(W*0.3,H*0.84,W*0.65,H*0.98,W,H*0.88); ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=B.c2||"#c9a13b"; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,H*0.885); ctx.bezierCurveTo(W*0.3,H*0.825,W*0.65,H*0.965,W,H*0.865); ctx.stroke(); ctx.restore();
+  const e=easeIO(clamp01(Math.max(L.pf||0,L.bub||0)));
+  const Z={x:W*0.025,y:H*0.035,w:W*0.95,h:H*0.93}, T={x:W*0.355,y:H*0.13,w:W*0.62,h:H*0.66};
+  const R={x:lerp(Z.x,T.x,e),y:lerp(Z.y,T.y,e),w:lerp(Z.w,T.w,e),h:lerp(Z.h,T.h,e)};
+  if(o.brand&&e>0.02){ ctx.save(); ctx.globalAlpha=e; const s=H*0.1; ctx.drawImage(o.brand,W-s-W*0.025,H*0.018,s,s); ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle=B.c1||"#0b2a5b"; ctx.font=`700 ${Math.round(H*0.026)}px Cairo`; ctx.fillText(B.name||"",W-s-W*0.04,H*0.075); ctx.restore(); }
+  drawBoardFrame(ctx,R,o);
+  if(o.clip&&e>0.01){ const cw=o.clip.width||o.clip.videoWidth, ch=o.clip.height||o.clip.videoHeight; if(cw&&ch){ const th=H*0.97, tw=th*cw/ch, tx=(cw/ch>1.2?0:W*0.185-tw/2)-(1-e)*W*0.12;
+    ctx.save(); ctx.globalAlpha=e; try{ ctx.drawImage(o.clip,tx,H-th,tw,th); }catch(_){} ctx.restore(); } }
+  if(L.lower>0.01&&o.name){ const k=L.lower, bw=Math.min(W*0.4,Math.max(360,o.name.length*24+110)), bx=W*0.36+(1-k)*60, by=H*0.805, hh=o.title?100:66;
+    ctx.save(); ctx.globalAlpha=k; ctx.fillStyle="rgba(11,42,91,.9)"; ctx.beginPath(); ctx.roundRect?ctx.roundRect(bx,by,bw,hh,14):ctx.rect(bx,by,bw,hh); ctx.fill(); ctx.fillStyle=B.c2||"#c9a13b"; ctx.fillRect(bx,by,8,hh);
+    ctx.direction="rtl"; ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font="700 36px Cairo"; ctx.fillText(o.name,bx+bw-24,by+46); if(o.title){ ctx.fillStyle="#f3e3b3"; ctx.font="500 24px Cairo"; ctx.fillText(o.title,bx+bw-24,by+84); } ctx.restore(); }
+  ctx.restore(); }
 async function exportPresenter(lesson, file, opts, onP){
   if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("المتصفح لا يدعم تسجيل الفيديو. استخدم Chrome أو Edge على الكمبيوتر.");
   VS=effVS(lesson); const slides=lesson.slides||[]; const W=1280,H=720;
@@ -7421,6 +7552,8 @@ async function exportPresenter(lesson, file, opts, onP){
   await new Promise((res,rej)=>{ v.onloadedmetadata=res; v.onerror=()=>rej(new Error("تعذّر قراءة ملف فيديو المحاضر. استخدم ملف MP4.")); });
   // الإخراج التلفزيوني: مقدمة وختام بالمحاضر، ولقطات قصيرة (الوضع الاقتصادي)؛ صوت المقدمة + المحاضرة + الختام هو المرجع الزمني
   const TV=opts.tv||null; const clipV=v; let tvI=0, tvO=0, tvSegs=null;
+  // مشهد السبورة الذكية: المعلم الافتراضي بعد إزالة خلفيته الخضراء، وشعار الجهة
+  const KEY=TV&&TV.board&&TV.key!==false?chromaKey():null; if(TV&&TV.board&&TV.board.logo) TV.brandImg=await loadImg(TV.board.logo,true);
   if(TV&&TV.master){ onP("تحميل صوت المقدمة والمحاضرة والختام…",0); const mb=await (await fetch(TV.master)).blob(); const ma=document.createElement("audio"); ma.preload="auto"; ma.src=URL.createObjectURL(mb); document.body.append(ma);
     await new Promise((res,rej)=>{ ma.onloadedmetadata=res; ma.onerror=()=>rej(new Error("تعذّر تحميل صوت المحاضرة للإخراج التلفزيوني")); }); clipV.muted=true; v=ma; }
   if(TV){ tvI=Math.max(0,+TV.intro||0); tvO=Math.max(0,+TV.outro||0); tvSegs=Array.isArray(TV.segs)?TV.segs.map(g=>({...g})):[{k:"full",t0:0,d:1e9,c0:0}]; }
@@ -7461,11 +7594,13 @@ async function exportPresenter(lesson, file, opts, onP){
     if(O.pen&&s.layout==="solve"&&live){ const T=solveStarts(s), dd=(s._t1-s._t0)*k; T.forEach((v0,q)=>{ const key=j+":"+q; if(!penDone.has(key)&&frac>=v0){ penDone.add(key); const nx=q+1<T.length?T[q+1]:1; schedulePen(ac,dest,ac.currentTime,[[0,Math.max(0.2,Math.min(1.6,(nx-v0)*dd*0.85))]]); } }); }
     if(music){ const sp=live&&!!s.audio; if(sp!==music.sp){ music.sp=sp; music.g.gain.setTargetAtTime(sp?0.035:0.16,ac.currentTime,0.25); } }
     const po={sc,v:vSrc(),s,j,n:slides.length,info,logo,full,live,subLang,cap:subLang?capAt(s,now/k,s._t0,s._t1):"",goal:goalOf(s),head,lang:isArabicText(slides.map(x=>x.narration||"").join(" "))?"ar":"en"};
-    if(TV){ const Lt=tvLayout(now); tvSync(now); if(!Lt.classic){ const tc=OF&&OF.STK?OF.octx:ctx, tw=OF&&OF.STK?OF.OW:W, th=OF&&OF.STK?OF.OH:H; drawTV(tc,tw,th,{sc,clip:BGX?BGX.frame(clipV):clipV,L:Lt,name:TV.name||info.name,title:TV.title||"",brand,bub:TV.bubble}); if(!(OF&&OF.STK)) OF?.blit(); return; } po.v=BGX?BGX.frame(clipV):clipV; }
+    if(TV){ const Lt=tvLayout(now); tvSync(now); if(!Lt.classic){ const tc=OF&&OF.STK?OF.octx:ctx, tw=OF&&OF.STK?OF.OW:W, th=OF&&OF.STK?OF.OH:H;
+        if(TV.board){ drawBoardScene(tc,tw,th,{sc,clip:KEY?KEY(clipV):clipV,L:Lt,name:TV.name||info.name,title:TV.title||"",brand:TV.brandImg||brand,B:TV.board,j,n:slides.length}); if(!(OF&&OF.STK)) OF?.blit(); return; }
+        drawTV(tc,tw,th,{sc,clip:BGX?BGX.frame(clipV):clipV,L:Lt,name:TV.name||info.name,title:TV.title||"",brand,bub:TV.bubble}); if(!(OF&&OF.STK)) OF?.blit(); return; } po.v=BGX?BGX.frame(clipV):clipV; }
     if(OF&&OF.STK) drawPresenterFrame(OF.octx,OF.OW,OF.OH,po); else { drawPresenterFrame(ctx,W,H,po); OF?.blit(); } };
   // مزامنة لقطة المحاضر مع صوت المحاضرة، وحساب مرحلة الإخراج التلفزيوني في كل لحظة
   const tvSeg=now=>tvSegs&&tvSegs.find(g=>now>=g.t0&&now<g.t0+g.d);
-  const tvSync=now=>{ if(!TV||!TV.master) return; const g=tvSeg(now); if(g){ const tg=g.c0+(now-g.t0); if(Math.abs(clipV.currentTime-tg)>0.3){ try{ clipV.currentTime=Math.min(tg,(clipV.duration||tg)-0.05); }catch(_){} } if(clipV.paused) clipV.play().catch(()=>{}); } else if(!clipV.paused) clipV.pause(); };
+  const tvSync=now=>{ if(!TV||!TV.master) return; const g=tvSeg(now); if(g){ const tg=TV.loop?((now-g.t0)%Math.max(1,(clipV.duration||8)-0.15)):g.c0+(now-g.t0); if(Math.abs(clipV.currentTime-tg)>0.3){ try{ clipV.currentTime=Math.min(tg,(clipV.duration||tg)-0.05); }catch(_){} } if(clipV.paused) clipV.play().catch(()=>{}); } else if(!clipV.paused) clipV.pause(); };
   const tvFull=!!tvSegs&&tvSegs.some(g=>g.k==="full");
   const tvLayout=now=>{ const E=0.7, ez=x=>easeIO(clamp01(x));
     if(tvI>0&&now<tvI){ const a=Math.max(1.2,tvI*0.5);
@@ -7587,6 +7722,7 @@ function vmBoxHtml(l){ const PV=(l.settings&&l.settings.presenter)||{}; const su
     ${(can("video_heygen")||can("video_lipsync"))?`<div class="stack" style="gap:8px"><b>مصدر فيديو المحاضر</b>
      ${can("video_lipsync")?`<label class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmSrc" value="lipsync" checked style="width:auto;margin-top:6px;flex:none"><span style="flex:1;min-width:0"><b>فيديو الأساس + مزامنة الشفاه</b> <span style="background:#c9a13b;color:#0b2a5b;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700">الأرخص</span><br><span class="small muted">صوّر نفسك مرة واحدة بلا صوت، وتركّب المنصة صوت المحاضرة وتزامن شفتيك معه لأي مدة.</span></span></label>`:""}
      ${can("video_heygen")?`<label class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmSrc" value="auto" ${can("video_lipsync")?"":"checked"} style="width:auto;margin-top:6px;flex:none"><span style="flex:1;min-width:0"><b>إنشاء تلقائي داخل المنصة (HeyGen)</b><br><span class="small muted">صورة الأفاتار المحفوظة + صوت المحاضرة الموجود في المنصة، دون أي خطوات خارجية.</span></span></label>`:""}
+     <label class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmSrc" value="vt" style="width:auto;margin-top:6px;flex:none"><span style="flex:1;min-width:0"><b>🎓 مشهد السبورة الذكية بمعلم افتراضي</b> <span style="background:#c9a13b;color:#0b2a5b;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700">جديد</span><br><span class="small muted">معلم من مكتبة المنصة يقدّم الدرس بجانب السبورة الذكية في المقدمة والختام و3 لقطات، وبقية الدرس على السبورة مكبّرة بصوت موحّد.</span></span></label>
      <label class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmSrc" value="upload" style="width:auto;margin-top:6px;flex:none"><span style="flex:1;min-width:0"><b>رفع فيديو جاهز</b><br><span class="small muted">صنعته بنفسك في HeyGen أو Flow أو صوّرته.</span></span></label></div>
     ${tvBoxHtml(l)}
     ${can("video_heygen")?`<div class="stack${can("video_lipsync")?" hidden":""}" id="vmAuto" style="gap:10px;background:#f6f8fc;border-radius:14px;padding:12px">
@@ -7602,6 +7738,13 @@ function vmBoxHtml(l){ const PV=(l.settings&&l.settings.presenter)||{}; const su
      <details class="helpbox"><summary><span class="hb-i">؟</span>شروط فيديو الأساس الجيد</summary><ol><li>وجهك للكاميرا مباشرة، وإضاءة جيدة على الوجه، وخلفية هادئة.</li><li>من 30 إلى 60 ثانية، والكاميرا ثابتة على حامل أو مسند.</li><li>تحرّك طبيعياً كأنك تشرح: إيماءات خفيفة باليد والرأس، دون التفات كبير أو تغطية الفم.</li><li>تكلّم بأي كلام أو حرّك شفتيك قليلاً؛ صوت التسجيل لا يُستخدم ويُستبدل بصوت المحاضرة.</li><li>يُكرَّر الفيديو ذهاباً وإياباً ليغطي مدة المحاضرة كاملة مهما طالت.</li></ol></details>
      <div class="small" id="vmLpSt">جارٍ التحقق من ربط مزامنة الشفاه…</div>
      <div class="row" style="gap:8px"><button class="btn gold sm" type="button" id="vmLp" disabled>إنشاء فيديو المحاضر بمزامنة الشفاه</button></div></div>`:""}
+    <div class="stack hidden" id="vmVt" style="gap:10px;background:#eef5ff;border-radius:14px;padding:12px">${hlp("vtl")}
+     <div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><video id="vmVtVid" muted playsinline loop style="width:128px;height:96px;border-radius:12px;object-fit:cover;border:3px solid #c9a13b;background:#0b2a5b;flex:none"></video><label class="small" style="flex:1;min-width:0">المعلم الافتراضي<select id="vmVtT"></select></label></div>
+     <div class="stack" style="gap:4px"><b class="small">حركة الشفاه</b>
+      <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmVtM" value="sync" checked style="width:auto;margin-top:5px;flex:none"><span><b>مزامنة حقيقية مع صوت الشرح</b> — عبر fal.ai لثواني ظهور المعلم فقط، فتبقى التكلفة قليلة</span></label>
+      <label class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink)"><input type="radio" name="vmVtM" value="free" style="width:auto;margin-top:5px;flex:none"><span><b>بدون مزامنة (مجاني)</b> — يتحرك المعلم بفيديو الأساس، والشفاه لا تطابق الكلام تماماً</span></label></div>
+     <div class="small" id="vmVtSt"></div>
+     <div class="row" style="gap:8px"><button class="btn gold sm" type="button" id="vmVtGo" disabled>تجهيز المعلم الافتراضي</button></div></div>
     <div class="stack hidden" id="vmUp" style="gap:14px">`:`<div class="stack" id="vmUp" style="gap:14px">`}
     <div class="stack" style="gap:6px"><b>1. نزّل صوت المحاضرة</b><span class="small muted">ملف MP3 واحد للمحاضرة كاملة، ومعه نص الشرح إن احتجته.</span><div class="row" style="gap:8px;align-items:center"><button class="btn sm gold" type="button" id="vmMp3">تحميل الصوت MP3</button><button class="btn sm ghost" type="button" id="vmTxt">نسخ نص الشرح</button><span class="small muted" id="vmMp3St"></span></div></div>
     <div class="stack" style="gap:6px"><b>2. اصنع فيديو المحاضر وهو يتحدث</b><span class="small muted">في HeyGen أو Flow أو غيرهما: ارفع صورتك وملف الصوت ليتحرك فمك معه. <b>أو صوّر نفسك وأنت تشرح بكلامك</b> (اقرأ نص الشرح أو قريباً منه): تتبع الشرائح كلامك تلقائياً مهما اختلفت مدة الفيديو.</span></div>
@@ -7810,12 +7953,16 @@ async function vPlay0(id){
   let lkPoll=null; const hgLookPoll=()=>{ clearTimeout(lkPoll); lkPoll=setTimeout(async()=>{ try{ const r=await avatarCall("look_status"); HGCFG.look=r.look; hgLookDraw(); hgBtns(); }catch(_){} },15000); };
   let hgTv=null;
   const hgGate=bt=>{ if(isAdmin()||!HGCFG?.made||HGCFG?.redo==="approved") return; if(HGCFG.redo==="requested"){ bt.disabled=true; bt.textContent="⏳ بانتظار موافقة المدير على إعادة الإنشاء"; return; } bt.dataset.r="1"; bt.textContent="طلب إعادة الإنشاء (يحتاج موافقة المدير)"; };
-  const tvLim=()=>HGCFG?.limits||{max_sec:10,max_shots:4,modes:["eco","full"],engines:Object.keys(HG_ENG),budget:0};
+  const tvLim=()=>vmSrc()==="vt"?{max_sec:12,max_shots:5,modes:["eco"],engines:[],budget:0}:HGCFG?.limits||{max_sec:10,max_shots:4,modes:["eco","full"],engines:Object.keys(HG_ENG),budget:0};
   const tvRead=()=>{ if(!$("#vmTv")) return null; const shots={}; document.querySelectorAll("[data-tvs]").forEach(c=>{ if(c.checked){ const j=+c.dataset.tvs; shots[j]=Math.max(2,+document.querySelector(`[data-tvd="${j}"]`).value||5); } });
     return { on:$("#vmTvOn").checked, mode:document.querySelector('input[name="vmPm"]:checked')?.value||"eco", name:$("#vmTvName").value.trim(), title:$("#vmTvTitle").value.trim(), intro_text:$("#vmTvIn").value.trim(), outro_text:$("#vmTvOut").value.trim(), id:Math.min(30,Math.max(3,+$("#vmTvID").value||8)), od:Math.min(30,Math.max(3,+$("#vmTvOD").value||6)), shots }; };
   const tvFill=t=>String(t||"").replace(/\{الاسم\}/g,$("#vmTvName")?.value.trim()||"").replace(/\{العنوان\}/g,l.title||"").replace(/\{المركز\}/g,TV_CENTER).replace(/\{التخصص\}/g,$("#vmTvTitle")?.value.trim()||"");
   const tvSecs=t=>{ const w=String(t||"").trim().split(/\s+/).filter(Boolean).length; return w?Math.max(2,w/2.3+0.6):0; };
   const tvSum=()=>{ const box=$("#vmTvSum"); if(!box) return; const T=tvRead(), hg=vmSrc()==="auto";
+    if(vmSrc()==="vt"){ const iS=T.on?Math.min(12,tvSecs(tvFill(T.intro_text))):0, oS=T.on?Math.min(12,tvSecs(tvFill(T.outro_text))):0, js=Object.keys(T.shots), shS=js.reduce((a,j)=>a+Math.min(12,T.shots[j]),0), sec=iS+oS+shS;
+      const free=document.querySelector('input[name="vmVtM"]:checked')?.value==="free", c=LPCFG;
+      box.innerHTML=`<b>ظهور المعلم (تقريبي):</b> ${T.on?`مقدمة ~${iS.toFixed(0)} + ختام ~${oS.toFixed(0)}`:"بلا مقدمة وختام"} + ${js.length} لقطة (${shS.toFixed(0)} ث) = <b>${fmtDur(sec)}</b> — وبقية الدرس على السبورة مكبّرة.
+        <br><b>التكلفة التقديرية:</b> ${free?"مجاني (بدون مزامنة)":c?.configured?`≈ ${lpCost(c,sec).toFixed(2)}$ لمزامنة الشفاه (${esc(c.model_name||"")})`:"تظهر بعد ربط مزامنة الشفاه"}${js.length>5?`<br><span style="color:#b42318">⚠ الحد الأقصى 5 لقطات</span>`:""}`; return; }
     if(!hg){ const n=Object.keys(T.shots).length; box.innerHTML=`<span class="muted">${T.mode==="full"?"المحاضر في الفقاعة فوق الشرائح طوال المحاضرة":`الشرائح كاملة الشاشة مع ${n} لقطة قصيرة للمحاضر`}${T.on?` · مقدمة ${T.id} ث وختام ${T.od} ث من فيديو المحاضر نفسه`:""} — بلا تكلفة إضافية.</span>`; return; }
     const L=tvLim(), pr=hgPrice(), mx=L.max_sec; const iS=T.on?Math.min(mx,tvSecs(tvFill(T.intro_text))):0, oS=T.on?Math.min(mx,tvSecs(tvFill(T.outro_text))):0;
     const js=Object.keys(T.shots), shS=js.reduce((a,j)=>a+Math.min(mx,T.shots[j]),0), tot=l.__aTotal||0;
@@ -7825,7 +7972,8 @@ async function vPlay0(id){
     box.innerHTML=`<b>الثواني المدفوعة (تقريبية):</b> ${T.on?`مقدمة ~${iS.toFixed(0)} + ختام ~${oS.toFixed(0)}`:"بلا مقدمة وختام"}${T.mode==="eco"?` + ${js.length} لقطة (${shS.toFixed(0)} ث)`:` + المحاضرة كاملة (${fmtDur(tot)})`} = <b>${fmtDur(paid)}</b>
       <br><b>التكلفة التقديرية (${esc((HG_ENG[hgEng()]||"").split(" — ")[0])}):</b> ≈ ${(paid*pr).toFixed(2)}$${T.mode==="eco"?` · لو اخترت الوضع الأعلى تكلفة: ≈ ${(full*pr).toFixed(2)}$`:` · بالوضع الاقتصادي: ≈ ${(eco*pr).toFixed(2)}$`}
       ${isAdmin()?"":`<br><b>المتبقي من رصيدك:</b> ${rem.toFixed(2)}$ من ${(+L.budget||0).toFixed(2)}$ · الحد الأقصى ${mx} ث لكل من المقدمة والختام وكل لقطة`}${warn.length?`<br><span style="color:#b42318">⚠ ${warn.join(" · ")}</span>`:""}`; };
-  const tvUi=()=>{ if(!$("#vmTv")) return; const hg=vmSrc()==="auto", T=tvRead(), L=tvLim();
+  const tvUi=()=>{ if(!$("#vmTv")) return; const hg=["auto","vt"].includes(vmSrc()), T=tvRead(), L=tvLim();
+    if(vmSrc()==="vt"){ const ec=document.querySelector('input[name="vmPm"][value="eco"]'); if(ec&&!ec.checked){ ec.checked=true; T.mode="eco"; } }
     document.querySelectorAll("#vmTv .tvHg").forEach(e=>e.classList.toggle("hidden",!hg||!T.on)); document.querySelectorAll("#vmTv .tvOwn").forEach(e=>e.classList.toggle("hidden",hg||!T.on));
     $("#vmTvShots").classList.toggle("hidden",T.mode!=="eco"); const fr=document.querySelector('input[name="vmPm"][value="full"]'); if(fr){ fr.disabled=hg&&!!HGCFG&&!L.modes.includes("full")&&!isAdmin(); if(fr.disabled&&fr.checked) document.querySelector('input[name="vmPm"][value="eco"]').checked=true; }
     if(hg) document.querySelectorAll("[data-tvd]").forEach(x=>{ x.max=L.max_sec; if(+x.value>L.max_sec) x.value=L.max_sec; });
@@ -7834,7 +7982,7 @@ async function vPlay0(id){
   const tvSave=()=>{ const T=tvRead(); if(!T) return; l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), tv:T}}; sb.from("lessons").update({settings:l.settings}).eq("id",l.id).then(()=>{}); hgTv=null; if($("#vmHg")) $("#vmHg").dataset.c=""; };
   const catF=(...a)=>{ const n=a.reduce((x,y)=>x+y.length,0), o=new Float32Array(n); let p=0; a.forEach(x=>{ o.set(x,p); p+=x.length; }); return o; };
   // صوت فيديو المحاضر في HeyGen (المدفوع) + صوت المحاضرة الكامل مع المقدمة والختام (المرجع عند الإخراج)
-  const tvBuildHg=async onP=>{ const T=tvRead()||{on:false,mode:"full",shots:{}}, L=tvLim(), mx=L.max_sec, rate=24000;
+  const tvBuildHg=async onP=>{ const T=tvRead()||{on:false,mode:"full",shots:{}}, L=tvLim(), mx=L.max_sec, rate=24000; if(vmSrc()==="vt") T.mode="eco";
     if(!hgPrep){ hgPrep=await lessonMp3(l,onP); } if(!hgPrep.t0) { const ac0=new (window.AudioContext||window.webkitAudioContext)(); await lessonTimeline(l,ac0); ac0.close(); hgPrep.t0=(l.slides||[]).map(x=>[x._t0,x._t1]); }
     await ensureLame(); const ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:rate});
     try{ const dec=async b=>(await ac.decodeAudioData(await b.arrayBuffer())).getChannelData(0);
@@ -7910,9 +8058,11 @@ async function vPlay0(id){
     let cfg; try{ cfg=await lpConfig(); }catch(err){ $("#vmLpSt").innerHTML=`<span style="color:#b42318">${esc(err.message)}</span>`; return false; }
     if(!cfg.configured){ lpDraw(null,cfg); return false; }
     const job=l.settings?.presenter?.lipsync; lpDraw(job,cfg); if(job&&job.status!=="failed") lpCheck(); return true; };
-  const showSrc=()=>{ const s=vmSrc(); $("#vmAuto")?.classList.toggle("hidden",s!=="auto"); $("#vmLip")?.classList.toggle("hidden",s!=="lipsync"); $("#vmUp")?.classList.toggle("hidden",s!=="upload"); };
+  const showSrc=()=>{ const s=vmSrc(); $("#vmAuto")?.classList.toggle("hidden",s!=="auto"); $("#vmLip")?.classList.toggle("hidden",s!=="lipsync"); $("#vmUp")?.classList.toggle("hidden",s!=="upload"); $("#vmVt")?.classList.toggle("hidden",s!=="vt");
+    if(s==="vt"){ vtInit(); const cs=[...document.querySelectorAll("[data-tvs]")]; if(cs.length&&!cs.some(c=>c.checked)){ const n=cs.length; [...new Set([Math.round(n*0.25),Math.round(n*0.5),Math.round(n*0.75)].map(x=>Math.min(n-1,Math.max(1,x))))].forEach(j=>{ if(cs[j]) cs[j].checked=true; }); tvSave(); } }
+    tvUi(); };
   const srcInit=async()=>{ const P=$("#vmP"); if(!P||P.dataset.si) return; P.dataset.si="1";
-    const [h,p]=await Promise.all([$("#vmAuto")?hgInit():false, $("#vmLip")?lpInit():false]); const ok={auto:!!h, lipsync:!!p, upload:true};
+    const [h,p]=await Promise.all([$("#vmAuto")?hgInit():false, $("#vmLip")?lpInit():false]); const ok={auto:!!h, lipsync:!!p, upload:true, vt:true};
     if(!ok[vmSrc()]){ const nx=["lipsync","auto","upload"].find(k=>ok[k]&&document.querySelector(`input[name="vmSrc"][value="${k}"]`)); const r=document.querySelector(`input[name="vmSrc"][value="${nx}"]`); if(r) r.checked=true; }
     showSrc(); };
   document.querySelectorAll('input[name="vmSrc"]').forEach(r=>r.addEventListener("change",showSrc));
@@ -7941,6 +8091,52 @@ async function vPlay0(id){
     let blob=null; if(lpUrl){ try{ const r=await fetch(lpUrl); if(r.ok) blob=await r.blob(); }catch(_){} }
     if(!blob){ st("تحميل فيديو المحاضر عبر الخادم…"); blob=await (await lipCall("fetch_video",{lesson_id:l.id},true)).blob(); }
     return new File([blob],"lipsync.mp4",{type:blob.type||"video/mp4"}); };
+  // ===== مشهد السبورة الذكية بمعلم افتراضي: صوت المنصة الموحّد، ومزامنة الشفاه لثواني ظهور المعلم فقط =====
+  let vtPoll=null, vtUrl=null, vtPrep=null;
+  const vtSel=()=>(VTS||[]).find(t=>t.id===$("#vmVtT")?.value)||null, vtMode=()=>document.querySelector('input[name="vmVtM"]:checked')?.value||"sync";
+  const vtSig=()=>{ const T=tvRead()||{}; return audioSig(l)+"|"+JSON.stringify([T.on,T.intro_text,T.outro_text,T.shots]); };
+  const vtJob=()=>l.settings?.presenter?.lipsync_vt||null, vtFree=()=>l.settings?.presenter?.vt_free||null;
+  const vtShow=()=>{ const t=vtSel(), v=$("#vmVtVid"); if(v&&t?.base_url&&v.src!==t.base_url){ v.src=t.base_url; v.play().catch(()=>{}); } };
+  const vtDraw=()=>{ const st=$("#vmVtSt"), bt=$("#vmVtGo"); if(!st) return; const t=vtSel(); bt.dataset.c="";
+    if(!(VTS||[]).length){ st.innerHTML=`<span style="color:#8a6a1e">لا يوجد معلمون افتراضيون بعد. يضيفهم مدير المنصة من «إدارة المنصة ← المعلمون الافتراضيون».</span>`; bt.disabled=true; return; }
+    if(!t?.base_url){ st.innerHTML=`<span style="color:#8a6a1e">لم يُرفع فيديو الأساس لهذا المعلم بعد.</span>`; bt.disabled=true; return; }
+    bt.disabled=false;
+    if(vtMode()==="free"){ const f=vtFree(), ok=f&&f.sig===vtSig()&&f.teacher===t.id; st.innerHTML=ok?`<span style="color:#17663f;font-weight:600">✓ جاهز (بدون مزامنة) — اضغط «إنشاء الفيديو» بالأسفل.</span>`:`<span class="muted">يُجهَّز صوت المقدمة واللقطات والختام بصوت المحاضرة، ثم يُدمج المعلم فوق السبورة عند الإخراج.</span>`; bt.textContent=ok?"إعادة التجهيز":"تجهيز المعلم الافتراضي (مجاني)"; return; }
+    const job=vtJob(); if(!job||job.tv?.teacher!==t.id){ st.innerHTML=`<span class="muted">تُزامَن شفاه المعلم مع صوت المقدمة واللقطات والختام فقط.</span>`; bt.textContent="إنشاء المعلم الافتراضي بمزامنة الشفاه"; return; }
+    const fresh=job.sig===vtSig();
+    if(job.status==="completed"&&fresh){ st.innerHTML=`<span style="color:#17663f;font-weight:600">✓ المعلم الافتراضي جاهز بمزامنة الشفاه${job.seconds?` (${fmtDur(job.seconds)})`:""} — اضغط «إنشاء الفيديو» بالأسفل.</span>`; bt.textContent="إعادة الإنشاء"; return; }
+    if(job.status==="completed"){ st.innerHTML=`<span style="color:#b42318">⚠ عُدّل صوت المحاضرة أو نص المقدمة أو اللقطات بعد الإنشاء، فأعد الإنشاء لتطابق الشفاه الصوت.</span>`; bt.textContent="إعادة الإنشاء"; return; }
+    if(job.status==="failed"){ st.innerHTML=`<span style="color:#b42318">تعذّرت مزامنة الشفاه: ${esc(job.error||"")}</span>`; bt.textContent="أعد المحاولة"; return; }
+    st.innerHTML=`<span style="color:#1d4ed8">⏳ جارٍ مزامنة الشفاه… عادة من دقيقتين إلى 10 دقائق، ويمكنك إغلاق الصفحة والعودة لاحقاً.</span>`; bt.disabled=true; bt.textContent="جارٍ الإنشاء…"; };
+  const vtCheck=async()=>{ try{ const r=await lipCall("status",{lesson_id:l.id,slot:"vt"}); l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), lipsync_vt:r.job||undefined}}; vtUrl=r.video_url||null; vtDraw();
+      if(r.job&&!["completed","failed"].includes(r.job.status)){ clearTimeout(vtPoll); vtPoll=setTimeout(()=>{ if(location.hash==="#play-"+l.id) vtCheck(); },20000); } else if(r.job?.status==="completed") toast("المعلم الافتراضي جاهز بمزامنة الشفاه"); }
+    catch(err){ $("#vmVtSt")&&($("#vmVtSt").innerHTML=`<span style="color:#b42318">${esc(err.message)}</span>`); } };
+  const vtInit=async()=>{ const box=$("#vmVt"); if(!box||box.dataset.i) return; box.dataset.i="1";
+    try{ await vtList(); }catch(err){ $("#vmVtSt").innerHTML=`<span style="color:#b42318">${esc(err.message)}</span>`; return; }
+    const pick=vtJob()?.tv?.teacher||vtFree()?.teacher||(VTS||[])[0]?.id||""; $("#vmVtT").innerHTML=(VTS||[]).map(t=>`<option value="${t.id}"${t.id===pick?" selected":""}>${esc(t.name)}${t.base_url?"":" — بلا فيديو أساس"}</option>`).join("");
+    vtShow(); vtDraw(); try{ await lpConfig(); }catch(_){} tvSum(); const j=vtJob(); if(j&&!["completed","failed"].includes(j.status)) vtCheck(); };
+  $("#vmVtT")?.addEventListener("change",()=>{ vtShow(); vtDraw(); });
+  document.querySelectorAll('input[name="vmVtM"]').forEach(r=>r.addEventListener("change",()=>{ vtDraw(); tvSum(); }));
+  $("#vmVtGo")?.addEventListener("click",async e=>{ const b=e.currentTarget, t=vtSel(); if(!t?.base_url) return toast("اختر معلماً افتراضياً له فيديو أساس",true);
+    if(b.dataset.c!=="1"){ busy(b,true,"تجهيز صوت المقدمة واللقطات والختام…");
+      try{ tvSave(); vtPrep=await tvBuildHg(x=>b.textContent=x); let note="مجاني";
+        if(vtMode()==="sync"){ const c=await lpConfig(); if(!c.configured) throw new Error("لم تُربط مزامنة الشفاه (fal.ai) بعد. اختر «بدون مزامنة» أو اطلب من المدير ربطها."); note=`التكلفة التقديرية ≈ ${lpCost(c,vtPrep.dur).toFixed(2)}$`; }
+        busy(b,false); b.dataset.c="1"; b.textContent=`تأكيد — ظهور المعلم ${fmtDur(vtPrep.dur)} · ${note}`; toast("راجع المدة والتكلفة ثم اضغط «تأكيد»"); }
+      catch(err){ toast(err.message,true); busy(b,false); } return; }
+    busy(b,true,"رفع الصوت…");
+    try{ const P=vtPrep, up1=async(bl,nm)=>{ const path=`${session.user.id}/${l.id}/${nm}-${Date.now()}.mp3`; const up=await sb.storage.from("audio").upload(path,bl,{contentType:"audio/mpeg",upsert:true}); if(up.error) throw up.error; return sb.storage.from("audio").getPublicUrl(path).data.publicUrl; };
+      const master=await up1(P.master,"vt-master"), tv={master,intro:P.intro,outro:P.outro,segs:P.segs,teacher:t.id};
+      if(vtMode()==="free"){ l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), vt_free:{teacher:t.id,sig:vtSig(),tv}}}; await sb.from("lessons").update({settings:l.settings}).eq("id",l.id); busy(b,false); vtDraw(); toast("جاهز. اضغط «إنشاء الفيديو» بالأسفل"); return; }
+      const audio=await up1(P.clip,"vt-clip"); b.textContent="إرسال الطلب إلى fal.ai…";
+      const r=await lipCall("create",{lesson_id:l.id, slot:"vt", video_url:t.base_url, audio_url:audio, seconds:Math.ceil(P.dur), sig:vtSig(), tv});
+      l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), lipsync_vt:r.job}}; actLog("video_lipsync", l.title);
+      busy(b,false); vtDraw(); clearTimeout(vtPoll); vtPoll=setTimeout(vtCheck,20000); toast("بدأت مزامنة شفاه المعلم الافتراضي"); }
+    catch(err){ toast(err.message,true); logErr("vt","تجهيز المعلم الافتراضي",err.message,String(err),{lesson:l.id}); busy(b,false); b.dataset.c=""; } });
+  const vtFile=async()=>{ const st=x=>{ $("#vidBox").classList.remove("hidden"); $("#vidStep").textContent=x; };
+    st("تحميل فيديو المعلم الافتراضي…"); if(!vtUrl){ const r=await lipCall("status",{lesson_id:l.id,slot:"vt"}); vtUrl=r.video_url; }
+    let blob=null; if(vtUrl){ try{ const r=await fetch(vtUrl); if(r.ok) blob=await r.blob(); }catch(_){} }
+    if(!blob){ st("تحميل فيديو المعلم عبر الخادم…"); blob=await (await lipCall("fetch_video",{lesson_id:l.id,slot:"vt"},true)).blob(); }
+    return new File([blob],"teacher.mp4",{type:blob.type||"video/mp4"}); };
   $("#vmAvFile")?.addEventListener("change",async e=>{ const f=e.target.files?.[0]; if(!f) return; if(f.size>8*1024*1024) return toast("حجم الصورة أكبر من 8 ميغابايت",true);
     try{ toast("جارٍ رفع صورة الأفاتار…"); const ext=(f.type.split("/")[1]||"jpg").replace("jpeg","jpg"); const path=`${session.user.id}/brand/avatar-${Date.now()}.${ext}`;
       const up=await sb.storage.from("audio").upload(path,f,{contentType:f.type||"image/jpeg",upsert:true}); if(up.error) throw up.error;
@@ -7988,11 +8184,20 @@ async function vPlay0(id){
       if(!job||job.status!=="completed") return toast("أنشئ فيديو المحاضر بمزامنة الشفاه أولاً، وانتظر حتى يجهز",true);
       if(job.sig!==audioSig(l)) return toast("عُدّل صوت المحاضرة بعد إنشاء فيديو المحاضر. أعد إنشاءه أولاً",true);
       try{ vmFile=await lpFile(); }catch(err){ $("#vidBox").classList.add("hidden"); logErr("lipsync","تحميل فيديو المحاضر",err.message,String(err),{lesson:l.id}); return toast(err.message,true); } }
+    let vtTv=null; if(mode==="presenter" && vmSrc()==="vt" && $("#vmVt")){ const t=vtSel(); if(!t?.base_url) return toast("اختر معلماً افتراضياً له فيديو أساس",true);
+      if(vtMode()==="free"){ const f=vtFree(); if(!f||f.sig!==vtSig()||f.teacher!==t.id) return toast("اضغط «تجهيز المعلم الافتراضي» أولاً",true); vtTv={...f.tv, loop:true};
+        try{ $("#vidBox").classList.remove("hidden"); $("#vidStep").textContent="تحميل فيديو المعلم…"; const r=await fetch(t.base_url); if(!r.ok) throw new Error("HTTP "+r.status); vmFile=new File([await r.blob()],"teacher.mp4",{type:"video/mp4"}); }
+        catch(err){ $("#vidBox").classList.add("hidden"); return toast("تعذّر تحميل فيديو المعلم: "+err.message,true); } }
+      else { const job=vtJob(); if(!job||job.status!=="completed") return toast("أنشئ المعلم الافتراضي بمزامنة الشفاه أولاً، وانتظر حتى يجهز",true);
+        if(job.sig!==vtSig()||job.tv?.teacher!==t.id) return toast("عُدّل الصوت أو اللقطات بعد الإنشاء. أعد إنشاء المعلم الافتراضي أولاً",true);
+        try{ vmFile=await vtFile(); }catch(err){ $("#vidBox").classList.add("hidden"); logErr("vt","تحميل فيديو المعلم الافتراضي",err.message,String(err),{lesson:l.id}); return toast(err.message,true); } vtTv={...job.tv}; }
+      vtTv.board=await boardBrand(); vtTv.name=t.name; vtTv.title=$("#vmTvTitle")?.value.trim()||""; }
     if(mode==="presenter" && !vmFile) return toast("اختر فيديو المحاضر أولاً (الخطوة 3)",true);
     let tvOpt=null; if(mode==="presenter"){ const T=tvRead();
-      if(vmSrc()==="auto"&&$("#vmAuto")){ const jt=l.settings?.presenter?.heygen?.tv; tvOpt=jt&&jt.master?{...jt, name:T?.name||jt.name, title:T?.title||jt.title}:{intro:0,outro:0,segs:null,name:T?.name||"",title:T?.title||""}; }
+      if(vtTv) tvOpt=vtTv;
+      else if(vmSrc()==="auto"&&$("#vmAuto")){ const jt=l.settings?.presenter?.heygen?.tv; tvOpt=jt&&jt.master?{...jt, name:T?.name||jt.name, title:T?.title||jt.title}:{intro:0,outro:0,segs:null,name:T?.name||"",title:T?.title||""}; }
       else if(T) tvOpt={ intro:T.on?T.id:0, outro:T.on?T.od:0, segs:T.mode==="eco"?Object.keys(T.shots).map(j=>({k:"shot",j:+j,d:T.shots[j]})):null, name:T.name, title:T.title };
-      if(tvOpt){ let cf=null; try{ cf=await hgConfig(); }catch(_){} tvOpt.bubble=cf?.bubble||null; } }
+      if(tvOpt&&!vtTv){ let cf=null; try{ cf=await hgConfig(); }catch(_){} tvOpt.bubble=cf?.bubble||null; } }
     l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), ...pv}, video:{...((l.settings||{}).video||vset()), subs}}; sb.from("lessons").update({settings:l.settings}).eq("id",l.id).then(()=>{});
     if(mode==="presenter") actLog("video_presenter", l.title);
     $("#vmBox").classList.add("hidden"); await runExport($("#mp4"), mode==="presenter"?{...pv, subs, file:vmFile, tv:tvOpt}:{subs, fx}); });
@@ -10032,7 +10237,7 @@ async function adminAiCost(){ const m=$("#main"); if(!m||m.querySelector("#adCos
   $("#ccPSave").onclick=async e=>{ const v={}; tb()?.querySelectorAll("tr").forEach(r=>{ const k=r.querySelector("[data-pk]")?.value.trim().toLowerCase(); if(k) v[k]=[+r.querySelector("[data-pi]").value||0, +r.querySelector("[data-po]").value||0]; }); busy(e.target,true); try{ await putP(v); toast("حُفظت الأسعار، وتُطبَّق على الطلبات الجديدة"); }catch(err){ toast(err.message,true); } busy(e.target,false); };
   $("#ccPDef").onclick=async e=>{ busy(e.target,true); try{ await putP({}); toast("عادت الأسعار الافتراضية"); await redraw(); }catch(err){ toast(err.message,true); busy(e.target,false); } };
 }
-async function vAdmin(){ await vAdmin0(); if(profile?.role==="admin"){ await adminAiCost().catch(e=>console.error(e)); await adminNews().catch(e=>console.error(e)); await adminVoices().catch(e=>console.error(e)); await adminLive().catch(e=>console.error(e)); await adminCalls().catch(e=>console.error(e)); await adminBackup().catch(e=>console.error(e)); await adminHeygen().catch(e=>console.error(e)); await adminLipsync().catch(e=>console.error(e)); await adminFx().catch(e=>console.error(e)); await adminMotion().catch(e=>console.error(e)); await adminM3d().catch(e=>console.error(e)); await adminIcons().catch(e=>console.error(e)); await adminAud().catch(e=>console.error(e)); await adminTrLink().catch(e=>console.error(e)); await adminCert().catch(e=>console.error(e)); await adminCertApprovers().catch(e=>console.error(e)); await adminCertsList().catch(e=>console.error(e)); appendHelp("admin"); await adminTrouble().catch(e=>console.error(e)); } }
+async function vAdmin(){ await vAdmin0(); if(profile?.role==="admin"){ await adminAiCost().catch(e=>console.error(e)); await adminNews().catch(e=>console.error(e)); await adminVoices().catch(e=>console.error(e)); await adminLive().catch(e=>console.error(e)); await adminCalls().catch(e=>console.error(e)); await adminBackup().catch(e=>console.error(e)); await adminHeygen().catch(e=>console.error(e)); await adminVt().catch(e=>console.error(e)); await adminLipsync().catch(e=>console.error(e)); await adminFx().catch(e=>console.error(e)); await adminMotion().catch(e=>console.error(e)); await adminM3d().catch(e=>console.error(e)); await adminIcons().catch(e=>console.error(e)); await adminAud().catch(e=>console.error(e)); await adminTrLink().catch(e=>console.error(e)); await adminCert().catch(e=>console.error(e)); await adminCertApprovers().catch(e=>console.error(e)); await adminCertsList().catch(e=>console.error(e)); appendHelp("admin"); await adminTrouble().catch(e=>console.error(e)); } }
 const ADOPEN=new Set();
 async function vAdmin0(){
   if(profile?.role!=="admin"){ location.hash="dash"; return; }
