@@ -8855,7 +8855,8 @@ async function vPlay0(id){
     let tvOpt=null; if(mode==="presenter"){ const T=tvRead();
       if(vtTv) tvOpt=vtTv;
       else if(vmSrc()==="auto"&&$("#vmAuto")){ const jt=l.settings?.presenter?.heygen?.tv; tvOpt=jt&&jt.master?{...jt, name:T?.name||jt.name, title:T?.title||jt.title}:{intro:0,outro:0,segs:null,name:T?.name||"",title:T?.title||""}; }
-      else if(T) tvOpt={ intro:T.on?T.id:0, outro:T.on?T.od:0, segs:T.mode==="eco"?Object.keys(T.shots).map(j=>({k:"shot",j:+j,d:T.shots[j]})):null, name:T.name, title:T.title };
+      // لا مقدمة تلفزيونية ولا لقطات ولا وضع كامل: لا شيء يُظهر المحاضر بالإخراج التلفزيوني، فيُستخدم الإطار الرسمي
+      else if(T&&(T.on||T.mode==="full"||Object.keys(T.shots||{}).length)) tvOpt={ intro:T.on?T.id:0, outro:T.on?T.od:0, segs:T.mode==="eco"?Object.keys(T.shots).map(j=>({k:"shot",j:+j,d:T.shots[j]})):null, name:T.name, title:T.title };
       if(tvOpt&&!vtTv){ let cf=null; try{ cf=await hgConfig(); }catch(_){} tvOpt.bubble=cf?.bubble||null; } }
     l.settings={...(l.settings||{}), presenter:{...((l.settings||{}).presenter||{}), ...pv}, video:{...((l.settings||{}).video||vset()), subs}}; sb.from("lessons").update({settings:l.settings}).eq("id",l.id).then(()=>{});
     if(mode==="presenter") actLog("video_presenter", l.title);
