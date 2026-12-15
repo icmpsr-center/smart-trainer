@@ -1103,7 +1103,9 @@ async function copy(text){ try{ await navigator.clipboard.writeText(text); toast
 function busy(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l=btn.innerHTML; btn.disabled=true; btn.innerHTML=label||"جارٍ العمل…"; } else { btn.disabled=false; btn.innerHTML=btn.dataset.l||btn.innerHTML; } }
 
 let session=null, profile=null;
-async function token(){ const { data } = await sb.auth.getSession(); return data.session?.access_token || SB_KEY; }
+// رمز دخول صالح: يُجدَّد قبل انتهائه (قد يتأخر التجديد التلقائي في التبويبات الخاملة أو أثناء التسجيل الطويل)
+async function freshTok(force){ let s=(await sb.auth.getSession()).data.session; if(s&&(force||!s.expires_at||s.expires_at*1000-Date.now()<120000)){ try{ const r=await sb.auth.refreshSession(); if(r.data?.session) s=r.data.session; }catch(_){} } return s?.access_token||null; }
+async function token(){ return (await freshTok()) || SB_KEY; }
 
 const AI_ST={chat:"الذكاء الاصطناعي: كتابة النص",tts:"الذكاء الاصطناعي: تسجيل الصوت",stt:"الذكاء الاصطناعي: تفريغ الصوت",embed:"البحث في قاعدة المعرفة",image:"توليد صورة توضيحية",ask_public:"سؤال متدرّب"};
 let AI_LESSON=null, AI_GEN=0; // المحاضرة الحالية: تُرسل مع كل طلب لحساب تكلفة كل محاضرة
@@ -8206,8 +8208,8 @@ async function saveToDrive(blob, name, type, onP){
   let step="الحصول على صلاحية Drive من الخادم";
   const net=e=>/Failed to fetch|Load failed|NetworkError|network/i.test(String(e?.message||e));
   try{
-    const tok=(await sb.auth.getSession()).data.session?.access_token; if(!tok) return null;
-    let g; for(let t=0;;t++){ try{ g=await (await fetch(SB_URL+"/functions/v1/drive",{method:"POST",headers:{Authorization:"Bearer "+tok,apikey:SB_KEY}})).json(); break; }catch(e){ if(t<2&&net(e)){ await sleep(3000); continue; } throw e; } }
+    let tok=await freshTok(); if(!tok) return null;
+    let g; for(let t=0,a=0;;t++){ try{ const rr=await fetch(SB_URL+"/functions/v1/drive",{method:"POST",headers:{Authorization:"Bearer "+tok,apikey:SB_KEY}}); g=await rr.json(); if(rr.status===401&&a<1){ a++; tok=await freshTok(true); if(tok) continue; } break; }catch(e){ if(t<2&&net(e)){ await sleep(3000); continue; } throw e; } }
     if(g.error) throw new Error(g.error);
     if(!g.configured) return {skipped:true};
     if(!g.allowed || !g.token) return null;
