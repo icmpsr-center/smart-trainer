@@ -2,11 +2,11 @@
 // الواجهة: تُعرض فوراً من الذاكرة ثم تُحدَّث في الخلفية. المكتبات والخطوط الخارجية: تُحفظ بعد أول تحميل.
 // ملفات الوسائط العامة في تخزين Supabase بأسماء فريدة (مقاطع، أصوات، صور): تُحفظ في الجهاز عند أول تحميل ولا تُنزَّل مرة ثانية،
 // لتقليل استهلاك نقل البيانات من Supabase. لا يخزّن أي طلب آخر لـ Supabase (البيانات والدخول) ولا طلبات الذكاء الاصطناعي.
-const CACHE = "smart-trainer-v204";
+const CACHE = "smart-trainer-v205";
 const LIBS = "smart-trainer-libs-v1";
 const MEDIA = "smart-trainer-media-v1";
 // اسم الملف فيه رقم وقت (10 أرقام فأكثر) = لا يتغير محتواه؛ الملفات بأسماء ثابتة تُطلب من الشبكة كالمعتاد
-const MEDIA_RX = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/[^?#]*\d{10,}[^/?#]*\.(mp4|webm|mov|mp3|wav|m4a|ogg|png|jpe?g|webp|gif|svg|glb|pdf)$/i;
+const MEDIA_RX = /^https:\/\/(?:[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public|pub-[a-f0-9]+\.r2\.dev)\/[^?#]*\d{10,}[^/?#]*\.(mp4|webm|mov|mp3|wav|m4a|ogg|png|jpe?g|webp|gif|svg|glb|pdf)$/i;
 const MEDIA_MAX = 150e6;
 async function media(req) {
   const url = req.url, c = await caches.open(MEDIA), hit = await c.match(url), range = req.headers.get("range");
