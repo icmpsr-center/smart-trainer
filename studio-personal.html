@@ -820,7 +820,7 @@ function vMake() {
     <div class="row"><label for="sQ">الدقة</label><select id="sQ"><option value="1080">1080p</option><option value="720">720p</option></select>
     <button class="btn sec" id="bPrev" disabled>معاينة أول 3 شرائح</button><button class="btn" id="bAll" disabled>المحاضرة كاملة</button></div>
     <div class="row"><button class="btn" id="bShort" disabled>نسخة مركّزة</button><label for="iMin">بطول</label><input id="iMin" type="number" min="1" max="30" value="5" style="width:70px"><span class="mut">دقائق</span>
-    <button class="btn" id="bReel" disabled>ريلز طولي بهوك (60–90 ث)</button><button class="btn sec" id="bDl" disabled>تنزيل الفيديو</button></div>
+    <button class="btn" id="bReel" disabled>ريلز 9:16 تجميعي (نحو دقيقة)</button><button class="btn sec" id="bDl" disabled>تنزيل الفيديو</button></div>
     <p class="mut">النسخة المركّزة والريلز تُقصّ من تسجيلك نفسه دون أي تسجيل جديد ولا رصيد ElevenLabs، ويختار الذكاء الاصطناعي أهم الجمل وأقوى هوك. ظهورك يبقى مع كلامه كما هو.</p>
     <canvas id="cv" width="960" height="540" style="width:100%;max-width:960px;border-radius:10px"></canvas><video id="pv" controls hidden></video></section>`;
   $('fClips').onchange = e => { CLIPS = [...e.target.files].map(f => ({ file: f, name: f.name })); msg(CLIPS.length + ' مقطعاً جاهزاً للتحليل.'); };
@@ -836,7 +836,7 @@ async function analyze() {
     $('bAnalyze').disabled = true; msg('قراءة أصوات الشرائح…');
     const A16 = [], A44 = [];
     for (let i = 0; i < P.slides.length; i++) { A44[i] = await decodeMono(BL['aud_' + i], SR); A16[i] = await decodeMono(BL['aud_' + i], 16000); prog('pg2', i / P.slides.length * 0.2); }
-    PLAN = P.slides.map((s, i) => ({ i, a44: A44[i], a16: A16[i], dur: A44[i].length / SR }));
+    PLAN = P.slides.map((s, i) => ({ i, a44: A44[i], a16: A16[i], a44o: A44[i], a16o: A16[i], trim: 0, dur: A44[i].length / SR }));
     const pres = P.slides.map((s, i) => i).filter(i => P.slides[i].presenter), lastI = P.slides.length - 1;
     msg('قراءة صوت المقاطع…');
     for (let k = 0; k < CLIPS.length; k++) { CLIPS[k].a16 = await decodeMono(CLIPS[k].file, 16000); prog('pg2', 0.2 + k / CLIPS.length * 0.1); }
@@ -848,7 +848,7 @@ async function analyze() {
     msg('قياس الوجه والإضاءة…'); await faceAll(); prog('pg2', 0.8);
     msg('قراءة تصميم الشرائح…'); await findStations();
     msg('مطابقة الشفاه مع الصوت…');
-    for (const c of CLIPS) if (c.assign != null) { const i = c.assign, close = i === lastI; c.map = E.vmap(A16[i], c.a16, close ? 'close' : 'open'); }
+    for (const c of CLIPS) if (c.assign != null) fitClip(c);
     buildPlan(); prog('pg2', 1);
     clipTable(); ['bPrev', 'bAll', 'bShort', 'bReel'].forEach(k => $(k).disabled = false);
     const un = P.slides.map((s, i) => i).filter(i => P.slides[i].presenter && !CLIPS.some(c => c.assign === i));
@@ -857,6 +857,16 @@ async function analyze() {
   } catch (err) { msg(err.message, 'bad'); }
   const b = $('bAnalyze'); if (b) b.disabled = false;
 }
+// إن بدأ المحاضر الكلام في مقطع Flow أسرع من بدايته في تسجيلك، يُقصّ الصمت الزائد قبل صوتك (لا يُمسّ الكلام نفسه)
+// فيجري المقطع من أول إطار بسرعته الطبيعية بدل أن يتجمد وجهك لحظة في بداية الشريحة
+function setTrim(p, trim) { p.trim = trim; p.a44 = p.a44o.subarray(Math.round(trim * SR)); p.a16 = p.a16o.subarray(Math.round(trim * 16000)); p.dur = p.a44.length / SR; }
+function fitClip(c) {
+  const p = PLAN[c.assign], mode = c.assign === P.slides.length - 1 ? 'close' : 'open'; setTrim(p, 0);
+  let m = E.vmap(p.a16, c.a16, mode);
+  if (m && mode === 'open' && m.vs0 > m.cs0 + 0.04) { setTrim(p, Math.max(0, Math.min(m.vs0 - m.cs0, m.vs0 - 0.08))); m = E.vmap(p.a16, c.a16, mode) || m; }
+  c.map = m;
+}
+const wordsOf = p => { const w = P.slides[p.i].words; return w && p.trim ? w.map(x => ({ c: x.c, t: x.t - p.trim })).filter(x => x.t >= 0) : w; };
 function buildPlan() {
   const lastI = P.slides.length - 1;
   for (const p of PLAN) {
@@ -865,7 +875,7 @@ function buildPlan() {
     p.tail = 0.5; if (p.mode === 'close') { const m = c.map, endClip = m.CL - E.interp(m.vs0, m.kv, m.kc); p.tail = Math.max(0.3, Math.min(m.CL - endClip - 0.05, 1.2)); }
     p.total = p.dur + p.tail;
     p.hl = p.i === 0 ? [] // الغلاف
-      : E.planHighlights(DECK.slides[p.i], P.slides[p.i].sent || P.slides[p.i].text, P.slides[p.i].words, p.dur, p.T, p.a16);
+      : E.planHighlights(DECK.slides[p.i], P.slides[p.i].sent || P.slides[p.i].text, wordsOf(p), p.dur, p.T, p.a16);
     // شريحة محطة (بطاقة واحدة ملونة) لا يتنقل شرحها بين البطاقات: تُبرز المحطة الحالية فقط
     if (p.active && p.hl.length < 3) p.hl = [[Math.max(p.T + 0.3, 0.3), p.active]];
   }
@@ -899,7 +909,7 @@ function clipTable() {
     <td>${c.face ? (c.face.det ? 'مكتشف' : 'تقديري') + ' · تكبير ×' + c.crop.s.toFixed(2) : '-'}</td>
     <td>${c.map ? '×' + ((c.map.cEnd - c.map.cs0) / (c.map.vEnd - c.map.vs0)).toFixed(2) : '-'}</td></tr>`).join('')}</tbody></table>`;
   $('clipTable').onchange = e => { const k = +e.target.dataset.k, v = e.target.value; const c = CLIPS[k]; c.assign = v === '' ? null : +v;
-    if (c.assign != null) c.map = E.vmap(PLAN[c.assign].a16, c.a16, c.assign === P.slides.length - 1 ? 'close' : 'open'); buildPlan(); clipTable(); };
+    PLAN.forEach(p => { if (!CLIPS.some(x => x.assign === p.i)) setTrim(p, 0); }); if (c.assign != null) fitClip(c); buildPlan(); clipTable(); };
 }
 
 // ---------- الوجه والإضاءة ----------
@@ -975,10 +985,11 @@ function nameStrip() {
   if (m2) { y.fillStyle = '#854f0b'; y.font = '400 23px Cairo'; y.fillText(P.role, w / 2, pad + h1 + gap + m2.actualBoundingBoxAscent); }
   return STRIP = { key: P.name + '|' + P.role, img: o };
 }
+function blendDraw(cx, v, ...r) { cx.globalAlpha = 1; cx.drawImage(v.f, ...r); if (v.g && v.w > 0.04) { cx.globalAlpha = v.w; cx.drawImage(v.g, ...r); cx.globalAlpha = 1; } }
 function drawCard(x, frame, clip, alpha) {
   if (!CARDC) CARDC = new OffscreenCanvas(CARD[2], CARD[3]);
-  const cx = CARDC.getContext('2d', { willReadFrequently: true }), cr = clip.crop || { x: 0, y: 0, w: frame.displayWidth || frame.width, h: frame.displayHeight || frame.height };
-  cx.drawImage(frame, cr.x, cr.y, cr.w, cr.h, 0, 0, CARD[2], CARD[3]);
+  const cx = CARDC.getContext('2d', { willReadFrequently: true }), cr = clip.crop || { x: 0, y: 0, w: frame.f.displayWidth, h: frame.f.displayHeight };
+  blendDraw(cx, frame, cr.x, cr.y, cr.w, cr.h, 0, 0, CARD[2], CARD[3]);
   if (clip.lut) { const im = cx.getImageData(0, 0, CARD[2], CARD[3]), d = im.data, [R, G, B] = clip.lut; for (let i = 0; i < d.length; i += 4) { d[i] = R[d[i]]; d[i + 1] = G[d[i + 1]]; d[i + 2] = B[d[i + 2]]; } cx.putImageData(im, 0, 0); }
   x.save(); x.globalAlpha = alpha; rr(x, CARD[0], CARD[1], CARD[2], CARD[3], 28); x.clip(); x.drawImage(CARDC, CARD[0], CARD[1]);
   const s = nameStrip().img; x.drawImage(s, CARD[0] + 12, CARD[1] + CARD[3] - s.height - 12); x.restore();
@@ -1039,7 +1050,9 @@ class Clip {
     for (;;) {
       if (this.err) throw this.err; if (performance.now() - t0 > 20000) throw new Error('توقف فك الفيديو');
       while (this.q.length >= 2 && this.q[1].timestamp <= us) this.q.shift().close();
-      if (this.q.length >= 2 || (this.done && this.q.length)) return this.q[0];
+      // إطاران متجاوران مع نسبة المزج: حركة ناعمة حين تختلف سرعة المقطع قليلاً عن 24 إطاراً في الثانية
+      if (this.q.length >= 2) { const a = this.q[0], b = this.q[1]; return { f: a, g: b, w: Math.min(1, Math.max(0, (us - a.timestamp) / Math.max(1, b.timestamp - a.timestamp))) }; }
+      if (this.done && this.q.length) return { f: this.q[0], g: null, w: 0 };
       if (this.done) return null;
       if (this.k < this.s.length) { for (let m = 0; m < 4 && this.k < this.s.length; m++, this.k++) { const s = this.s[this.k];
         this.dec.decode(new EncodedVideoChunk({ type: s.is_sync ? 'key' : 'delta', timestamp: s.cts / s.timescale * 1e6, duration: s.duration / s.timescale * 1e6, data: s.data })); }
@@ -1057,7 +1070,8 @@ async function encCfg(w, h) {
     const { mux, ...cc } = c; try { if ((await AudioEncoder.isConfigSupported(cc)).supported) { ac = c; break; } } catch (_) {} }
   if (!ac) throw new Error('هذا المتصفح لا يدعم ترميز الصوت.');
   for (const codec of w * h > 1280 * 720 ? ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.64002a'] : ['avc1.64001f', 'avc1.4d001f', 'avc1.42e01f'])
-    for (const hw of ['prefer-hardware', 'no-preference']) { const c = { codec, width: w, height: h, bitrate: w * h > 1280 * 720 ? 4e6 : 2.5e6, bitrateMode: 'variable', framerate: FPS, hardwareAcceleration: hw, avc: { format: 'avc' } };
+    // جودة ثابتة (quantizer) حيث يدعمها المتصفح: لا تُجوَّع إطارات المحاضر بعد الانتقالات فلا تتكسر ولا تبهت؛ وإلا معدل بت مرتفع
+    for (const mode of ['quantizer', 'variable']) for (const hw of ['prefer-hardware', 'no-preference']) { const c = { codec, width: w, height: h, bitrate: w * h > 1280 * 720 ? 10e6 : 6e6, bitrateMode: mode, framerate: FPS, hardwareAcceleration: hw, latencyMode: 'quality', avc: { format: 'avc' } };
       try { if ((await VideoEncoder.isConfigSupported(c)).supported) return { ac, vc: c }; } catch (_) {} }
   throw new Error('هذا الجهاز لا يدعم ترميز H.264 بهذه الدقة. جرّب 720p.');
 }
@@ -1065,7 +1079,7 @@ function resampleTo(a, from, to) { if (from === to) return a; const n = Math.rou
 
 // ---------- النسخة المركّزة والريلز: اختيار الجمل من تسجيلك نفسه ----------
 function segmentsAll() {
-  return PLAN.map(p => { const s = P.slides[p.i], sp = E.sentenceSpans(s.sent || s.text, s.words, p.a16, p.dur);
+  return PLAN.map(p => { const s = P.slides[p.i], sp = E.sentenceSpans(s.sent || s.text, wordsOf(p), p.a16, p.dur);
     sp.forEach((x, k) => Object.assign(x, { id: (p.i + 1) + '.' + (k + 1), i: p.i, k, d: x.b - x.a, score: E.sentenceScore(DECK.slides[p.i], x.text) })); return sp; });
 }
 // جمل لا تُحذف إن ظهرت الشريحة: كلامك أثناء ظهورك في مقطع Flow
@@ -1105,33 +1119,37 @@ function spansOf(p, segs) {
   const out = sp.map(s => [s.a, s.b]); out[out.length - 1][1] = Math.min(p.total, out[out.length - 1][1] + (p.mode === 'close' ? p.tail : 0.4)); return out;
 }
 async function pickReel() {
-  const SG = segmentsAll(), last = PLAN.length - 1;
-  // الهوك: أقوى جملة قصيرة في المحاضرة كلها (رقم لافت، سؤال، نتيجة)، لا جملة انتقالية
-  const hookScore = x => x.score + (/؟/.test(x.text) ? 1.5 : 0) + ((x.text.match(/في المئة|بالمئة|ألف|مئة|عشر/g) || []).length ? 1 : 0) - (/^(و|ف|ثم|أما|لذلك|وهنا|ونقف|ننتقل|بعد)/.test(x.text) ? 1 : 0) - (x.d > 10 ? 0.5 : 0) + (faceOK(x) ? 1.2 : 0);
-  const faceOK = x => PLAN[x.i].mode === 'open' && x.a < PLAN[x.i].T - 2;
-  const hooks = SG.flat().filter(x => x.i > 0 && x.i < last && x.d >= 3 && x.d <= 12);
-  const body = SG.flat().filter(x => x.d >= 3 && x.d <= 16 && x.i > 0);
-  let hook = null, list = null;
-  const j = await askJSON(`أنت صانع ريلز تعليمية محترف. من جمل محاضرة مسجّلة، اختر ريلز طولياً مدته بين 60 و85 ثانية:
-1) «hook»: أقوى جملة تشد المشاهد في أول ثوانٍ (رقم لافت أو نتيجة أو سؤال، لا جملة انتقالية تبدأ بـ «و» أو «أما»)، من قائمة الهوك فقط، ويفضَّل ألا تزيد على 10 ثوانٍ.
-2) «body»: جمل بالترتيب الذي تريده (بلا تكرار للهوك) تعطي الفكرة الأساسية وأقوى الأرقام والنتائج، كل جملة مفهومة وحدها.
-قائمة الهوك (الجمل المعلَّمة [وجه] يظهر فيها المحاضر نفسه وهو يتكلم، وهي الأفضل للهوك إن كانت قوية):
-${hooks.map(x => `${x.id} (${x.d.toFixed(1)}ث)${faceOK(x) ? ' [وجه]' : ''}: ${x.text}`).join('\n')}
-كل الجمل:
-${body.map(x => `${x.id} (${x.d.toFixed(1)}ث): ${x.text}`).join('\n')}
+  // ريلز تجميعي: لقطات المحاضر وهو يتكلم (مقاطع Flow مع صوته) هي الأساس، وتتخللها شريحتان أو ثلاث من أهم الشرائح
+  const SG = segmentsAll(), last = PLAN.length - 1, byId = Object.fromEntries(SG.flat().map(x => [x.id, x]));
+  const faces = PLAN.filter(p => p.mode === 'open' && p.i > 0).map(p => { const s = []; for (const x of SG[p.i]) { if (x.b > p.T + 0.6) break; s.push(x); }
+    return s.length ? { id: s[0].id, i: p.i, segs: s, d: s[s.length - 1].b - s[0].a, text: s.map(x => x.text).join(' '), score: s.reduce((v, x) => v + x.score, 0) } : null; }).filter(Boolean);
+  const faceIds = new Set(faces.flatMap(f => f.segs.map(x => x.id)));
+  const slides = SG.flat().filter(x => x.i > 0 && x.i < last && !faceIds.has(x.id) && x.d >= 3 && x.d <= 9);
+  const fById = Object.fromEntries(faces.map(f => [f.id, f]));
+  let hook = null, body = null;
+  const j = await askJSON(`أنت صانع ريلز تعليمية محترف. اصنع ريلز طولياً مدته بين 50 و65 ثانية (تُضاف بعده لقطة الختام) من محاضرة مسجّلة.
+الريلز تجميعي: أساسه لقطات المحاضر وهو يتكلم أمام الكاميرا (قائمة «وجه»)، وتتخلله شريحتان أو ثلاث فقط من أهم الشرائح (قائمة «شريحة»).
+- «hook»: لقطة وجه هي الأقوى لشد المشاهد في أول ثوانٍ.
+- «body»: بقية اللقطات بالترتيب المناسب لقصة مفهومة: من 5 إلى 8 لقطات وجه، و2 أو 3 لقطات شريحة فيها أقوى الأرقام والنتائج.
+لقطات الوجه:
+${faces.map(f => `${f.id} (${f.d.toFixed(1)}ث): ${f.text}`).join('\n')}
+لقطات الشرائح:
+${slides.map(x => `${x.id} (${x.d.toFixed(1)}ث): ${x.text}`).join('\n')}
 أعد JSON فقط: {"hook":"رقم","body":["رقم", ...]}`);
-  const byId = Object.fromEntries(SG.flat().map(x => [x.id, x]));
-  if (j && byId[j.hook] && Array.isArray(j.body)) { hook = byId[j.hook]; list = j.body.map(String).filter(id => byId[id] && id !== hook.id).map(id => byId[id]); }
-  if (!hook) { // بديل: أقوى جملة افتتاحية، ثم أقوى الجمل من شرائح مختلفة بترتيب المحاضرة
-    hook = hooks.sort((x, y) => hookScore(y) - hookScore(x))[0] || SG[0][0];
-    const seen = new Set([hook.i]); list = [];
-    for (const x of body.filter(x => x !== hook).sort((x, y) => y.score / Math.sqrt(y.d) - x.score / Math.sqrt(x.d))) { if (seen.has(x.i) || x.i === last) continue; if (sumD([hook, ...list, x]) > 75) continue; seen.add(x.i); list.push(x); if (sumD([hook, ...list]) >= 60) break; }
-    list.sort((x, y) => x.i - y.i || x.k - y.k);
+  if (j && fById[j.hook] && Array.isArray(j.body)) { hook = fById[j.hook]; body = j.body.map(String).filter(id => id !== hook.id).map(id => fById[id] || (byId[id] && !faceIds.has(id) ? byId[id] : null)).filter(Boolean); }
+  if (!hook) { // بديل: أقوى لقطة وجه هوكاً، ثم لقطات الوجه بترتيب المحاضرة، وتتخللها أقوى الشرائح رقماً ونتيجة
+    const hs = f => f.score + (/؟/.test(f.text) ? 1.5 : 0) + ((f.text.match(/في المئة|بالمئة|ألف|مئة/g) || []).length ? 1 : 0) - (f.d > 10 ? 1 : 0);
+    hook = [...faces].sort((x, y) => hs(y) - hs(x))[0];
+    const fs = faces.filter(f => f !== hook && f.d <= 10), keyS = [...slides].sort((x, y) => y.score / Math.sqrt(y.d) - x.score / Math.sqrt(x.d)).slice(0, 3);
+    body = [...fs, ...keyS].sort((x, y) => x.i - y.i); let tot = hook.d;
+    body = body.filter(x => { if (tot + x.d > 64) return false; tot += x.d; return true; });
   }
-  while (list.length && sumD([hook, ...list]) > 85) list.pop();
+  while (body.length && sumD([hook, ...body]) > 68) body.pop();
+  const item = x => x.segs ? { p: PLAN[x.i], spans: [[x.segs[0].a, Math.min(x.segs[x.segs.length - 1].b + 0.2, PLAN[x.i].total)]], seg: { sa: x.segs[0].sa, sb: x.segs[x.segs.length - 1].sb, text: x.text }, face: true }
+    : { p: PLAN[x.i], spans: [[x.a, Math.min(x.b + 0.25, PLAN[x.i].total)]], seg: x };
+  const items = [hook, ...body].map(item);
   const lastP = PLAN[last], closing = lastP.mode === 'close' ? mustOf(lastP, SG[last]) : [];
-  const items = [hook, ...list].map(x => ({ p: PLAN[x.i], spans: [[x.a, Math.min(x.b + 0.25, PLAN[x.i].total)]], seg: x }));
-  if (closing.length && sumD([hook, ...list, ...closing]) <= 92) items.push({ p: lastP, spans: spansOf(lastP, closing), seg: { sa: closing[0].sa, sb: closing[closing.length - 1].sb, text: closing.map(x => x.text).join(' ') } });
+  if (closing.length) items.push({ p: lastP, spans: spansOf(lastP, closing), seg: { sa: closing[0].sa, sb: closing[closing.length - 1].sb, text: closing.map(x => x.text).join(' ') }, face: true });
   return items;
 }
 
@@ -1151,11 +1169,11 @@ function captionAt(seg, t) { if (!seg) return ''; const ws = seg.text.replace(/[
   const L = ch.reduce((s, c) => s + c.length, 0), f = Math.min(Math.max((t - seg.sa) / Math.max(0.5, seg.sb - seg.sa), 0), 0.999); let acc = 0;
   for (const c of ch) { acc += c.length / L; if (f < acc) return c; } return ch[ch.length - 1]; }
 function drawPresenterFull(x, frame, clip, alpha) {
-  const fw = frame.displayWidth || frame.width, fh = frame.displayHeight || frame.height, cr = clip.crop || { x: 0, y: 0, w: fw, h: fh };
+  const fw = frame.f.displayWidth, fh = frame.f.displayHeight, cr = clip.crop || { x: 0, y: 0, w: fw, h: fh };
   let sw = cr.w, sh = cr.w * RH / RW; if (sh > cr.h) { sh = cr.h; sw = cr.h * RW / RH; } const sx = cr.x + (cr.w - sw) / 2, sy = cr.y + (cr.h - sh) / 2;
   const cw = Math.round(Math.min(sw, 720)), ch = Math.round(cw * RH / RW);
   if (!FULLC || FULLC.width !== cw) FULLC = new OffscreenCanvas(cw, ch); const cx = FULLC.getContext('2d', { willReadFrequently: true });
-  cx.imageSmoothingQuality = 'high'; cx.drawImage(frame, sx, sy, sw, sh, 0, 0, cw, ch);
+  cx.imageSmoothingQuality = 'high'; blendDraw(cx, frame, sx, sy, sw, sh, 0, 0, cw, ch);
   if (clip.lut) { const im = cx.getImageData(0, 0, cw, ch), d = im.data, [R, G, B] = clip.lut; for (let i = 0; i < d.length; i += 4) { d[i] = R[d[i]]; d[i + 1] = G[d[i + 1]]; d[i + 2] = B[d[i + 2]]; } cx.putImageData(im, 0, 0); }
   x.save(); x.globalAlpha = alpha; x.imageSmoothingQuality = 'high'; x.drawImage(FULLC, 0, 0, RW, RH);
   const g = x.createLinearGradient(0, RH * 0.55, 0, RH); g.addColorStop(0, 'rgba(11,37,69,0)'); g.addColorStop(1, 'rgba(11,37,69,.92)'); x.fillStyle = g; x.fillRect(0, RH * 0.55, RW, RH * 0.45); x.restore();
@@ -1164,7 +1182,7 @@ let FULLC = null;
 const RSL = [20, 560, 1040, 585];
 function reelFrame(x, it, t, img, edge, vf, isHook, title, prog) {
   const p = it.p, g = x.createLinearGradient(0, 0, 0, RH); g.addColorStop(0, '#0b2545'); g.addColorStop(1, '#13315c'); x.fillStyle = g; x.fillRect(0, 0, RW, RH);
-  const pp = presP(p, t), face = p.mode !== 'slide' && pp < 0.63 && vf;
+  const pp = it.face ? 0 : presP(p, t), face = p.mode !== 'slide' && pp < 0.63 && vf;
   // الشريحة دائماً في منتصف الشاشة، والمحاضر يملأ الشاشة أثناء كلامه أمام الكاميرا
   // حركة تقريب هادئة للشريحة طوال المقطع
   const z = 1 + 0.05 * Math.min(1, Math.max(0, (t - it.spans[0][0]) / Math.max(1, it.len))), zw = RSL[2] * z, zh = RSL[3] * z, zx = RSL[0] - (zw - RSL[2]) / 2, zy = RSL[1] - (zh - RSL[3]) / 2;
@@ -1187,6 +1205,7 @@ function reelEnd(x, title, f, n) {
 }
 
 // ---------- التصدير ----------
+const dip = it => it.p.mode === 'open' && it.spans[0][0] < it.p.T; // الشريحة تبدأ بظهور المحاضر
 async function doExport(kind, count) {
   const btns = ['bPrev', 'bAll', 'bShort', 'bReel', 'bAnalyze'].map($); btns.forEach(b => b && (b.disabled = true));
   try {
@@ -1199,7 +1218,7 @@ async function doExport(kind, count) {
     for (const it of tl) { it.len = it.spans.reduce((s, [a, b]) => s + b - a, 0); it.hl = it.p.hl.filter(([t]) => it.spans.some(([a, b]) => t >= a - 0.05 && t < b)); }
     window.__timeline = tl.map(it => ({ slide: it.p.i + 1, spans: it.spans.map(s => s.map(v => +v.toFixed(2))), text: it.seg ? it.seg.text : undefined }));
     const title = DECK.slides[0].title || '';
-    const { ac, vc } = await encCfg(w, h); const ASR = ac.sampleRate;
+    const { ac, vc } = await encCfg(w, h); const ASR = ac.sampleRate, VQ = vc.bitrateMode === 'quantizer' ? 23 : 0; window.__vmode = vc.bitrateMode;
     await Promise.all(['700 34px Cairo', '400 23px Cairo', '800 70px Cairo'].map(f => document.fonts.load(f))).catch(() => {});
     const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', video: { codec: 'avc', width: w, height: h, frameRate: FPS }, audio: { codec: ac.mux, numberOfChannels: 1, sampleRate: ASR } });
     let verr = null, aerr = null;
@@ -1208,7 +1227,7 @@ async function doExport(kind, count) {
     const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d'), snap = new OffscreenCanvas(w, h), sx = snap.getContext('2d');
     const endN = reel ? Math.round(2.5 * FPS) : 0, total = tl.reduce((s, it) => s + Math.round(it.len * FPS), 0) + endN; let gf = 0, as = 0; const t0 = performance.now();
     const pushAudio = pcm => { for (let i = 0; i < pcm.length; i += 4800) { const part = pcm.slice(i, i + 4800); ae.encode(new AudioData({ format: 'f32-planar', sampleRate: ASR, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round(as / ASR * 1e6), data: part })); as += part.length; } };
-    const emit = async (keyEvery) => { const frame = new VideoFrame(cv, { timestamp: Math.round(gf * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); ve.encode(frame, { keyFrame: gf % keyEvery === 0 }); frame.close(); while (ve.encodeQueueSize > 4) await sleep(1); gf++; };
+    const emit = async (keyEvery) => { const frame = new VideoFrame(cv, { timestamp: Math.round(gf * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); ve.encode(frame, { keyFrame: gf % keyEvery === 0, ...(VQ ? { avc: { quantizer: VQ } } : {}) }); frame.close(); while (ve.encodeQueueSize > 4) await sleep(1); gf++; };
     const sz = reel ? [RSL[2] * 2, RSL[3] * 2] : [FULL[2], FULL[3]];
     let nextImg = pageBitmap(tl[0].p.i, sz[0], sz[1]);
     for (let si = 0; si < tl.length; si++) {
@@ -1223,11 +1242,14 @@ async function doExport(kind, count) {
       const tOrig = tt => { let acc = 0; for (const [a, b] of it.spans) { if (tt < acc + b - a) return a + tt - acc; acc += b - a; } const l = it.spans[it.spans.length - 1]; return l[1]; };
       for (let f = 0; f < nfr; f++) {
         if (verr || aerr) throw verr || aerr;
-        const t = tOrig(f / FPS), vf = clip && presP(p, t) < 0.63 ? await clip.at(E.clipTime(p.clip.map, t)) : null;
+        const t = tOrig(f / FPS), vf = clip && (it.face || presP(p, t) < 0.63) ? await clip.at(E.clipTime(p.clip.map, t)) : null;
         if (reel) { x.setTransform(w / RW, 0, 0, h / RH, 0, 0); reelFrame(x, it, t, img, edge, vf, si === 0, si === 0 ? '' : title, gf / total); }
         else { x.setTransform(w / W0, 0, 0, h / H0, 0, 0); frameAt(x, p, t, img, edge, vf, it.hl); }
         x.setTransform(1, 0, 0, 1, 0, 0);
-        const xf = reel ? 6 : 10; if (si > 0 && f < xf) { x.globalAlpha = 1 - (f + 1) / xf; x.drawImage(snap, 0, 0); x.globalAlpha = 1; }
+        // انتقال نظيف: حين يتغير التخطيط (شريحة كاملة ← بطاقة المحاضر والشريحة) يخفت الإطار إلى الخلفية ثم يظهر الجديد، بلا تراكب صورتين
+        if (!reel && dip(it) && si > 0) { if (f < 8) { x.fillStyle = BG; x.globalAlpha = 1 - (f + 1) / 8; x.fillRect(0, 0, w, h); x.globalAlpha = 1; } }
+        else { const xf = reel ? 6 : 10; if (si > 0 && f < xf) { x.globalAlpha = 1 - (f + 1) / xf; x.drawImage(snap, 0, 0); x.globalAlpha = 1; } }
+        if (!reel && tl[si + 1] && dip(tl[si + 1]) && f >= nfr - 8) { x.fillStyle = BG; x.globalAlpha = (f - (nfr - 8) + 1) / 8; x.fillRect(0, 0, w, h); x.globalAlpha = 1; }
         if (!reel && si === tl.length - 1 && !count && f >= nfr - 22) { x.fillStyle = '#000'; x.globalAlpha = (f - (nfr - 22) + 1) / 22; x.fillRect(0, 0, w, h); x.globalAlpha = 1; }
         await emit(FPS * 2);
         if (f === nfr - 1) sx.drawImage(cv, 0, 0);
