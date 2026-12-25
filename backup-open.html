@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0f172a"><title>فتح نسخة احتياطية مشفّرة</title>
+<style>body{font-family:Cairo,Tahoma,sans-serif;background:#eef2f9;color:#0e1b33;margin:0;padding:16px;line-height:1.8}main{max-width:520px;margin:auto;background:#fff;border:1px solid #d8e0ec;border-radius:14px;padding:18px}h1{font-size:20px;margin:0 0 6px}label{display:block;margin:12px 0}input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #b9c5d8;border-radius:10px}button{font:inherit;font-weight:700;background:#0b2a5b;color:#fff;border:0;border-radius:10px;padding:10px 18px}button:disabled{opacity:.6}#m{margin-top:12px}.e{color:#b42318}.g{color:#15803d}</style></head>
+<body><main><h1>فتح نسخة احتياطية مشفّرة</h1><p>يُفك التشفير داخل جهازك فقط: لا يُرفع الملف ولا المفتاح إلى أي مكان.</p>
+<label>ملف النسخة (ينتهي بـ <span dir="ltr">.enc</span>)<input type="file" id="f"></label>
+<label>مفتاح التشفير (BACKUP_KEY)<input type="password" id="k" autocomplete="off" dir="ltr"></label>
+<button id="b" type="button">فك التشفير وحفظ الملف</button><p id="m" role="status"></p></main>
+<script>
+async function openBackup(buf,pass){ const u=new Uint8Array(buf); if(u.length<49||new TextDecoder().decode(u.slice(0,4))!=="STB1") throw new Error("هذا الملف ليس نسخة مشفّرة من المنصة. الحل: اختر ملفاً ينتهي بـ .enc من مجلد النسخ في Drive");
+ const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:u.slice(4,20),iterations:310000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+ try{ return await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(20,32)},key,u.slice(32)); }catch(_){ throw new Error("المفتاح غير صحيح أو الملف تالف. الحل: تأكد من مفتاح BACKUP_KEY الذي كان مضبوطاً يوم أخذ النسخة"); } }
+const $=s=>document.querySelector(s);
+$("#b").onclick=async()=>{ const f=$("#f").files[0],k=$("#k").value,m=$("#m"); m.className="e"; if(!f) return m.textContent="اختر ملف النسخة أولاً"; if(!k) return m.textContent="اكتب مفتاح التشفير"; $("#b").disabled=true; m.className=""; m.textContent="جارٍ فك التشفير…";
+ try{ const o=await openBackup(await f.arrayBuffer(),k); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([o],{type:"application/gzip"})); a.download=f.name.replace(/\.enc$/,""); a.click(); m.className="g"; m.textContent="تم. حُفظ الملف في التنزيلات بصيغة json.gz. احذفه من الجهاز بعد الانتهاء لأنه غير مشفّر."; }catch(e){ m.className="e"; m.textContent=e.message; } $("#b").disabled=false; };
+</script></body></html>
