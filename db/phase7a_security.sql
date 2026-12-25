@@ -10,7 +10,7 @@ grant execute on function public.is_staff() to authenticated, service_role;
 create or replace function public.setting_visible(p_key text) returns boolean language sql stable security definer set search_path = public as $$
   select case
     when public.is_admin() then true
-    when p_key in ('tr_texts','cme_texts','cert_template','trainee_link','grade_policy','icon_lib','board_brand','motion_brand','m3d_lib','wb_hand','video_fx','call_cfg') then auth.uid() is not null
+    when p_key in ('tr_texts','cme_texts','cert_template','trainee_link','tr_catalog','grade_policy','icon_lib','board_brand','motion_brand','m3d_lib','wb_hand','video_fx','call_cfg') then auth.uid() is not null
     when p_key in ('ai_credit','ai_budget','ai_prices','ai_free_state','cur_prompts','report_cfg','r2','heygen_cfg','veo_limits','hg_limits')
       or p_key like 'hg\_spend\_%' or p_key like 'hg\_look\_%' then false
     else public.is_staff() end $$;
@@ -218,3 +218,61 @@ do $$ begin
     create policy curbooks_staff_ins on storage.objects as restrictive for insert to authenticated with check (bucket_id <> 'curbooks' or (select public.is_staff()));
   end if;
 end $$;
+
+-- 14) المتدرّب يرى ما هو مشترك فيه فقط. الكتالوج مخفي ما لم يفعّله المدير (app_settings.tr_catalog)
+create or replace function public.tr_catalog_on() returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select (value->>'on')::boolean from public.app_settings where key = 'tr_catalog'), false) $$;
+create or replace function public.tr_sees(p_course uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is null or public.is_staff() or public.tr_is_enrolled(p_course) or public.tr_catalog_on() $$;
+revoke all on function public.tr_catalog_on(), public.tr_sees(uuid) from public;
+grant execute on function public.tr_catalog_on(), public.tr_sees(uuid) to anon, authenticated, service_role;
+
+alter policy "courses read" on public.tr_courses using ((published and public.tr_sees(id)) or public.tr_can_manage(id));
+alter policy "chapters read" on public.tr_chapters using (exists (select 1 from public.tr_courses c where c.id = tr_chapters.course_id and ((c.published and public.tr_sees(c.id)) or public.tr_can_manage(c.id))));
+alter policy "items read" on public.tr_items using (exists (select 1 from public.tr_courses c where c.id = tr_items.course_id and ((c.published and public.tr_sees(c.id)) or public.tr_can_manage(c.id))));
+alter policy "content read" on public.tr_item_content using (exists (select 1 from public.tr_items i where i.id = tr_item_content.item_id
+  and (public.tr_can_manage(i.course_id) or public.tr_is_enrolled(i.course_id) or (i.free_preview and public.tr_sees(i.course_id)))));
+alter policy "reviews read" on public.tr_reviews using (public.tr_sees(course_id));
+drop policy if exists orders_catalog_only on public.tr_orders;
+create policy orders_catalog_only on public.tr_orders as restrictive for insert to authenticated with check ((select public.tr_catalog_on()));
+
+-- إعلانات المحاضرين وصلاحيات الأدوار ليست للمتدرّب
+alter policy ann_trainers_read on public.announcements using ((select public.is_staff()) and published and audience = any (array['trainers','both']) and (expires_on is null or expires_on >= current_date));
+alter policy org_perms_read on public.org_perms to authenticated using ((org_id is null and (select public.is_staff())) or public.has_org_role(org_id));
+
+do $$ declare d text; n text; begin
+  d := pg_get_functiondef('public.tr_exam_list()'::regprocedure);
+  if position('tr_sees' in d) = 0 then n := replace(d, 'where e.published and c.published', 'where e.published and c.published and public.tr_sees(c.id)');
+    if n = d then raise exception 'tr_exam_list: لم يُعثر على موضع التعديل'; end if; execute n; end if;
+  d := pg_get_functiondef('public.tr_enroll_free(uuid)'::regprocedure);
+  if position('tr_catalog_on' in d) = 0 then n := replace(d, 'if not exists(select 1 from tr_courses where id = c and published and price = 0)',
+      'if not public.tr_catalog_on() then raise exception ''التسجيل الذاتي في الدورات مغلق. الحل: تواصل مع إدارة المركز لإضافتك إلى الدورة''; end if;' || chr(10) || '  if not exists(select 1 from tr_courses where id = c and published and price = 0)');
+    if n = d then raise exception 'tr_enroll_free: لم يُعثر على موضع التعديل'; end if; execute n; end if;
+end $$;
+
+-- المدير يضيف متدرّباً إلى دورة مباشرة
+create or replace function public.tr_admin_find(p_course uuid, p_q text) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare k text := btrim(coalesce(p_q, ''));
+begin
+  if not public.is_admin() then raise exception 'إضافة المتدرّبين إلى الدورات لمدير المنصة فقط. الحل: اطلب من المدير إضافة المتدرّب'; end if;
+  k := replace(replace(replace(k, '\', '\\'), '%', '\%'), '_', '\_');
+  return coalesce((select jsonb_agg(z) from (select t.id, t.full_name name, t.email, t.phone, exists (select 1 from public.tr_enrollments e where e.trainee = t.id and e.course_id = p_course) enrolled
+    from public.trainees t where t.active and (k = '' or t.full_name ilike '%' || k || '%' or t.email ilike '%' || k || '%' or t.phone ilike '%' || k || '%') order by t.full_name limit 30) z), '[]');
+end $$;
+create or replace function public.tr_admin_enroll(p_course uuid, p_trainee uuid) returns boolean language plpgsql security definer set search_path = public as $$
+declare c public.tr_courses; n int;
+begin
+  if not public.is_admin() then raise exception 'إضافة المتدرّبين إلى الدورات لمدير المنصة فقط. الحل: اطلب من المدير إضافة المتدرّب'; end if;
+  select * into c from public.tr_courses where id = p_course;
+  if c.id is null then raise exception 'الدورة غير موجودة. الحل: حدّث الصفحة ثم اختر الدورة من جديد'; end if;
+  if not exists (select 1 from public.trainees where id = p_trainee and active) then raise exception 'حساب المتدرّب غير موجود أو موقوف. الحل: ابحث عنه من جديد'; end if;
+  insert into public.tr_enrollments(trainee, course_id, source) values (p_trainee, p_course, 'admin') on conflict do nothing;
+  get diagnostics n = row_count;
+  if n > 0 then
+    delete from public.tr_wishlist where trainee = p_trainee and course_id = p_course;
+    perform public.tr_notify(p_trainee, 'أُضيفت دورة إلى حسابك', 'أضافك المركز إلى دورة «' || c.title || '».', '#my');
+  end if;
+  return n > 0;
+end $$;
+revoke all on function public.tr_admin_find(uuid, text), public.tr_admin_enroll(uuid, uuid) from public, anon;
+grant execute on function public.tr_admin_find(uuid, text), public.tr_admin_enroll(uuid, uuid) to authenticated, service_role;
