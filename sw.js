@@ -2,7 +2,7 @@
 // الواجهة: تُعرض فوراً من الذاكرة ثم تُحدَّث في الخلفية. المكتبات والخطوط الخارجية: تُحفظ بعد أول تحميل.
 // ملفات الوسائط العامة في تخزين Supabase بأسماء فريدة (مقاطع، أصوات، صور): تُحفظ في الجهاز عند أول تحميل ولا تُنزَّل مرة ثانية،
 // لتقليل استهلاك نقل البيانات من Supabase. لا يخزّن أي طلب آخر لـ Supabase (البيانات والدخول) ولا طلبات الذكاء الاصطناعي.
-const CACHE = "smart-trainer-v211";
+const CACHE = "smart-trainer-v212";
 const LIBS = "smart-trainer-libs-v1";
 const MEDIA = "smart-trainer-media-v1";
 // اسم الملف فيه رقم وقت (10 أرقام فأكثر) = لا يتغير محتواه؛ الملفات بأسماء ثابتة تُطلب من الشبكة كالمعتاد
@@ -28,7 +28,8 @@ async function media(req) {
 const SHELL = ["./", "./index.html", "./manifest.json", "./logo.jpg", "./icon-192.png", "./icon-512.png", "./icon-192-maskable.png", "./icon-512-maskable.png"];
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|storage\.googleapis\.com\/mediapipe-models|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBS && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// المواقع على النطاق نفسه تتشارك الذاكرة: يحذف كل موقع نسخه القديمة هو فقط، حتى لا تُنزَّل وسائط الموقع الآخر من جديد
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("smart-trainer-") && k !== CACHE && k !== LIBS && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const req = e.request; if (req.method !== "GET") return;
   const url = new URL(req.url);

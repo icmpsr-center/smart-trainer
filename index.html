@@ -3105,7 +3105,7 @@ async function vCur(){
     if(re){ await sb.from("cur_books").update({status:"queued",error:null,pages_read:0,retried:false,locked_until:null}).eq("id",re.dataset.cre); curKick(); list(); return; }
     if(del){ if(del.dataset.c!=="1"){ del.dataset.c="1"; del.textContent="تأكيد الحذف"; return; }
       const {data:bk}=await sb.from("cur_books").select("file_path").eq("id",del.dataset.cdel).maybeSingle(); const {error}=await sb.from("cur_books").delete().eq("id",del.dataset.cdel);
-      if(error) return toast(error.message,true); if(bk?.file_path) sb.storage.from("curbooks").remove([bk.file_path]).catch(()=>{}); toast("حُذف الكتاب"); list(); return; }
+      if(error) return toast(error.message,true); if(bk?.file_path){ const B=sb.storage.from("curbooks"), dir="svc/"+del.dataset.cdel; B.list(dir,{limit:1000}).then(({data})=>B.remove([bk.file_path,...(data||[]).map(x=>dir+"/"+x.name)])).catch(()=>{}); } toast("حُذف الكتاب"); list(); return; }
     if(ix){ const box=$("#cix_"+ix.dataset.cidx); if(!box.classList.contains("hidden")){ box.classList.add("hidden"); CUR_OPEN.delete("ix:"+ix.dataset.cidx); return; } CUR_OPEN.add("ix:"+ix.dataset.cidx); await curIdx(ix.dataset.cidx); }
   });
   list(); cpWin($("#cpMake"),tax,TREE); cpLib(adm); if(adm){ cpAdmin(tax); cpBulk(tax,TREE); }
@@ -3321,11 +3321,15 @@ function cpHtml(P,withNotes=true){
 }
 // ===== صور الكتاب: تُقص من صفحة PDF الأصلية في المتصفح حسب المواضع التي حددها الذكاء الاصطناعي =====
 const CP_PDF={}, CP_PG=new Map(), CP_FIG=new Map();
-function cpBookPdf(id){ return CP_PDF[id] ||= (async()=>{ await ensurePdf(); if(!window.pdfjsLib) throw new Error("تعذّر تحميل قارئ PDF");
-  const r=await fetch(CP_FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+await token()},body:JSON.stringify({action:"book_url",book_id:id})}); const j=await r.json().catch(()=>({}));
-  if(!j.url) throw new Error(j.error||"تعذّر فتح ملف الكتاب"); return pdfjsLib.getDocument({url:j.url}).promise; })().catch(e=>{ delete CP_PDF[id]; throw e; }); }
-function cpPage(book,n){ const k=book+"|"+n; if(!CP_PG.has(k)) CP_PG.set(k,(async()=>{ const pdf=await cpBookPdf(book); const pg=await pdf.getPage(n); const vp=pg.getViewport({scale:2.2}); const c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height); await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; return c; })().catch(e=>{ CP_PG.delete(k); throw e; })); return CP_PG.get(k); }
-async function cpFigBlob(im){ const c=await cpPage(im.book,im.pdf_page); const [y0,x0,y1,x1]=im.box; const p=10, sx=Math.max(0,x0/1000*c.width-p), sy=Math.max(0,y0/1000*c.height-p), w=Math.min(c.width-sx,(x1-x0)/1000*c.width+2*p), h=Math.min(c.height-sy,(y1-y0)/1000*c.height+2*p);
+// تُطلب صفحات الدرس فقط (ملف صغير) وتُحفظ في الجهاز، فلا يُنزَّل الكتاب كاملاً عند كل عرض
+async function cpBookData(id,a,z){ const key=`./__book/${id}/${a||0}-${z||0}`; let C=null; try{ C=a?await caches.open("smart-trainer-media-v1"):null; const hit=await C?.match(key); if(hit) return {data:await hit.arrayBuffer(),from:a}; }catch(_){ C=null; }
+  const r=await fetch(CP_FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+await token()},body:JSON.stringify({action:"book_url",book_id:id,from:a||undefined,to:z||undefined})}); const j=await r.json().catch(()=>({}));
+  if(!j.url) throw new Error(j.error||"تعذّر فتح ملف الكتاب"); const f=await fetch(j.url); if(!f.ok) throw new Error("تعذّر فتح ملف الكتاب"); const data=await f.arrayBuffer(), from=+j.from||1;
+  if(C&&from===a) C.put(key,new Response(data.slice(0),{headers:{"Content-Type":"application/pdf"}})).catch(()=>{}); return {data,from}; }
+function cpBookPdf(id,a,z){ const k=`${id}|${a||0}|${z||0}`; return CP_PDF[k] ||= (async()=>{ await ensurePdf(); if(!window.pdfjsLib) throw new Error("تعذّر تحميل قارئ PDF");
+  const d=await cpBookData(id,a,z); return {pdf:await pdfjsLib.getDocument({data:d.data}).promise,from:d.from}; })().catch(e=>{ delete CP_PDF[k]; throw e; }); }
+function cpBkPage(im){ const n=im.pdf_page, k=im.book+"|"+n; if(!CP_PG.has(k)) CP_PG.set(k,(async()=>{ const B=await cpBookPdf(im.book,im.from,im.to); const pg=await B.pdf.getPage(n-B.from+1); const vp=pg.getViewport({scale:2.2}); const c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height); await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; return c; })().catch(e=>{ CP_PG.delete(k); throw e; })); return CP_PG.get(k); }
+async function cpFigBlob(im){ const c=await cpBkPage(im); const [y0,x0,y1,x1]=im.box; const p=10, sx=Math.max(0,x0/1000*c.width-p), sy=Math.max(0,y0/1000*c.height-p), w=Math.min(c.width-sx,(x1-x0)/1000*c.width+2*p), h=Math.min(c.height-sy,(y1-y0)/1000*c.height+2*p);
   const o=document.createElement("canvas"); o.width=Math.max(1,Math.round(w)); o.height=Math.max(1,Math.round(h)); const g=o.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,o.width,o.height); g.drawImage(c,sx,sy,w,h,0,0,o.width,o.height);
   return new Promise((ok,no)=>o.toBlob(b=>b?ok(b):no(new Error("تعذّر قص الصورة")),"image/jpeg",0.9)); }
 function cpFig(im){ if(!im?.book||!im.box) return Promise.resolve(im?.url||null); const k=`${im.book}|${im.pdf_page}|${im.box}`; if(!CP_FIG.has(k)) CP_FIG.set(k,cpFigBlob(im).then(b=>URL.createObjectURL(b)).catch(e=>{ CP_FIG.delete(k); throw e; })); return CP_FIG.get(k); }
