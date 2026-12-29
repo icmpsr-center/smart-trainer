@@ -626,7 +626,7 @@ declare k text; v jsonb; begin
   perform public.rs_docs_need(p_org);
   if jsonb_typeof(p_cfg) is distinct from 'object' or length(p_cfg::text) > 12000 then raise exception 'إعدادات الترويسة غير صالحة. الحل: أعد فتح الصفحة'; end if;
   for k, v in select * from jsonb_each(p_cfg) loop
-    if k not in ('head','logoR','logoC','logoL','logoB','t1','t2','t3','box1','box2','note','wm','bg','c1','c2') or jsonb_typeof(v) not in ('string','boolean') then raise exception 'إعدادات الترويسة غير صالحة. الحل: أعد فتح الصفحة'; end if;
+    if k not in ('head','logoR','logoC','logoL','logoB','t1','t2','t3','box1','box2','note','wm','bg','c1','c2','photo') or jsonb_typeof(v) not in ('string','boolean') then raise exception 'إعدادات الترويسة غير صالحة. الحل: أعد فتح الصفحة'; end if;
     -- الشعارات من تخزين المنصة أو من ملفاتها فقط
     if k like 'logo%' and v #>> '{}' not in ('','-') and v #>> '{}' !~ '^(https://[a-z0-9]+[.]supabase[.]co/storage/v1/object/public/[A-Za-z0-9_./-]+|[.]/cert/[a-z]+[.]png)$' then raise exception 'رابط أحد الشعارات غير مقبول. الحل: ارفع الصورة من هذه الصفحة'; end if;
     if k in ('c1','c2') and v #>> '{}' !~ '^#[0-9a-fA-F]{6}$' then raise exception 'لون الكتابة غير صالح. الحل: اختره من مربع الألوان'; end if;
@@ -693,10 +693,17 @@ declare y public.gb_years; r public.rs_rules; u public.rs_runs; begin
     select jsonb_build_object('stage', r.stage, 'no', public.rs_no(p_grade), 'year', y.name, 'status', u.status, 'cfg', coalesce((select cfg from public.rs_cert_cfg where org_id = y.org_id), '{}'),
       'terms', (select jsonb_agg(name order by no) from public.gb_terms where year_id = p_year),
       'subjects', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'track', track, 'counted', counted) order by counted desc, ord, name), '[]') from sb),
-      'rows', (select coalesce(jsonb_agg(jsonb_build_object('sn', public.rs_serial(p_year, st.id), 'id', st.id, 'no', st.student_no, 'name', st.full_name, 'section', rw.section, 'track', rw.track, 'lang', rw.lang, 'round', rw.round, 'res', rw.res, 'total', rw.total, 'mx', rw.mx, 'av', rw.av, 'label', rw.label, 'd', rw.d, 'rg', rk.g, 'rs', rk.s,
+      'rows', (select coalesce(jsonb_agg(jsonb_build_object('sn', public.rs_serial(p_year, st.id), 'ph', coalesce(st.face_src = 'upload' and st.photo_thumb is not null, false), 'id', st.id, 'no', st.student_no, 'name', st.full_name, 'section', rw.section, 'track', rw.track, 'lang', rw.lang, 'round', rw.round, 'res', rw.res, 'total', rw.total, 'mx', rw.mx, 'av', rw.av, 'label', rw.label, 'd', rw.d, 'rg', rk.g, 'rs', rk.s,
           'x', (select coalesce(jsonb_object_agg(subject_id, o), '{}') from (select subject_id, jsonb_object_agg(no, trim_scale(v)) o from xt where xt.student_id = rw.student_id group by 1) z),
           'p', (select jsonb_build_object('bd', p.birth_date, 'bp', p.birth_place, 'g', p.gender, 'nt', p.nationality, 'rg', p.reg_no) from public.rs_people p where p.student_id = rw.student_id)) order by rw.track, rw.section, st.full_name, st.student_no), '[]')
         from rw join public.students st on st.id = rw.student_id left join rk on rk.student_id = rw.student_id))); end $$;
+
+-- صور الشهادة: المرفوعة من الإدارة وحدها، لا صورة الدخول الملتقطة للتحقق من الهوية
+create or replace function public.rs_photos(p_year uuid, p_students uuid[]) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare o uuid := (select org_id from public.gb_years where id = p_year); begin
+  perform public.rs_docs_need(o); if coalesce(cardinality(p_students), 0) > 100 then raise exception 'عدد غير صالح. الحل: أعد فتح الصفحة'; end if;
+  return (select coalesce(jsonb_object_agg(st.id, st.photo_thumb), '{}') from public.students st join public.gb_enroll e on e.student_id = st.id and e.year_id = p_year
+    where st.id = any(p_students) and st.org_id = o and st.face_src = 'upload' and st.photo_thumb ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'); end $$;
 
 create or replace function public.rs_cert_log(p_year uuid, p_grade text, p_n int) returns void language plpgsql security definer set search_path = public as $$
 declare o uuid := (select org_id from public.gb_years where id = p_year); begin
@@ -706,7 +713,7 @@ declare o uuid := (select org_id from public.gb_years where id = p_year); begin
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'rs\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.proname in ('rs_rule_save','rs_template','rs_langs','rs_finals','rs_case_add','rs_case_void','rs_prior_get','rs_prior_save','rs_prior_fill','rs_calc','rs_step','rs_resit_get','rs_resit_save','rs_home','rs_grade','rs_result','rs_slips','rs_people_get','rs_people_save','rs_cert_cfg_save','rs_serials_make','rs_names_get','rs_names_save','rs_cert','rs_cert_log','rs_history') then execute format('grant execute on function %s to authenticated', f.sig); end if;
+    if f.proname in ('rs_rule_save','rs_template','rs_langs','rs_finals','rs_case_add','rs_case_void','rs_prior_get','rs_prior_save','rs_prior_fill','rs_calc','rs_step','rs_resit_get','rs_resit_save','rs_home','rs_grade','rs_result','rs_slips','rs_people_get','rs_people_save','rs_cert_cfg_save','rs_serials_make','rs_names_get','rs_names_save','rs_cert','rs_photos','rs_cert_log','rs_history') then execute format('grant execute on function %s to authenticated', f.sig); end if;
     execute format('grant execute on function %s to service_role', f.sig);
   end loop;
 end $$;
