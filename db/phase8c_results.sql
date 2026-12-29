@@ -565,7 +565,7 @@ declare y public.gb_years; sec text := coalesce(p_section,''); r public.rs_rules
       'subjects', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'track', track, 'pm', pass_min,
           'x', (select coalesce(jsonb_object_agg(term_id, jsonb_build_array(w, f)), '{}') from (select term_id, sum(max) filter (where not final) w, sum(max) filter (where final) f from cp where cp.subject_id = sb.id group by 1) z),
           'draft', (select coalesce(jsonb_agg(distinct cp.term_id), '[]') from cp left join public.gb_sheets h on h.comp_id = cp.id and h.section = sec where cp.subject_id = sb.id and coalesce(h.status,'draft') <> 'approved')) order by track, ord, name), '[]') from sb where exists (select 1 from cp where cp.subject_id = sb.id)),
-      'rows', (select coalesce(jsonb_agg(jsonb_build_object('sn', public.rs_serial(p_year, en.student_id), 'no', en.student_no, 'name', en.full_name, 'id', en.student_id, 'track', en.track,
+      'rows', (select coalesce(jsonb_agg(jsonb_build_object('sn', public.rs_serial(en.student_id), 'no', en.student_no, 'name', en.full_name, 'id', en.student_id, 'track', en.track,
           'ex', (select coalesce(jsonb_agg(subject_id), '[]') from cs where kind = 'exempt' and cs.student_id = en.student_id),
           'm', (select coalesce(jsonb_object_agg(subject_id || ':' || term_id, jsonb_build_object('w', trim_scale(w), 'f', trim_scale(f), 'bar', bar, 'ab', ab > 0, 'ok', miss = 0 and ex = 0)), '{}') from mk where mk.student_id = en.student_id),
           'r', (select jsonb_build_object('res', rw.res, 'total', rw.total, 'mx', rw.mx, 'av', rw.av, 'label', rw.label, 'd', rw.d) from rw where rw.student_id = en.student_id)) order by en.full_name, en.student_no), '[]') from en))); end $$;
@@ -585,6 +585,7 @@ create table if not exists public.rs_people (
   nationality text not null default '' check (length(nationality) <= 40),
   religion text not null default '' check (length(religion) <= 40),
   reg_no text not null default '' check (length(reg_no) <= 40),
+  name_en text not null default '' check (name_en ~ '^[A-Za-z .''-]{0,100}$'), place_en text not null default '' check (place_en ~ '^[A-Za-z .,''()-]{0,80}$'), nat_en text not null default '' check (nat_en ~ '^[A-Za-z .''-]{0,40}$'),
   by_user uuid, at timestamptz not null default now()
 );
 create table if not exists public.rs_cert_cfg (
@@ -602,22 +603,23 @@ begin if p_org is null or not public.rs_docs(p_org) then raise exception 'الش
 create or replace function public.rs_people_get(p_year uuid, p_grade text) returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin
   perform public.rs_docs_need((select org_id from public.gb_years where id = p_year));
-  return (select coalesce(jsonb_agg(jsonb_build_object('id', st.id, 'no', st.student_no, 'name', st.full_name, 'section', e.section, 'bd', p.birth_date, 'bp', coalesce(p.birth_place,''), 'g', coalesce(p.gender,''), 'nt', coalesce(p.nationality,''), 'rl', coalesce(p.religion,''), 'rg', coalesce(p.reg_no,'')) order by e.section, st.full_name, st.student_no), '[]')
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', st.id, 'no', st.student_no, 'name', st.full_name, 'section', e.section, 'bd', p.birth_date, 'bp', coalesce(p.birth_place,''), 'g', coalesce(p.gender,''), 'nt', coalesce(p.nationality,''), 'rl', coalesce(p.religion,''), 'rg', coalesce(p.reg_no,''), 'ne', coalesce(p.name_en,''), 'pe', coalesce(p.place_en,''), 'te', coalesce(p.nat_en,'')) order by e.section, st.full_name, st.student_no), '[]')
     from public.gb_enroll e join public.students st on st.id = e.student_id left join public.rs_people p on p.student_id = st.id where e.year_id = p_year and e.grade = p_grade and e.active); end $$;
 
 create or replace function public.rs_people_save(p_year uuid, p_grade text, p_rows jsonb) returns int language plpgsql security definer set search_path = public as $$
 declare o uuid := (select org_id from public.gb_years where id = p_year); x record; nm text; n int := 0; td date := (now() at time zone 'Asia/Aden')::date; begin
   perform public.rs_docs_need(o);
   if jsonb_typeof(p_rows) is distinct from 'array' or jsonb_array_length(p_rows) > 5000 then raise exception 'بيانات غير صالحة. الحل: أعد فتح الصفحة'; end if;
-  for x in select (z->>'s')::uuid s, nullif(btrim(z->>'bd'),'')::date bd, btrim(coalesce(z->>'bp','')) bp, btrim(coalesce(z->>'g','')) g, btrim(coalesce(z->>'nt','')) nt, btrim(coalesce(z->>'rl','')) rl, btrim(coalesce(z->>'rg','')) rg from jsonb_array_elements(p_rows) z loop
+  for x in select (z->>'s')::uuid s, nullif(btrim(z->>'bd'),'')::date bd, btrim(coalesce(z->>'bp','')) bp, btrim(coalesce(z->>'g','')) g, btrim(coalesce(z->>'nt','')) nt, btrim(coalesce(z->>'rl','')) rl, btrim(coalesce(z->>'rg','')) rg, regexp_replace(btrim(coalesce(z->>'ne','')), '\s+', ' ', 'g') ne, btrim(coalesce(z->>'pe','')) pe, btrim(coalesce(z->>'te','')) te from jsonb_array_elements(p_rows) z loop
     select st.full_name into nm from public.gb_enroll e join public.students st on st.id = e.student_id and st.org_id = o where e.year_id = p_year and e.grade = p_grade and e.student_id = x.s;
     if nm is null then raise exception 'الطالب ليس مقيداً في هذا الصف. الحل: اختره من القائمة'; end if;
     if x.bd is not null and not (x.bd between '1950-01-01' and td - 365) then raise exception 'تاريخ ميلاد «%» غير صالح. الحل: اكتبه سنة ثم شهراً ثم يوماً', nm; end if;
     if x.g not in ('','m','f') then raise exception 'جنس «%» غير معروف. الحل: اختر ذكر أو أنثى', nm; end if;
     if length(x.bp) > 80 or greatest(length(x.nt), length(x.rl), length(x.rg)) > 40 then raise exception 'إحدى بيانات «%» أطول من المسموح. الحل: اختصرها', nm; end if;
-    insert into public.rs_people(student_id, birth_date, birth_place, gender, nationality, religion, reg_no, by_user) values (x.s, x.bd, x.bp, x.g, x.nt, x.rl, x.rg, auth.uid())
-      on conflict (student_id) do update set birth_date = excluded.birth_date, birth_place = excluded.birth_place, gender = excluded.gender, nationality = excluded.nationality, religion = excluded.religion, reg_no = excluded.reg_no, by_user = excluded.by_user, at = now()
-      where (rs_people.birth_date, rs_people.birth_place, rs_people.gender, rs_people.nationality, rs_people.religion, rs_people.reg_no) is distinct from (excluded.birth_date, excluded.birth_place, excluded.gender, excluded.nationality, excluded.religion, excluded.reg_no);
+    if x.ne !~ '^[A-Za-z .''-]{0,100}$' or x.pe !~ '^[A-Za-z .,''()-]{0,80}$' or x.te !~ '^[A-Za-z .''-]{0,40}$' then raise exception 'البيانات الإنجليزية لـ «%» فيها حروف غير إنجليزية أو أطول من المسموح. الحل: اكتبها بالحروف الإنجليزية كما في الجواز', nm; end if;
+    insert into public.rs_people(student_id, birth_date, birth_place, gender, nationality, religion, reg_no, name_en, place_en, nat_en, by_user) values (x.s, x.bd, x.bp, x.g, x.nt, x.rl, x.rg, x.ne, x.pe, x.te, auth.uid())
+      on conflict (student_id) do update set birth_date = excluded.birth_date, birth_place = excluded.birth_place, gender = excluded.gender, nationality = excluded.nationality, religion = excluded.religion, reg_no = excluded.reg_no, name_en = excluded.name_en, place_en = excluded.place_en, nat_en = excluded.nat_en, by_user = excluded.by_user, at = now()
+      where (rs_people.birth_date, rs_people.birth_place, rs_people.gender, rs_people.nationality, rs_people.religion, rs_people.reg_no, rs_people.name_en, rs_people.place_en, rs_people.nat_en) is distinct from (excluded.birth_date, excluded.birth_place, excluded.gender, excluded.nationality, excluded.religion, excluded.reg_no, excluded.name_en, excluded.place_en, excluded.nat_en);
     if found then n := n + 1; insert into public.rs_log(org_id, year_id, grade, student_id, event, by_user) values (o, p_year, p_grade, x.s, 'people', auth.uid()); end if;
   end loop; return n; end $$;
 
@@ -634,17 +636,17 @@ declare k text; v jsonb; begin
   end loop;
   insert into public.rs_cert_cfg(org_id, cfg, by_user) values (p_org, p_cfg, auth.uid()) on conflict (org_id) do update set cfg = excluded.cfg, by_user = excluded.by_user, at = now(); end $$;
 
--- الرقم التسلسلي: سنة نهاية العام (رقمان) ثم تسلسل من أربعة أرقام أو أكثر؛ يُعطى مرة واحدة لكل طالب في العام ولا يتغير ولا يتكرر في الجهة
+-- الرقم المدرسي (وهو التسلسلي): سنة نهاية عام الإصدار (رقمان) ثم تسلسل من أربعة أرقام أو أكثر؛ يُعطى مرة واحدة لكل طالب، ويبقى معه في كل الأعوام، ولا يتكرر في الجهة
 create table if not exists public.rs_serials (
   year_id uuid not null references public.gb_years(id), student_id uuid not null references public.students(id),
   org_id uuid not null references public.orgs(id), yy text not null, n int not null check (n > 0),
   by_user uuid, at timestamptz not null default now(),
-  primary key (year_id, student_id), unique (org_id, yy, n)
+  primary key (student_id), unique (org_id, yy, n)
 );
-create index if not exists rs_serials_student on public.rs_serials(student_id);
+create index if not exists rs_serials_year on public.rs_serials(year_id);
 alter table public.rs_serials enable row level security; revoke all on public.rs_serials from public, anon, authenticated;
-create or replace function public.rs_serial(p_year uuid, p_student uuid) returns text language sql stable security definer set search_path = public as $$
-  select yy || lpad(n::text, greatest(4, length(n::text)), '0') from public.rs_serials where year_id = p_year and student_id = p_student $$;
+create or replace function public.rs_serial(p_student uuid) returns text language sql stable security definer set search_path = public as $$
+  select yy || lpad(n::text, greatest(4, length(n::text)), '0') from public.rs_serials where student_id = p_student $$;
 create or replace function public.rs_serials_make(p_year uuid, p_grade text) returns int language plpgsql security definer set search_path = public as $$
 declare y public.gb_years; pre text; st int; k int; begin
   select * into y from public.gb_years where id = p_year; perform public.rs_docs_need(y.org_id);
@@ -654,7 +656,7 @@ declare y public.gb_years; pre text; st int; k int; begin
   st := greatest(st - 1, coalesce((select max(n) from public.rs_serials where org_id = y.org_id and yy = pre), 0));
   insert into public.rs_serials(year_id, student_id, org_id, yy, n, by_user)
     select p_year, e.student_id, y.org_id, pre, st + row_number() over (order by e.section, s.full_name, s.student_no), auth.uid() from public.gb_enroll e join public.students s on s.id = e.student_id
-      where e.year_id = p_year and e.grade = p_grade and e.active and not exists (select 1 from public.rs_serials z where z.year_id = p_year and z.student_id = e.student_id);
+      where e.year_id = p_year and e.grade = p_grade and e.active and not exists (select 1 from public.rs_serials z where z.student_id = e.student_id);
   get diagnostics k = row_count;
   if k > 0 then insert into public.rs_log(org_id, year_id, grade, event, new, by_user) values (y.org_id, p_year, p_grade, 'serial', k::text, auth.uid()); end if;
   return k; end $$;
@@ -693,9 +695,9 @@ declare y public.gb_years; r public.rs_rules; u public.rs_runs; begin
     select jsonb_build_object('stage', r.stage, 'no', public.rs_no(p_grade), 'year', y.name, 'status', u.status, 'cfg', coalesce((select cfg from public.rs_cert_cfg where org_id = y.org_id), '{}'),
       'terms', (select jsonb_agg(name order by no) from public.gb_terms where year_id = p_year),
       'subjects', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'track', track, 'counted', counted) order by counted desc, ord, name), '[]') from sb),
-      'rows', (select coalesce(jsonb_agg(jsonb_build_object('sn', public.rs_serial(p_year, st.id), 'ph', coalesce(st.face_src = 'upload' and st.photo_thumb is not null, false), 'id', st.id, 'no', st.student_no, 'name', st.full_name, 'section', rw.section, 'track', rw.track, 'lang', rw.lang, 'round', rw.round, 'res', rw.res, 'total', rw.total, 'mx', rw.mx, 'av', rw.av, 'label', rw.label, 'd', rw.d, 'rg', rk.g, 'rs', rk.s,
+      'rows', (select coalesce(jsonb_agg(jsonb_build_object('sn', public.rs_serial(st.id), 'ph', coalesce(st.face_src = 'upload' and st.photo_thumb is not null, false), 'id', st.id, 'no', st.student_no, 'name', st.full_name, 'section', rw.section, 'track', rw.track, 'lang', rw.lang, 'round', rw.round, 'res', rw.res, 'total', rw.total, 'mx', rw.mx, 'av', rw.av, 'label', rw.label, 'd', rw.d, 'rg', rk.g, 'rs', rk.s,
           'x', (select coalesce(jsonb_object_agg(subject_id, o), '{}') from (select subject_id, jsonb_object_agg(no, trim_scale(v)) o from xt where xt.student_id = rw.student_id group by 1) z),
-          'p', (select jsonb_build_object('bd', p.birth_date, 'bp', p.birth_place, 'g', p.gender, 'nt', p.nationality, 'rg', p.reg_no) from public.rs_people p where p.student_id = rw.student_id)) order by rw.track, rw.section, st.full_name, st.student_no), '[]')
+          'p', (select jsonb_build_object('bd', p.birth_date, 'bp', p.birth_place, 'g', p.gender, 'nt', p.nationality, 'ne', p.name_en, 'pe', p.place_en, 'te', p.nat_en) from public.rs_people p where p.student_id = rw.student_id)) order by rw.track, rw.section, st.full_name, st.student_no), '[]')
         from rw join public.students st on st.id = rw.student_id left join rk on rk.student_id = rw.student_id))); end $$;
 
 -- صور الشهادة: المرفوعة من الإدارة وحدها، لا صورة الدخول الملتقطة للتحقق من الهوية
