@@ -542,6 +542,33 @@ declare u public.rs_runs; begin
     'subjects', (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'track', s.track) order by s.track, s.ord, s.name), '[]') from public.gb_subjects s where s.year_id = u.year_id and s.grade = u.grade and s.counted),
     'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', st.id, 'no', st.student_no, 'name', st.full_name, 'section', w.section, 'track', w.track, 'res', w.res, 'total', w.total, 'mx', w.mx, 'av', w.av, 'label', w.label, 'fails', w.fails, 'd', w.d) order by w.track, w.section, st.full_name, st.student_no), '[]') from public.rs_rows w join public.students st on st.id = w.student_id where w.run_id = u.id)); end $$;
 
+-- كشف المدرسة وبيان درجات الطالب: محصلة كل فصل واختباره لكل مادة، مع النتيجة المعتمدة إن وُجدت
+create or replace function public.rs_slips(p_year uuid, p_grade text, p_section text) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare y public.gb_years; sec text := coalesce(p_section,''); r public.rs_rules; begin
+  select * into y from public.gb_years where id = p_year; perform public.rs_view(y.org_id);
+  select * into r from public.rs_rules where year_id = p_year and grade = p_grade;
+  return (with tm as (select id, no, name from public.gb_terms where year_id = p_year),
+    en as materialized (select e.student_id, e.track, st.student_no, st.full_name from public.gb_enroll e join public.students st on st.id = e.student_id where e.year_id = p_year and e.grade = p_grade and e.section = sec and e.active),
+    sb as materialized (select s.* from public.gb_subjects s where s.year_id = p_year and s.grade = p_grade and s.counted and (s.track = '' or s.track in (select track from en))),
+    cp as materialized (select c.* from public.gb_comps c join sb on sb.id = c.subject_id),
+    cs as (select * from public.rs_cases where year_id = p_year and grade = p_grade and void_at is null),
+    mk as materialized (select en.student_id, cp.subject_id, cp.term_id, sum(m.mark) filter (where not cp.final) w,
+        case when bool_or(cs.id is not null) then 0 else sum(m.mark) filter (where cp.final) end f, bool_or(cs.id is not null) bar,
+        count(*) filter (where m.comp_id is null and not (cp.final and cs.id is not null)) miss, count(*) filter (where m.flag = 'excused') ex, count(*) filter (where m.flag = 'absent' and cp.final) ab
+      from en join sb on (sb.track = '' or sb.track = en.track) join cp on cp.subject_id = sb.id left join public.gb_marks m on m.comp_id = cp.id and m.student_id = en.student_id
+      left join cs on cs.kind = 'subject' and cp.final and cs.student_id = en.student_id and cs.subject_id = cp.subject_id and cs.term_id = cp.term_id group by 1,2,3),
+    rn as (select * from public.rs_runs where year_id = p_year and grade = p_grade and status in ('approved','published')),
+    rw as materialized (select distinct on (w.student_id) w.* from public.rs_rows w join rn on rn.id = w.run_id order by w.student_id, rn.round desc)
+    select jsonb_build_object('stage', r.stage, 'lang', sec = any(coalesce(r.langs,'{}')), 'lim', jsonb_build_array(coalesce(r.l_exc,90), coalesce(r.l_vgood,80), coalesce(r.l_good,65)), 'approved', exists (select 1 from rn where round = 1),
+      'terms', (select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'no', no) order by no) from tm),
+      'subjects', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'track', track, 'pm', pass_min,
+          'x', (select coalesce(jsonb_object_agg(term_id, jsonb_build_array(w, f)), '{}') from (select term_id, sum(max) filter (where not final) w, sum(max) filter (where final) f from cp where cp.subject_id = sb.id group by 1) z),
+          'draft', (select coalesce(jsonb_agg(distinct cp.term_id), '[]') from cp left join public.gb_sheets h on h.comp_id = cp.id and h.section = sec where cp.subject_id = sb.id and coalesce(h.status,'draft') <> 'approved')) order by track, ord, name), '[]') from sb where exists (select 1 from cp where cp.subject_id = sb.id)),
+      'rows', (select coalesce(jsonb_agg(jsonb_build_object('no', en.student_no, 'name', en.full_name, 'id', en.student_id, 'track', en.track,
+          'ex', (select coalesce(jsonb_agg(subject_id), '[]') from cs where kind = 'exempt' and cs.student_id = en.student_id),
+          'm', (select coalesce(jsonb_object_agg(subject_id || ':' || term_id, jsonb_build_object('w', trim_scale(w), 'f', trim_scale(f), 'bar', bar, 'ab', ab > 0, 'ok', miss = 0 and ex = 0)), '{}') from mk where mk.student_id = en.student_id),
+          'r', (select jsonb_build_object('res', rw.res, 'total', rw.total, 'mx', rw.mx, 'av', rw.av, 'label', rw.label, 'd', rw.d) from rw where rw.student_id = en.student_id)) order by en.full_name, en.student_no), '[]') from en))); end $$;
+
 create or replace function public.rs_history(p_year uuid, p_grade text) returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin
   perform public.rs_view((select org_id from public.gb_years where id = p_year));
@@ -551,7 +578,7 @@ begin
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'rs\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.proname in ('rs_rule_save','rs_template','rs_langs','rs_finals','rs_case_add','rs_case_void','rs_prior_get','rs_prior_save','rs_prior_fill','rs_calc','rs_step','rs_resit_get','rs_resit_save','rs_home','rs_grade','rs_result','rs_history') then execute format('grant execute on function %s to authenticated', f.sig); end if;
+    if f.proname in ('rs_rule_save','rs_template','rs_langs','rs_finals','rs_case_add','rs_case_void','rs_prior_get','rs_prior_save','rs_prior_fill','rs_calc','rs_step','rs_resit_get','rs_resit_save','rs_home','rs_grade','rs_result','rs_slips','rs_history') then execute format('grant execute on function %s to authenticated', f.sig); end if;
     execute format('grant execute on function %s to service_role', f.sig);
   end loop;
 end $$;
